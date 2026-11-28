@@ -5003,7 +5003,17 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       : "";
   }
 
-  async function callFlashAI(conversation, signal, provider = settings.flashProvider) {
+  function removeEmojiCharacters(value) {
+    return String(value ?? "")
+      .replace(/(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:[\u{1F3FB}-\u{1F3FF}])?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:[\u{1F3FB}-\u{1F3FF}])?)*)|(?:[#*0-9]\uFE0F?\u20E3)/gu, "")
+      .replace(/[\uFE0E\uFE0F\u200D\u20E3]/g, "")
+      .replace(/[\u{1F3FB}-\u{1F3FF}]/gu, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/ *\n */g, "\n")
+      .trim();
+  }
+
+  async function callFlashAI(conversation, signal, provider = settings.flashProvider, voiceCallTurn = voiceCallActive) {
     // Resolve the provider once per request so voice-call turns use the
     // provider selected when that spoken message was submitted.
     const selectedProvider = ["online", "frostai"].includes(provider)
@@ -5012,6 +5022,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     if (thinkModeEnabled && selectedProvider !== "online") {
       throw new Error("Think mode requires the Online Gemma 4 model. Switch providers or turn Think off.");
     }
+    const isVoiceCallTurn = voiceCallTurn === true;
     const history = [...(conversation.continuationFlash || []), ...conversation.flash].slice(-80);
     // Give Flash accurate project facts as context, while letting the model answer naturally.
     const projectContext = [
@@ -5046,7 +5057,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         conversationId: conversation.id,
         messages,
         projectContext: isSimpleGreeting ? "" : projectContext,
-        historyMemory: isSimpleGreeting ? "" : buildSavedHistoryMemory(conversation.id),
+        historyMemory: isSimpleGreeting || isVoiceCallTurn ? "" : buildSavedHistoryMemory(conversation.id),
+        voiceCall: isVoiceCallTurn,
         customPersonality: getSavedPersonality().trim().slice(0, 1200),
         userNickname: getSavedNickname().slice(0, 30),
         preferredBackupModel: settings.preferredBackupModel,
@@ -5083,7 +5095,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     }
 
     const backgroundContext = isSimpleGreeting ? "" : projectContext;
-    let prompt = [backgroundContext, promptParts.join("\n\n").slice(-3600)]
+    const voiceCallInstruction = isVoiceCallTurn
+      ? "VOICE CALL RESPONSE RULE: Use clear spoken language. Do not include emojis, emoji symbols, or text emoticons in any response."
+      : "";
+    let prompt = [voiceCallInstruction, backgroundContext, promptParts.join("\n\n").slice(-3600)]
       .filter(Boolean)
       .join("\n\n");
     const personality = getSavedPersonality().trim().slice(0, 300);
@@ -5520,6 +5535,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
     const conversation = ensureConversation();
     const mode = currentMode();
+    const isVoiceCallTurn = voiceCallActive;
     const providerForRequest = ["online", "frostai"].includes(options.provider)
       ? options.provider
       : settings.flashProvider;
@@ -5666,7 +5682,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           reply = await callClassicAI(conversation, message);
         }
       } else {
-        const result = await callFlashAI(conversation, controller.signal, providerForRequest);
+        const result = await callFlashAI(conversation, controller.signal, providerForRequest, isVoiceCallTurn);
         pendingVideoAudioContext = "";
         reply = result.reply;
         if (result.action === "delete_conversation") {
@@ -5681,12 +5697,18 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
       // Keep the model's original reply clean for future context. The support
       // note and team sign-off are added only to the user-facing response.
-      const modelReply = String(reply ?? "")
+      const rawModelReply = String(reply ?? "")
         .replace(/frost[\s-]*jipt/gi, "FROSTGPT™")
         .trim();
-      const displayReply = window.FROSTGPTSupport
+      const modelReply = isVoiceCallTurn
+        ? removeEmojiCharacters(rawModelReply)
+        : rawModelReply;
+      const formattedReply = window.FROSTGPTSupport
         ? window.FROSTGPTSupport.formatReply(message, modelReply)
         : modelReply;
+      const displayReply = isVoiceCallTurn
+        ? removeEmojiCharacters(formattedReply)
+        : formattedReply;
 
       if (mode === "flash") {
         conversation.flash.push({
