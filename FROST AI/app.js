@@ -5196,7 +5196,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   async function extractGifFrames(file, requestedFrames = 6) {
     const objectURL = URL.createObjectURL(file);
     const image = document.createElement("img");
-    image.alt = "";
+    image.alt = "Temporary image used to decode GIF frames";
+    image.setAttribute("aria-hidden", "true");
     image.style.cssText =
       "position:fixed;left:-10000px;top:0;width:auto;height:auto;opacity:0;pointer-events:none;";
     document.body.appendChild(image);
