@@ -5024,6 +5024,12 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       "When relevant, answer in your own natural, friendly voice. Adapt to the user's wording, handle follow-up questions conversationally, and do not repeat a fixed announcement unless it genuinely fits."
     ].join("\n") + buildSavedUserMemoryContext();
 
+    const latestUserTurn = [...history].reverse().find(item => item.role === "user");
+    const latestUserText = typeof latestUserTurn?.content === "string"
+      ? latestUserTurn.content.trim()
+      : "";
+    const isSimpleGreeting = /^(?:hi|hello|hey|hiya|yo|sup|good morning|good afternoon|good evening)[.!? ]*$/i.test(latestUserText);
+
     // Online uses the existing Cloudflare Workers AI endpoint. Provider choice
     // is explicit and persisted in Settings; failures never switch providers.
     if (selectedProvider === "online") {
@@ -5034,25 +5040,13 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       const latestUserIndex = messages.map(item => item.role).lastIndexOf("user");
       if (latestUserIndex < 0) throw new Error("Please enter a text message.");
 
-      // Keep the API message roles compatible with backends that accept only
-      // user/assistant. Put project facts into the latest user turn rather
-      // than sending a separate system-role message that may fail validation.
-      const latestUserContent = messages[latestUserIndex].content;
-      if (typeof latestUserContent === "string") {
-        messages[latestUserIndex].content = projectContext + "\n\n" + latestUserContent;
-      } else if (Array.isArray(latestUserContent)) {
-        messages[latestUserIndex].content = [
-          { type: "text", text: projectContext },
-          ...latestUserContent
-        ];
-      } else {
-        throw new Error("The latest message has an unsupported content format.");
-      }
-
+      // Keep the user's actual message unchanged. Background facts and saved
+      // memories are sent separately and added server-side as system context.
       const response = await postWithFreshAuth("/api/chat", {
         conversationId: conversation.id,
         messages,
-        historyMemory: buildSavedHistoryMemory(conversation.id),
+        projectContext: isSimpleGreeting ? "" : projectContext,
+        historyMemory: isSimpleGreeting ? "" : buildSavedHistoryMemory(conversation.id),
         customPersonality: getSavedPersonality().trim().slice(0, 1200),
         userNickname: getSavedNickname().slice(0, 30),
         preferredBackupModel: settings.preferredBackupModel,
@@ -5088,7 +5082,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       }
     }
 
-    let prompt = projectContext + "\n\n" + promptParts.join("\n\n").slice(-3600);
+    const backgroundContext = isSimpleGreeting ? "" : projectContext;
+    let prompt = [backgroundContext, promptParts.join("\n\n").slice(-3600)]
+      .filter(Boolean)
+      .join("\n\n");
     const personality = getSavedPersonality().trim().slice(0, 300);
     if (personality) {
       prompt = "Response preferences: " + personality + "\n\n" + prompt;
