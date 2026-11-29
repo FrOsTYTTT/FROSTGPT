@@ -490,6 +490,8 @@
       text-align:center;
     }
 
+    .welcome-screen h2 { font-size:2em;margin-block:0.67em; }
+
     .welcome-screen p { color:var(--muted); }
 
     .message-row { display:flex;gap:18px;margin:0 auto 30px;align-items:flex-start;max-width:100%; }
