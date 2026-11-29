@@ -3720,7 +3720,7 @@ import {
     const welcome = document.createElement("div");
     welcome.className = "welcome-screen";
 
-    const heading = document.createElement("h1");
+    const heading = document.createElement("h2");
 
     if (currentUser) {
       heading.textContent = `Hey ${getAccountName()}! 👋`;
