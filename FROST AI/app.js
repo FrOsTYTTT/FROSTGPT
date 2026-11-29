@@ -7,6 +7,8 @@ import {
   OAuthProvider,
   GithubAuthProvider,
   signInWithPopup,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   signInAnonymously,
   onAuthStateChanged,
   signOut,
@@ -66,6 +68,16 @@ import {
   const closeGifPicker = $("closeGifPicker");
 
   const authScreen = $("authScreen");
+  const emailAuthScreen = $("emailAuthScreen");
+  const emailAuthForm = $("emailAuthForm");
+  const emailAuthEmail = $("emailAuthEmail");
+  const emailAuthPassword = $("emailAuthPassword");
+  const emailAuthSubmitButton = $("emailAuthSubmitButton");
+  const emailAuthStatus = $("emailAuthStatus");
+  const emailAuthHeading = $("emailAuthHeading");
+  const emailAuthDescription = $("emailAuthDescription");
+  const emailAuthModeButton = $("emailAuthModeButton");
+  let emailAuthMode = "create";
   const authStatus = $("authStatus");
   const authHeading = $("authHeading");
   const authDescription = $("authDescription");
@@ -343,6 +355,21 @@ import {
       node instanceof Element && node.matches(selector)
     ) || (event.target instanceof Element ? event.target.closest(selector) : null);
 
+    const emailOpenButton = findControl("#emailAuthOpenButton");
+    if (emailOpenButton) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      openEmailAuthenticationPage(); return;
+    }
+    const emailBackButton = findControl("#emailAuthBackButton");
+    if (emailBackButton) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      closeEmailAuthenticationPage(); return;
+    }
+    const emailModeButton = findControl("#emailAuthModeButton");
+    if (emailModeButton) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      toggleEmailAuthenticationMode(); return;
+    }
     const supportLink = findControl("[data-support-verification]");
     if (supportLink) {
       event.preventDefault();
@@ -375,6 +402,134 @@ import {
       void signInWithProvider(githubProvider, providerButton, "GitHub");
     }
   }, true);
+
+
+  emailAuthForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    void submitEmailAuthentication();
+  });
+
+  function openEmailAuthenticationPage() {
+    if (authScreen) authScreen.style.display = "none";
+    if (appElement) appElement.classList.remove("visible");
+    if (emailAuthScreen) emailAuthScreen.hidden = false;
+    if (emailAuthStatus) emailAuthStatus.textContent = "";
+    if (emailAuthForm) emailAuthForm.reset();
+    emailAuthMode = "create";
+    updateEmailAuthenticationMode();
+    window.setTimeout(() => emailAuthEmail?.focus(), 0);
+  }
+
+  function closeEmailAuthenticationPage() {
+    if (emailAuthScreen) emailAuthScreen.hidden = true;
+    if (authScreen) authScreen.style.display = "flex";
+    if (emailAuthStatus) emailAuthStatus.textContent = "";
+  }
+
+  function updateEmailAuthenticationMode() {
+    const creating = emailAuthMode === "create";
+    if (emailAuthHeading) emailAuthHeading.textContent = creating ? "Create your account" : "Sign in with email";
+    if (emailAuthDescription) emailAuthDescription.textContent = creating
+      ? "Use your email and a password to access FROSTGPT™ on desktop."
+      : "Enter the email and password linked to your FROSTGPT™ account.";
+    if (emailAuthSubmitButton) emailAuthSubmitButton.textContent = creating ? "Create Account" : "Sign In";
+    if (emailAuthModeButton) emailAuthModeButton.textContent = creating
+      ? "Already have an account? Sign in"
+      : "New to FROSTGPT™? Create an account";
+    if (emailAuthPassword) emailAuthPassword.autocomplete = creating ? "new-password" : "current-password";
+  }
+
+  function toggleEmailAuthenticationMode() {
+    emailAuthMode = emailAuthMode === "create" ? "signin" : "create";
+    if (emailAuthStatus) emailAuthStatus.textContent = "";
+    updateEmailAuthenticationMode();
+  }
+
+  async function submitEmailAuthentication() {
+    if (!firebaseReady || !auth) {
+      if (emailAuthStatus) emailAuthStatus.textContent = "Firebase is still starting. Please wait a moment and try again.";
+      return;
+    }
+    if (!emailAuthForm?.reportValidity()) return;
+    const email = emailAuthEmail?.value.trim();
+    const password = emailAuthPassword?.value || "";
+    if (!email || !password || emailAuthSubmitButton?.disabled) return;
+
+    emailAuthSubmitButton.disabled = true;
+    emailAuthSubmitButton.textContent = emailAuthMode === "create" ? "Creating account…" : "Signing in…";
+    if (emailAuthStatus) emailAuthStatus.textContent = "Connecting securely…";
+    providerVerificationPending = true;
+    let authenticatedUser = null;
+    try {
+      await authInitialization;
+      const result = emailAuthMode === "create"
+        ? await createUserWithEmailAndPassword(auth, email, password)
+        : await signInWithEmailAndPassword(auth, email, password);
+      authenticatedUser = result.user;
+      await auth.authStateReady();
+      if (!authenticatedUser || !auth.currentUser) throw new Error("Firebase did not establish your email sign-in session. Please try again.");
+
+      if (emailAuthStatus) emailAuthStatus.textContent = "Account accepted. Starting security verification…";
+      turnstileVerificationInProgress = true;
+      await runSecurityVerificationFlow();
+      turnstileVerificationInProgress = false;
+      if (turnstileScreen) turnstileScreen.hidden = true;
+      if (preVerificationScreen) preVerificationScreen.hidden = true;
+
+      const verificationScreen = $("providerVerificationScreen");
+      const verificationStatus = $("providerVerificationStatus");
+      const verificationTimer = $("providerVerificationTimer");
+      if (verificationStatus) verificationStatus.innerHTML =
+        '<span class="auth-verification-row"><strong>Email Verified</strong><span class="auth-loading-spinner" aria-label="Loading"></span></span>' +
+        '<span class="auth-verification-caption">Authentication successful · Preparing your FROSTGPT™ workspace…</span>';
+      if (emailAuthScreen) emailAuthScreen.hidden = true;
+      if (verificationScreen) verificationScreen.hidden = false;
+      for (let seconds = 5; seconds > 0; seconds--) {
+        if (verificationTimer) verificationTimer.textContent = "Continuing in " + seconds + " second" + (seconds === 1 ? "" : "s") + "…";
+        await new Promise(resolve => window.setTimeout(resolve, 1000));
+      }
+      if (verificationTimer) verificationTimer.textContent = "Opening your workspace…";
+      providerVerificationPending = false;
+      await handleSignedInUser(authenticatedUser);
+    } catch (error) {
+      providerVerificationPending = false;
+      turnstileVerificationInProgress = false;
+      if (turnstileVerificationResolver) {
+        turnstileVerificationResolver.reject(error);
+        turnstileVerificationResolver = null;
+      }
+      console.error("FROSTGPT: Email authentication failed.", error);
+      if (preVerificationScreen) preVerificationScreen.hidden = true;
+      if (turnstileScreen) turnstileScreen.hidden = true;
+      const verificationScreen = $("providerVerificationScreen");
+      if (verificationScreen) verificationScreen.hidden = true;
+      if (authenticatedUser && auth?.currentUser?.uid === authenticatedUser.uid) {
+        try { await signOut(auth); } catch (signOutError) {
+          console.error("FROSTGPT: Could not reset the unverified email session.", signOutError);
+        }
+      }
+      if (emailAuthScreen) emailAuthScreen.hidden = false;
+      if (emailAuthStatus) {
+        const messages = {
+          "auth/email-already-in-use": "An account already uses this email. Choose Sign in instead.",
+          "auth/invalid-email": "Enter a valid email address.",
+          "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+          "auth/user-not-found": "No account was found for that email. Create an account first.",
+          "auth/wrong-password": "That email and password combination is incorrect.",
+          "auth/invalid-credential": "That email and password combination is incorrect.",
+          "auth/too-many-requests": "Too many attempts. Please wait a little while and try again.",
+          "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase Authentication.",
+          "auth/network-request-failed": "A network error interrupted sign-in. Check your connection and try again."
+        };
+        emailAuthStatus.textContent = messages[error?.code] || error?.message || "Email authentication failed. Please try again.";
+      }
+    } finally {
+      if (emailAuthSubmitButton) {
+        emailAuthSubmitButton.disabled = false;
+        updateEmailAuthenticationMode();
+      }
+    }
+  }
 
   supportBackButton?.addEventListener("click", () => {
     if (supportPage) supportPage.hidden = true;
