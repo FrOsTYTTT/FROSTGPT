@@ -53,6 +53,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6.75A2.75 2.75 0 0 1 5.25 4h13.5a2.75 2.75 0 0 1 2.75 2.75v10.5A2.75 2.75 0 0 1 18.75 20H5.25a2.75 2.75 0 0 1-2.75-2.75V6.75Zm2.1-.4 7.4 5.8 7.4-5.8a.75.75 0 0 0-.65-.35H5.25a.75.75 0 0 0-.65.35Zm14.9 2.5-7.04 5.51a.75.75 0 0 1-.92 0L4.5 8.85v8.4c0 .41.34.75.75.75h13.5c.41 0 .75-.34.75-.75v-8.4Z"/></svg>
           <span>Gmail Support</span>
         </button>
+        <button id="emailAuthOpenButton" class="email-auth-open-button" type="button">Enter Email And Create Account</button>
         <div class="try-out-topbar">
           <button id="tryOutButton" class="try-out-button" type="button">Try Out</button>
           <p id="tryOutNote" class="try-out-note">This is only for guests that don't have Gmail accounts.</p>
@@ -110,6 +111,24 @@
 
       <div id="authStatus" role="status"></div>
       <button id="guestAuthBackButton" class="guest-auth-back-button" type="button" hidden>← Back to guest chat</button>
+    </div>
+  </section>
+
+  <section id="emailAuthScreen" class="email-auth-screen" hidden aria-label="Email account authentication">
+    <div class="email-auth-card">
+      <div class="email-auth-brand"><img src="/icon.svg" alt="" width="28" height="28"> FROSTGPT™</div>
+      <h1 id="emailAuthHeading">Create your account</h1>
+      <p id="emailAuthDescription">Use your email and a password to access FROSTGPT™ on desktop.</p>
+      <form id="emailAuthForm" class="email-auth-form">
+        <label for="emailAuthEmail">Email address</label>
+        <input id="emailAuthEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="emailAuthPassword">Password</label>
+        <input id="emailAuthPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required>
+        <button id="emailAuthSubmitButton" class="email-auth-submit" type="submit">Create Account</button>
+      </form>
+      <p id="emailAuthStatus" class="email-auth-status" role="status" aria-live="polite"></p>
+      <button id="emailAuthModeButton" class="email-auth-mode-button" type="button">Already have an account? Sign in</button>
+      <button id="emailAuthBackButton" class="email-auth-back-button" type="button">← Back to authentication</button>
     </div>
   </section>
 
