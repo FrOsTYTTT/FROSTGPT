@@ -2305,3 +2305,24 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 
 
 .worldwide-page-link{text-decoration:none;display:flex;align-items:center;gap:8px}
+
+/* Separate email authentication page for desktop-app users. */
+.email-auth-screen{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;overflow:auto;padding:24px 16px;background:radial-gradient(ellipse at 14% 18%,rgba(42,125,255,.34) 0%,transparent 42%),radial-gradient(ellipse at 86% 78%,rgba(135,64,255,.28) 0%,transparent 43%),radial-gradient(ellipse at 72% 8%,rgba(30,205,220,.16) 0%,transparent 36%),linear-gradient(135deg,#080d19 0%,#101b30 48%,#101020 100%);color:#f4f8ff}
+.email-auth-screen[hidden]{display:none!important}
+.email-auth-card{width:min(100%,430px);padding:34px 30px;border:1px solid rgba(133,177,255,.22);border-radius:18px;background:#101a2b;text-align:left;box-shadow:0 24px 70px rgba(0,0,0,.48)}
+.email-auth-brand{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:22px;font-size:17px;font-weight:800}
+.email-auth-brand img{object-fit:contain}
+.email-auth-card h1{margin:0;color:#f4f8ff;font-size:25px;text-align:center}
+.email-auth-card>p:not(.email-auth-status){margin:9px 0 22px;color:#aab7c7;font-size:13px;line-height:1.5;text-align:center}
+.email-auth-form{display:grid;gap:9px}
+.email-auth-form label{margin-top:5px;color:#dceaff;font-size:12px;font-weight:700}
+.email-auth-form input{width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(143,196,255,.24);border-radius:10px;outline:none;background:#0b1422;color:#f4f8ff;font-size:14px}
+.email-auth-form input:focus{border-color:#3694ff;box-shadow:0 0 0 3px rgba(54,148,255,.14)}
+.email-auth-submit{min-height:46px;margin-top:9px;border:0;border-radius:10px;background:linear-gradient(135deg,#287bd1,#4855c8);color:#fff;font-size:14px;font-weight:750}
+.email-auth-submit:disabled{opacity:.65;cursor:wait}
+.email-auth-status{min-height:18px;margin:12px 0 0;color:#a9cfff;font-size:12px;line-height:1.5;text-align:center}
+.email-auth-mode-button,.email-auth-back-button{display:block;width:100%;min-height:40px;margin-top:9px;border:1px solid rgba(143,196,255,.2);border-radius:10px;background:transparent;color:#dceaff;font-size:12px;font-weight:650}
+.email-auth-mode-button:hover,.email-auth-back-button:hover{background:rgba(44,91,145,.25)}
+.email-auth-open-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;max-width:170px;padding:7px 11px;border:1px solid rgba(143,196,255,.38);border-radius:10px;background:linear-gradient(135deg,rgba(40,123,209,.95),rgba(72,85,200,.95));color:#fff;font:inherit;font-size:11px;font-weight:750;line-height:1.25;text-align:center;white-space:normal;cursor:pointer;box-shadow:0 4px 12px rgba(45,111,210,.16)}
+.email-auth-open-button:hover{filter:brightness(1.08)}
+@media(max-width:520px){.email-auth-card{padding:28px 20px}#authScreen .email-auth-open-button{max-width:140px;font-size:10px}}
