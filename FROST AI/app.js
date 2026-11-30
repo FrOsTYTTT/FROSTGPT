@@ -1620,33 +1620,9 @@ import {
     return isSettingsRoute;
   }
 
-  function openSettings(options = {}) {
-    if (!settingsPanel) {
-      console.error("FROSTGPT: Settings page was not found in index.html.");
-      return;
-    }
-    if (window.location.pathname.replace(/\/+$/, "") !== "/settings") {
-      settingsOpenedFromChat = true;
-      window.history.pushState({ frostgptPage: "settings" }, "", "/settings");
-    }
-    renderSettingsRoute();
-    $("closeSettings")?.focus();
-    window.scrollTo({ top: 0, behavior: "instant" });
-    console.log("FROSTGPT: Settings page opened.");
-  }
+  function openSettings() { window.location.assign("/settings"); }
 
-  function closeSettings() {
-    if (window.location.pathname.replace(/\/+$/, "") === "/settings") {
-      if (settingsOpenedFromChat) {
-        settingsOpenedFromChat = false;
-        window.history.back();
-        return;
-      }
-      window.history.replaceState({ frostgptPage: "chat" }, "", "/");
-    }
-    renderSettingsRoute();
-    $("openSettings")?.focus();
-  }
+  function closeSettings() { window.location.assign("/"); }
 
   window.addEventListener("popstate", () => {
     settingsOpenedFromChat = false;
