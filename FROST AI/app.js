@@ -4723,7 +4723,10 @@ import {
     const proseForDetection = original
       .replace(/\x60{3}[\s\S]*?\x60{3}/g, " ")
       .replace(/\x60[^\x60\n]+\x60/g, " ");
-    const sourceLanguage = detectSpeechLanguage(proseForDetection) || "en";
+    const detectedSourceLanguage = detectSpeechLanguage(proseForDetection);
+    const sourceLanguage = QUICK_TRANSLATE_LANGUAGES.has(detectedSourceLanguage)
+      ? detectedSourceLanguage
+      : "en";
 
     if (sourceLanguage === targetLanguage) {
       return { text: original, alreadyInTargetLanguage: true };
