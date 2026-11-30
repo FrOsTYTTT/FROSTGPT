@@ -7010,6 +7010,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   }
 
   function syncLanguageVoiceSettings() {
+    window.FROSTGPTI18N?.apply(accountPreferences.language || "en-US");
     if (settingPreferredLanguage) settingPreferredLanguage.value = accountPreferences.language || "en-US";
     if (settingVoiceDescription) settingVoiceDescription.value = accountPreferences.voiceDescription || "";
   }
