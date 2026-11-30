@@ -256,6 +256,7 @@
       font-weight:700 !important;
     }
     #authScreen #phoneAuthOpenButton:hover { filter:brightness(1.08) !important; }
+    #authScreen #phoneAuthOpenButton:focus-visible { outline:3px solid #9ed2ff !important; outline-offset:3px !important; }
 
     #authStatus { min-height:22px;margin-top:18px;color:#ff8585;font-size:13px; }
     #authStatus.is-verifying { color:#e8edf5; }
