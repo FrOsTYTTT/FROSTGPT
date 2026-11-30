@@ -7011,6 +7011,11 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   }
 
   function syncLanguageVoiceSettings() {
+    try {
+      const localPrefs = JSON.parse(localStorage.getItem("frostgpt_account_preferences_v1") || "{}");
+      if (typeof localPrefs.language === "string") accountPreferences.language = localPrefs.language;
+      if (typeof localPrefs.voiceDescription === "string") accountPreferences.voiceDescription = localPrefs.voiceDescription.slice(0, 500);
+    } catch {}
     window.FROSTGPTI18N?.apply(accountPreferences.language || "en-US");
     if (settingPreferredLanguage) settingPreferredLanguage.value = accountPreferences.language || "en-US";
     if (settingVoiceDescription) settingVoiceDescription.value = accountPreferences.voiceDescription || "";
