@@ -487,11 +487,15 @@
     </div>
   </section>
 
-  <section id="settingsPanel" hidden aria-label="FROSTGPT settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <section id="settingsPanel" class="settings-page-screen" hidden aria-label="FROSTGPT settings page" aria-labelledby="settingsTitle">
     <div class="settings-card">
       <div class="settings-header">
-        <h2 id="settingsTitle">⚙ Settings</h2>
-        <button id="closeSettings" class="settings-close" type="button">✕</button>
+        <div class="settings-heading-copy">
+          <span class="settings-eyebrow">FROSTGPT™ ACCOUNT</span>
+          <h1 id="settingsTitle">Settings</h1>
+          <p>Manage your preferences and customize your FROSTGPT experience.</p>
+        </div>
+        <button id="closeSettings" class="settings-close" type="button" aria-label="Back to chat">← Back to chat</button>
       </div>
 
       <div id="settingsGeneralPage" class="settings-page">
