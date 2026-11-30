@@ -92,6 +92,7 @@ import {
   const phoneAuthDescription = $("phoneAuthDescription");
   const phoneRecaptchaContainer = $("phoneRecaptchaContainer");
   let phoneRecaptchaVerifier = null;
+  let phoneRecaptchaRenderPromise = null;
   let phoneConfirmationResult = null;
   let emailAuthMode = "create";
   const authStatus = $("authStatus");
@@ -482,7 +483,10 @@ import {
       if (phoneAuthStatus) phoneAuthStatus.textContent = "Phone verification is still starting. Please wait and try again.";
       return;
     }
-    if (phoneRecaptchaVerifier) return;
+    if (phoneRecaptchaVerifier) {
+      if (phoneRecaptchaRenderPromise) await phoneRecaptchaRenderPromise;
+      return;
+    }
     try {
       await authInitialization;
       phoneRecaptchaVerifier = new RecaptchaVerifier(auth, phoneRecaptchaContainer, {
@@ -494,8 +498,11 @@ import {
           if (phoneAuthStatus) phoneAuthStatus.textContent = "The security check expired. Complete it again to continue.";
         }
       });
-      await phoneRecaptchaVerifier.render();
+      phoneRecaptchaRenderPromise = phoneRecaptchaVerifier.render();
+      await phoneRecaptchaRenderPromise;
+      phoneRecaptchaRenderPromise = null;
     } catch (error) {
+      phoneRecaptchaRenderPromise = null;
       console.error("FROSTGPT: Phone reCAPTCHA initialization failed.", error);
       if (phoneAuthStatus) phoneAuthStatus.textContent = error?.message || "Phone verification could not load. Check your connection and try again.";
       clearPhoneRecaptcha();
