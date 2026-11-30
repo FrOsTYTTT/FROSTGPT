@@ -2469,6 +2469,7 @@ import {
   // Temporary public Ubuntu API endpoint for online FROSTGPT Flash testing.
   // Replace this Quick Tunnel URL when a stable named tunnel/domain is configured.
   const CHAT_API = "https://significantly-instant-reload-lens.trycloudflare.com/api/chat";
+  const TRANSLATE_API = CHAT_API.replace(/\/api\/chat$/, "/api/translate");
   const IMAGE_API = "/api/image";
 
   const MAX_IMAGES = 4;
@@ -4671,6 +4672,103 @@ import {
   chatsTabButton?.addEventListener("click", () => setSidebarTab("chats"));
   pinnedTabButton?.addEventListener("click", () => setSidebarTab("pinned"));
 
+  const QUICK_TRANSLATE_LANGUAGES = new Set([
+    "en", "es", "fr", "de", "it", "pt", "ru", "ar", "zh", "ja",
+    "ko", "hi", "nl", "pl", "tr", "uk", "vi", "th", "sv", "da",
+    "no", "fi", "el", "he", "id", "ms", "ro", "hu", "cs", "sk"
+  ]);
+
+  function quickTranslateTargetLanguage() {
+    const code = String(accountPreferences?.language || "en-US")
+      .toLowerCase()
+      .split(/[-_]/)[0];
+    return QUICK_TRANSLATE_LANGUAGES.has(code) ? code : "";
+  }
+
+  function splitQuickTranslateChunks(value, maxBytes = 420) {
+    const remaining = Array.from(String(value || ""));
+    const encoder = new TextEncoder();
+    const chunks = [];
+
+    while (remaining.length) {
+      let bytes = 0;
+      let cut = 0;
+      let lastSpace = -1;
+
+      for (; cut < remaining.length; cut++) {
+        const character = remaining[cut];
+        const characterBytes = encoder.encode(character).length;
+        if (bytes + characterBytes > maxBytes) break;
+        bytes += characterBytes;
+        if (/\s/.test(character)) lastSpace = cut + 1;
+      }
+
+      if (cut === 0) {
+        throw new Error("A text character is too large for the translation service.");
+      }
+
+      const take = cut < remaining.length && lastSpace > Math.floor(cut * 0.55)
+        ? lastSpace
+        : cut;
+
+      chunks.push(remaining.slice(0, take).join(""));
+      remaining.splice(0, take);
+    }
+
+    return chunks;
+  }
+
+  async function translateAssistantResponse(value, targetLanguage) {
+    const original = String(value || "");
+    const proseForDetection = original
+      .replace(/\x60{3}[\s\S]*?\x60{3}/g, " ")
+      .replace(/\x60[^\x60\n]+\x60/g, " ");
+    const sourceLanguage = detectSpeechLanguage(proseForDetection) || "en";
+
+    if (sourceLanguage === targetLanguage) {
+      return { text: original, alreadyInTargetLanguage: true };
+    }
+
+    // Preserve code blocks and inline code exactly; translate prose only.
+    const segments = original.split(/(\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\n]+\x60)/g);
+    let translatedText = "";
+    let requestCount = 0;
+
+    for (const segment of segments) {
+      if (!segment) continue;
+
+      if (
+        segment.startsWith("\x60\x60\x60") ||
+        (segment.charCodeAt(0) === 96 && segment.charCodeAt(segment.length - 1) === 96)
+      ) {
+        translatedText += segment;
+        continue;
+      }
+
+      for (const chunk of splitQuickTranslateChunks(segment)) {
+        requestCount += 1;
+        if (requestCount > 15) {
+          throw new Error("This response is too long to translate in one pass. Try a shorter response.");
+        }
+
+        const response = await postWithFreshAuth(TRANSLATE_API, {
+          text: chunk,
+          sourceLanguage,
+          targetLanguage
+        });
+        const result = await parseResponse(response);
+
+        if (typeof result.translatedText !== "string") {
+          throw new Error("The translation service returned an invalid result.");
+        }
+
+        translatedText += result.translatedText;
+      }
+    }
+
+    return { text: translatedText, alreadyInTargetLanguage: false };
+  }
+
   function renderMessage(message, shouldScroll = true) {
     const row = document.createElement("div");
     row.className = `message-row ${message.role}`;
@@ -4727,6 +4825,73 @@ import {
         renderMarkdown(message.text, text);
 
         content.appendChild(text);
+
+        if (message.role === "assistant") {
+          const targetLanguage = quickTranslateTargetLanguage();
+
+          if (targetLanguage) {
+            const targetLabel = languageLabel(accountPreferences.language);
+            const translateButton = document.createElement("button");
+            translateButton.type = "button";
+            translateButton.className = "assistant-translate-button";
+            translateButton.textContent = "🌐 Translate to " + targetLabel;
+            translateButton.setAttribute("aria-label", "Translate this response to " + targetLabel);
+
+            const translationOutput = document.createElement("div");
+            translationOutput.className = "assistant-translation-output message-text";
+            translationOutput.hidden = true;
+
+            translateButton.addEventListener("click", async () => {
+              if (!translationOutput.hidden) {
+                translationOutput.hidden = true;
+                translateButton.textContent = "🌐 Translate to " + targetLabel;
+                return;
+              }
+
+              if (
+                typeof message.translatedText === "string" &&
+                message.translatedLanguage === targetLanguage
+              ) {
+                translationOutput.replaceChildren();
+                renderMarkdown(message.translatedText, translationOutput);
+                translationOutput.hidden = false;
+                translateButton.textContent = "Hide translation";
+                return;
+              }
+
+              translateButton.disabled = true;
+              translateButton.textContent = "Translating…";
+              translationOutput.hidden = true;
+
+              try {
+                const result = await translateAssistantResponse(message.text, targetLanguage);
+
+                if (result.alreadyInTargetLanguage) {
+                  translationOutput.textContent =
+                    "This response already appears to be in " + targetLabel + ".";
+                } else {
+                  message.translatedText = result.text;
+                  message.translatedLanguage = targetLanguage;
+                  translationOutput.replaceChildren();
+                  renderMarkdown(result.text, translationOutput);
+                }
+
+                translationOutput.hidden = false;
+                translateButton.textContent = "Hide translation";
+              } catch (error) {
+                console.error("FROSTGPT Quick Translate failed:", error);
+                translationOutput.textContent =
+                  error?.message || "Translation is temporarily unavailable. Please try again.";
+                translationOutput.hidden = false;
+                translateButton.textContent = "Try translation again";
+              } finally {
+                translateButton.disabled = false;
+              }
+            });
+
+            content.append(translateButton, translationOutput);
+          }
+        }
 
         const looksLikeEmailDraft = message.role === "assistant" &&
           /(?:^|\n)\s*(?:subject\s*:|to\s*:)|\b(?:email draft|draft email|dear [^\n,]{2,}|best regards|sincerely,)\b/i.test(message.text);
