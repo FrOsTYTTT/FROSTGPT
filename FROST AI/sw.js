@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "frostgpt-v28";
+const CACHE_NAME = "frostgpt-v29";
 
 const APP_FILES = [
   "/",
