@@ -365,76 +365,61 @@ import {
     }
   }
 
-  // Handle support, guest, and provider buttons at the window capture phase.
-  // This runs before document/target handlers can swallow their clicks.
-  window.addEventListener("click", event => {
-    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
-    const findControl = selector => path.find(node =>
-      node instanceof Element && node.matches(selector)
-    ) || (event.target instanceof Element ? event.target.closest(selector) : null);
-
-    const phoneOpenButton = findControl("#phoneAuthOpenButton");
-    if (phoneOpenButton) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      openPhoneAuthenticationPage(); return;
-    }
-    const phoneBackButton = findControl("#phoneAuthBackButton");
-    if (phoneBackButton) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      closePhoneAuthenticationPage(); return;
-    }
-    const phoneCodeBackButton = findControl("#phoneCodeBackButton");
-    if (phoneCodeBackButton) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      returnToPhoneNumberEntry(); return;
-    }
-    const emailOpenButton = findControl("#emailAuthOpenButton");
-    if (emailOpenButton) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      openEmailAuthenticationPage(); return;
-    }
-    const emailBackButton = findControl("#emailAuthBackButton");
-    if (emailBackButton) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      closeEmailAuthenticationPage(); return;
-    }
-    const emailModeButton = findControl("#emailAuthModeButton");
-    if (emailModeButton) {
-      event.preventDefault(); event.stopImmediatePropagation();
-      toggleEmailAuthenticationMode(); return;
-    }
-    const supportLink = findControl("[data-support-verification]");
-    if (supportLink) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (window.location.hash === "#support") {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-      void openSupportWithVerification();
-      return;
-    }
-
-    const guestButton = findControl("#tryOutButton");
-    if (guestButton) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      void startGuestSession(guestButton);
-      return;
-    }
-
-    const providerButton = findControl("#googleSignInButton, #appleSignInButton, #githubSignInButton");
-    if (!providerButton) return;
+  // Bind authentication controls directly. This avoids relying on a global
+  // capture listener, which can swallow clicks before the auth controls run.
+  $("phoneAuthOpenButton")?.addEventListener("click", event => {
     event.preventDefault();
-    event.stopImmediatePropagation();
+    openPhoneAuthenticationPage();
+  });
+  $("phoneAuthBackButton")?.addEventListener("click", event => {
+    event.preventDefault();
+    closePhoneAuthenticationPage();
+  });
+  $("phoneCodeBackButton")?.addEventListener("click", event => {
+    event.preventDefault();
+    returnToPhoneNumberEntry();
+  });
+  $("emailAuthOpenButton")?.addEventListener("click", event => {
+    event.preventDefault();
+    openEmailAuthenticationPage();
+  });
+  $("emailAuthBackButton")?.addEventListener("click", event => {
+    event.preventDefault();
+    closeEmailAuthenticationPage();
+  });
+  $("emailAuthModeButton")?.addEventListener("click", event => {
+    event.preventDefault();
+    toggleEmailAuthenticationMode();
+  });
+  tryOutButton?.addEventListener("click", event => {
+    event.preventDefault();
+    void startGuestSession(tryOutButton);
+  });
+  googleSignInButton?.addEventListener("click", event => {
+    event.preventDefault();
+    if (!googleSignInButton.disabled) void signInWithProvider(googleProvider, googleSignInButton, "Google");
+  });
+  appleSignInButton?.addEventListener("click", event => {
+    event.preventDefault();
+    if (!appleSignInButton.disabled) void signInWithProvider(appleProvider, appleSignInButton, "Apple");
+  });
+  githubSignInButton?.addEventListener("click", event => {
+    event.preventDefault();
+    if (!githubSignInButton.disabled) void signInWithProvider(githubProvider, githubSignInButton, "GitHub");
+  });
 
-    if (providerButton.id === "googleSignInButton") {
-      void signInWithProvider(googleProvider, providerButton, "Google");
-    } else if (providerButton.id === "appleSignInButton") {
-      void signInWithProvider(appleProvider, providerButton, "Apple");
-    } else if (providerButton.id === "githubSignInButton") {
-      void signInWithProvider(githubProvider, providerButton, "GitHub");
+  // Support links retain their verification flow without intercepting other clicks.
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element
+      ? event.target.closest("[data-support-verification]")
+      : null;
+    if (!link) return;
+    event.preventDefault();
+    if (window.location.hash === "#support") {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-  }, true);
+    void openSupportWithVerification();
+  });
 
 
   emailAuthForm?.addEventListener("submit", event => {
