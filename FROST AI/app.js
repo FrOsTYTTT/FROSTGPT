@@ -4833,6 +4833,16 @@ import {
           const targetLanguage = quickTranslateTargetLanguage();
 
           if (targetLanguage) {
+            const proseForDetection = String(message.text || "")
+              .replace(/\x60{3}[\s\S]*?\x60{3}/g, " ")
+              .replace(/\x60[^\x60\n]+\x60/g, " ");
+            const detectedLanguage = detectSpeechLanguage(proseForDetection);
+            const sourceLanguage = QUICK_TRANSLATE_LANGUAGES.has(detectedLanguage)
+              ? detectedLanguage
+              : "en";
+
+            // Do not offer translation when the response already matches the selected language.
+            if (sourceLanguage !== targetLanguage) {
             const targetLabel = languageLabel(accountPreferences.language);
             const translateButton = document.createElement("button");
             translateButton.type = "button";
@@ -4893,6 +4903,7 @@ import {
             });
 
             content.append(translateButton, translationOutput);
+            }
           }
         }
 
