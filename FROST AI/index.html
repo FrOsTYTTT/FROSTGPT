@@ -579,6 +579,30 @@
           <option value="ru-RU">Russian</option>
         </select>
       </div>
+      <div class="setting-row weather-preferences-row">
+        <div class="setting-copy">
+          <strong>Local weather for FROSTGPT</strong>
+          <small>Allow location access so the AI can use your local temperature and forecast when answering weather questions. Location is requested only when you press the button.</small>
+        </div>
+        <div class="weather-preferences-controls">
+          <button class="setting-control" id="enableWeatherLocation" type="button">Allow location access</button>
+          <button class="setting-control" id="forgetWeatherLocation" type="button">Turn location off</button>
+          <label for="settingWeatherMode">Weather information</label>
+          <select class="setting-control" id="settingWeatherMode">
+            <option value="off">Off</option>
+            <option value="current">Current conditions</option>
+            <option value="today">Current + today's forecast</option>
+            <option value="7day">Current + 7-day forecast</option>
+          </select>
+          <label for="settingTemperatureUnit">Temperature unit</label>
+          <select class="setting-control" id="settingTemperatureUnit">
+            <option value="fahrenheit">Fahrenheit (°F)</option>
+            <option value="celsius">Celsius (°C)</option>
+          </select>
+          <small id="weatherLocationStatus" role="status" aria-live="polite">Location access is off.</small>
+        </div>
+      </div>
+
       <div class="setting-row">
         <div class="setting-copy">
           <strong>Voice description</strong>
@@ -1099,6 +1123,7 @@
   </script>
 
   <script src="/i18n.js?v=20261130-1"></script>
+  <script src="/weather.js?v=20261130-1"></script>
   <script src="/chat.js?v=20261126-1"></script>
   <script src="/classic.js"></script>
   <script type="module" src="/app.js?v=20261130-quick-translate-1"></script>
