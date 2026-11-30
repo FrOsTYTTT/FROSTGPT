@@ -5704,7 +5704,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const history = [...(conversation.continuationFlash || []), ...conversation.flash].slice(-80);
     // Give Flash accurate project facts as context, while letting the model answer naturally.
     const languagePreferenceContext = `LANGUAGE PREFERENCE: Respond in ${languageLabel(accountPreferences.language)} unless the user explicitly requests another language.`;
-    const weatherContext = await window.FROSTGPTWeather?.getContext?.() || "";
+
     const projectContext = [
       "FROSTGPT™ project facts (use as factual context, not as a script or mandatory response):",
       "The official team has exactly three members:",
@@ -5719,6 +5719,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const latestUserText = typeof latestUserTurn?.content === "string"
       ? latestUserTurn.content.trim()
       : "";
+    const asksAboutWeather = /\\b(weather|temperature|forecast|rain|snow|wind|humidity|hot|cold|degrees|outside|umbrella|sunny|cloudy)\\b/i.test(latestUserText);
+    const weatherContext = asksAboutWeather ? (await window.FROSTGPTWeather?.getContext?.() || "") : "";
     const isSimpleGreeting = /^(?:hi|hello|hey|hiya|yo|sup|good morning|good afternoon|good evening)[.!? ]*$/i.test(latestUserText);
 
     // Online uses the existing Cloudflare Workers AI endpoint. Provider choice
