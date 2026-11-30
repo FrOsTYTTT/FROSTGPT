@@ -7,6 +7,8 @@ import {
   OAuthProvider,
   GithubAuthProvider,
   signInWithPopup,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInAnonymously,
@@ -78,6 +80,19 @@ import {
   const emailAuthHeading = $("emailAuthHeading");
   const emailAuthDescription = $("emailAuthDescription");
   const emailAuthModeButton = $("emailAuthModeButton");
+  const phoneAuthScreen = $("phoneAuthScreen");
+  const phoneAuthForm = $("phoneAuthForm");
+  const phoneAuthNumber = $("phoneAuthNumber");
+  const phoneAuthSendButton = $("phoneAuthSendButton");
+  const phoneAuthCodeForm = $("phoneAuthCodeForm");
+  const phoneAuthCode = $("phoneAuthCode");
+  const phoneAuthVerifyButton = $("phoneAuthVerifyButton");
+  const phoneAuthStatus = $("phoneAuthStatus");
+  const phoneAuthHeading = $("phoneAuthHeading");
+  const phoneAuthDescription = $("phoneAuthDescription");
+  const phoneRecaptchaContainer = $("phoneRecaptchaContainer");
+  let phoneRecaptchaVerifier = null;
+  let phoneConfirmationResult = null;
   let emailAuthMode = "create";
   const authStatus = $("authStatus");
   const authHeading = $("authHeading");
@@ -356,6 +371,21 @@ import {
       node instanceof Element && node.matches(selector)
     ) || (event.target instanceof Element ? event.target.closest(selector) : null);
 
+    const phoneOpenButton = findControl("#phoneAuthOpenButton");
+    if (phoneOpenButton) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      openPhoneAuthenticationPage(); return;
+    }
+    const phoneBackButton = findControl("#phoneAuthBackButton");
+    if (phoneBackButton) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      closePhoneAuthenticationPage(); return;
+    }
+    const phoneCodeBackButton = findControl("#phoneCodeBackButton");
+    if (phoneCodeBackButton) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      returnToPhoneNumberEntry(); return;
+    }
     const emailOpenButton = findControl("#emailAuthOpenButton");
     if (emailOpenButton) {
       event.preventDefault(); event.stopImmediatePropagation();
@@ -409,6 +439,207 @@ import {
     event.preventDefault();
     void submitEmailAuthentication();
   });
+
+  phoneAuthForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    void sendPhoneVerificationCode();
+  });
+
+  phoneAuthCodeForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    void confirmPhoneVerificationCode();
+  });
+
+  function openPhoneAuthenticationPage() {
+    if (authScreen) authScreen.style.display = "none";
+    if (emailAuthScreen) emailAuthScreen.hidden = true;
+    if (appElement) appElement.classList.remove("visible");
+    if (phoneAuthScreen) phoneAuthScreen.hidden = false;
+    if (phoneAuthForm) phoneAuthForm.reset();
+    if (phoneAuthCodeForm) phoneAuthCodeForm.reset();
+    if (phoneAuthCodeForm) phoneAuthCodeForm.hidden = true;
+    if (phoneAuthForm) phoneAuthForm.hidden = false;
+    if (phoneAuthHeading) phoneAuthHeading.textContent = "Create an account with your phone";
+    if (phoneAuthDescription) phoneAuthDescription.textContent = "Enter your phone number with its country code. We'll text you a one-time verification code.";
+    if (phoneAuthStatus) phoneAuthStatus.textContent = "";
+    phoneConfirmationResult = null;
+    void initializePhoneRecaptcha();
+    window.setTimeout(() => phoneAuthNumber?.focus(), 0);
+  }
+
+  function clearPhoneRecaptcha() {
+    if (phoneRecaptchaVerifier) {
+      try { phoneRecaptchaVerifier.clear(); } catch (error) {
+        console.warn("FROSTGPT: Could not clear the phone verification widget.", error);
+      }
+      phoneRecaptchaVerifier = null;
+    }
+    if (phoneRecaptchaContainer) phoneRecaptchaContainer.replaceChildren();
+  }
+
+  async function initializePhoneRecaptcha() {
+    if (!firebaseReady || !auth || !phoneRecaptchaContainer) {
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Phone verification is still starting. Please wait and try again.";
+      return;
+    }
+    if (phoneRecaptchaVerifier) return;
+    try {
+      await authInitialization;
+      phoneRecaptchaVerifier = new RecaptchaVerifier(auth, phoneRecaptchaContainer, {
+        size: "normal",
+        callback: () => {
+          if (phoneAuthStatus) phoneAuthStatus.textContent = "Verification complete. You can request your text code.";
+        },
+        "expired-callback": () => {
+          if (phoneAuthStatus) phoneAuthStatus.textContent = "The security check expired. Complete it again to continue.";
+        }
+      });
+      await phoneRecaptchaVerifier.render();
+    } catch (error) {
+      console.error("FROSTGPT: Phone reCAPTCHA initialization failed.", error);
+      if (phoneAuthStatus) phoneAuthStatus.textContent = error?.message || "Phone verification could not load. Check your connection and try again.";
+      clearPhoneRecaptcha();
+    }
+  }
+
+  function closePhoneAuthenticationPage() {
+    clearPhoneRecaptcha();
+    phoneConfirmationResult = null;
+    if (phoneAuthScreen) phoneAuthScreen.hidden = true;
+    if (authScreen) authScreen.style.display = "flex";
+    if (phoneAuthStatus) phoneAuthStatus.textContent = "";
+  }
+
+  function returnToPhoneNumberEntry() {
+    phoneConfirmationResult = null;
+    if (phoneAuthCodeForm) phoneAuthCodeForm.hidden = true;
+    if (phoneAuthForm) phoneAuthForm.hidden = false;
+    if (phoneAuthCodeForm) phoneAuthCodeForm.reset();
+    if (phoneAuthStatus) phoneAuthStatus.textContent = "You can edit the number and request a new code.";
+    clearPhoneRecaptcha();
+    void initializePhoneRecaptcha();
+  }
+
+  async function sendPhoneVerificationCode() {
+    if (!firebaseReady || !auth) {
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Firebase is still starting. Please wait and try again.";
+      return;
+    }
+    if (!phoneAuthForm?.reportValidity() || phoneAuthSendButton?.disabled) return;
+    const phoneNumber = String(phoneAuthNumber?.value || "").trim().replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Enter the full number in international format, for example +1 followed by your number.";
+      return;
+    }
+    phoneAuthSendButton.disabled = true;
+    phoneAuthSendButton.textContent = "Sending code…";
+    if (phoneAuthStatus) phoneAuthStatus.textContent = "Checking your browser and requesting an SMS…";
+    try {
+      await authInitialization;
+      await initializePhoneRecaptcha();
+      if (!phoneRecaptchaVerifier) throw new Error("The phone security check is unavailable. Reload the page and try again.");
+      phoneConfirmationResult = await signInWithPhoneNumber(auth, phoneNumber, phoneRecaptchaVerifier);
+      if (phoneAuthForm) phoneAuthForm.hidden = true;
+      if (phoneAuthCodeForm) phoneAuthCodeForm.hidden = false;
+      if (phoneAuthHeading) phoneAuthHeading.textContent = "Verify your phone number";
+      if (phoneAuthDescription) phoneAuthDescription.textContent = "Enter the six-digit code sent to " + phoneNumber + ".";
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Text message sent. Enter the code to finish creating your account.";
+      clearPhoneRecaptcha();
+      window.setTimeout(() => phoneAuthCode?.focus(), 0);
+    } catch (error) {
+      console.error("FROSTGPT: Phone verification code request failed.", error);
+      const messages = {
+        "auth/invalid-phone-number": "That phone number format isn't valid. Include the country code, such as +1.",
+        "auth/too-many-requests": "Too many attempts. Wait before requesting another code.",
+        "auth/quota-exceeded": "Firebase's SMS quota has been reached. Try again later.",
+        "auth/captcha-check-failed": "The security check failed. Complete the reCAPTCHA again.",
+        "auth/operation-not-allowed": "Phone sign-in is not enabled in Firebase Authentication.",
+        "auth/unauthorized-domain": "This website domain is not authorized for Firebase phone sign-in.",
+        "auth/network-request-failed": "A network error interrupted the request. Check your connection."
+      };
+      if (phoneAuthStatus) phoneAuthStatus.textContent = messages[error?.code] || error?.message || "Could not send the verification code. Please try again.";
+      clearPhoneRecaptcha();
+      await initializePhoneRecaptcha();
+    } finally {
+      if (phoneAuthSendButton) {
+        phoneAuthSendButton.disabled = false;
+        phoneAuthSendButton.textContent = "Send verification code";
+      }
+    }
+  }
+
+  async function confirmPhoneVerificationCode() {
+    const code = String(phoneAuthCode?.value || "").trim();
+    if (!phoneConfirmationResult || !/^\d{6}$/.test(code) || phoneAuthVerifyButton?.disabled) {
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Enter the six-digit code from your text message.";
+      return;
+    }
+    phoneAuthVerifyButton.disabled = true;
+    phoneAuthVerifyButton.textContent = "Verifying…";
+    providerVerificationPending = true;
+    let authenticatedUser = null;
+    try {
+      const result = await phoneConfirmationResult.confirm(code);
+      authenticatedUser = result.user;
+      await auth.authStateReady();
+      if (!authenticatedUser || !auth.currentUser) throw new Error("Firebase did not establish your phone sign-in session. Please try again.");
+
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Phone verified. Starting security verification…";
+      turnstileVerificationInProgress = true;
+      await runSecurityVerificationFlow();
+      turnstileVerificationInProgress = false;
+      if (turnstileScreen) turnstileScreen.hidden = true;
+      if (preVerificationScreen) preVerificationScreen.hidden = true;
+
+      const verificationScreen = $("providerVerificationScreen");
+      const verificationStatus = $("providerVerificationStatus");
+      const verificationTimer = $("providerVerificationTimer");
+      if (verificationStatus) verificationStatus.innerHTML =
+        '<span class="auth-verification-row"><strong>Phone Verified</strong><span class="auth-loading-spinner" aria-label="Loading"></span></span>' +
+        '<span class="auth-verification-caption">Authentication successful · Preparing your FROSTGPT™ workspace…</span>';
+      if (phoneAuthScreen) phoneAuthScreen.hidden = true;
+      if (verificationScreen) verificationScreen.hidden = false;
+      for (let seconds = 5; seconds > 0; seconds--) {
+        if (verificationTimer) verificationTimer.textContent = "Continuing in " + seconds + " second" + (seconds === 1 ? "" : "s") + "…";
+        await new Promise(resolve => window.setTimeout(resolve, 1000));
+      }
+      if (verificationTimer) verificationTimer.textContent = "Opening your workspace…";
+      providerVerificationPending = false;
+      phoneConfirmationResult = null;
+      await handleSignedInUser(authenticatedUser);
+    } catch (error) {
+      providerVerificationPending = false;
+      turnstileVerificationInProgress = false;
+      if (turnstileVerificationResolver) {
+        turnstileVerificationResolver.reject(error);
+        turnstileVerificationResolver = null;
+      }
+      console.error("FROSTGPT: Phone verification failed.", error);
+      if (preVerificationScreen) preVerificationScreen.hidden = true;
+      if (turnstileScreen) turnstileScreen.hidden = true;
+      const verificationScreen = $("providerVerificationScreen");
+      if (verificationScreen) verificationScreen.hidden = true;
+      if (authenticatedUser && auth?.currentUser?.uid === authenticatedUser.uid) {
+        try { await signOut(auth); } catch (signOutError) {
+          console.error("FROSTGPT: Could not reset the unverified phone session.", signOutError);
+        }
+      }
+      if (phoneAuthScreen) phoneAuthScreen.hidden = false;
+      const messages = {
+        "auth/invalid-verification-code": "That code is incorrect. Check the text message and try again.",
+        "auth/code-expired": "That code has expired. Go back and request a new one.",
+        "auth/session-expired": "The verification session expired. Request a new code.",
+        "auth/too-many-requests": "Too many attempts. Wait a little while before trying again.",
+        "auth/network-request-failed": "A network error interrupted verification. Check your connection."
+      };
+      if (phoneAuthStatus) phoneAuthStatus.textContent = messages[error?.code] || error?.message || "Phone verification failed. Please try again.";
+    } finally {
+      if (phoneAuthVerifyButton) {
+        phoneAuthVerifyButton.disabled = false;
+        phoneAuthVerifyButton.textContent = "Verify and create account";
+      }
+    }
+  }
 
   function openEmailAuthenticationPage() {
     if (authScreen) authScreen.style.display = "none";
