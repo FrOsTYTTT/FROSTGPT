@@ -3448,10 +3448,12 @@ import {
   // Browsers may load voice lists asynchronously.
   if ("speechSynthesis" in window) {
     if ("onvoiceschanged" in window.speechSynthesis) {
-      window.speechSynthesis.addEventListener(
-        "voiceschanged",
-        populateVoiceSelector
-      );
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        populateVoiceSelector();
+        if (!voicePreferences.voiceURI && accountPreferences?.language) {
+          autoSelectVoiceForPreferences(accountPreferences.language, accountPreferences.voiceDescription);
+        }
+      });
     }
 
     // Try immediately as well.
@@ -6507,7 +6509,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const languageMatches = voices.filter(voice =>
       String(voice.lang || "").toLowerCase().split("-")[0] === baseLanguage
     );
-    const candidates = languageMatches.length ? languageMatches : voices;
+    // Never assign a voice for the wrong language. The speech engine can use
+    // its language fallback if this device has no matching voice installed.
+    if (!languageMatches.length) return;
+    const candidates = languageMatches;
     const preference = String(description || "").toLowerCase();
     const wantsFeminine = /\b(female|feminine|woman|women)\b/.test(preference);
     const wantsMasculine = /\b(male|masculine|man|men)\b/.test(preference);
