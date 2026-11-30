@@ -2346,3 +2346,12 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 .first-run-setup-form button{width:100%;padding:13px 16px;border:0;border-radius:11px;color:white;background:var(--accent,#3694ff);font-weight:700}
 .first-run-setup-form button:disabled{opacity:.6;cursor:wait}
 @media(max-width:520px){.first-run-setup-screen{padding:14px}.first-run-setup-card{border-radius:17px}}
+
+
+/* Phone-number account creation uses the existing authentication card design. */
+.phone-recaptcha-container{display:flex;justify-content:center;min-height:78px;margin:8px 0;overflow:visible}
+.phone-auth-note{margin:10px 0 0;color:#aab7c7;font-size:11px;line-height:1.5;text-align:center}
+#phoneAuthCodeForm[hidden],#phoneAuthForm[hidden]{display:none!important}
+#phoneAuthCode{letter-spacing:.2em;text-align:center;font-size:18px}
+#phoneAuthOpenButton{margin-top:8px}
+@media(max-width:420px){.phone-recaptcha-container{transform:scale(.92);transform-origin:center}}
