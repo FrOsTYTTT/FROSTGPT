@@ -2257,6 +2257,13 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 .assistant-email-plugin-action{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .assistant-email-plugin-action:hover{background:var(--surface-hover);border-color:var(--accent,#3694ff)}
 
+.assistant-translate-button{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.assistant-translate-button:hover{background:var(--surface-hover);border-color:var(--accent,#3694ff)}
+.assistant-translate-button:disabled{opacity:.6;cursor:wait}
+.assistant-translation-output{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.assistant-translation-output[hidden]{display:none!important}
+
+
 
 /* Plugins is a standalone app page, matching the Developer portal layout. */
 .plugins-nav-button,
