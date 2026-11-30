@@ -2326,3 +2326,23 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 .email-auth-open-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;max-width:170px;padding:7px 11px;border:1px solid rgba(143,196,255,.38);border-radius:10px;background:linear-gradient(135deg,rgba(40,123,209,.95),rgba(72,85,200,.95));color:#fff;font:inherit;font-size:11px;font-weight:750;line-height:1.25;text-align:center;white-space:normal;cursor:pointer;box-shadow:0 4px 12px rgba(45,111,210,.16)}
 .email-auth-open-button:hover{filter:brightness(1.08)}
 @media(max-width:520px){.email-auth-card{padding:28px 20px}#authScreen .email-auth-open-button{max-width:140px;font-size:10px}}
+
+
+/* First-run language and voice personalization */
+.first-run-setup-screen{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;overflow-y:auto;padding:24px;background:radial-gradient(ellipse at 15% 15%,rgba(42,125,255,.28),transparent 48%),radial-gradient(ellipse at 85% 85%,rgba(135,64,255,.22),transparent 46%),var(--background,#212121)}
+.first-run-setup-screen[hidden]{display:none!important}
+.first-run-setup-card{width:min(100%,520px);padding:clamp(22px,5vw,38px);border:1px solid var(--border,#3b3b3b);border-radius:22px;background:var(--surface,#303030);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.first-run-setup-brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.first-run-setup-step{margin:30px 0 8px;color:var(--accent,#3694ff);font-size:.75rem;font-weight:700;letter-spacing:.12em}
+.first-run-setup-card h1{margin:0 0 10px;font-size:clamp(1.8rem,5vw,2.35rem)}
+.first-run-setup-description,.first-run-setup-hint{color:var(--muted,#a0a0a0);line-height:1.55}
+.first-run-setup-form{display:grid;gap:11px;margin-top:24px}
+.first-run-setup-form label{margin-top:8px;font-weight:600}
+.first-run-setup-form select,.first-run-setup-form textarea{width:100%;min-width:0;padding:12px 13px;color:var(--text,#f4f4f4);background:var(--background,#212121);border:1px solid var(--border,#3b3b3b);border-radius:10px;outline:none}
+.first-run-setup-form select:focus,.first-run-setup-form textarea:focus{border-color:var(--accent,#3694ff)}
+.first-run-setup-form textarea{resize:vertical}
+.first-run-setup-hint{margin:0;font-size:.82rem}
+.first-run-setup-status{min-height:1.2em;margin:0;color:var(--muted,#a0a0a0);font-size:.9rem}
+.first-run-setup-form button{width:100%;padding:13px 16px;border:0;border-radius:11px;color:white;background:var(--accent,#3694ff);font-weight:700}
+.first-run-setup-form button:disabled{opacity:.6;cursor:wait}
+@media(max-width:520px){.first-run-setup-screen{padding:14px}.first-run-setup-card{border-radius:17px}}
