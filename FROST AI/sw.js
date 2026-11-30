@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "frostgpt-v30";
+const CACHE_NAME = "frostgpt-v31";
 
 const APP_FILES = [
   "/",
@@ -7,7 +7,7 @@ const APP_FILES = [
   "/app.js?v=20261130-language-confirm-1",
   "/classic.js",
   "/manifest.json",
-  "/styles.css?v=20261130-rounded-country-menu-1",
+  "/styles.css?v=20261130-support-emails-1",
   "/icon.svg"
 ];
 
