@@ -1,13 +1,13 @@
 
-const CACHE_NAME = "frostgpt-v26";
+const CACHE_NAME = "frostgpt-v27";
 
 const APP_FILES = [
   "/",
   "/index.html",
-  "/app.js?v=20261130-phone-auth-1",
+  "/app.js?v=20261130-language-confirm-1",
   "/classic.js",
   "/manifest.json",
-  "/styles.css?v=20261130-phone-auth-1",
+  "/styles.css?v=20261130-language-confirm-1",
   "/icon.svg"
 ];
 
