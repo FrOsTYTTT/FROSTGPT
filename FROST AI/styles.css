@@ -2369,6 +2369,10 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 @media(max-width:520px){.first-run-setup-screen{padding:14px}.first-run-setup-card{border-radius:17px}}
 
 
+/* Country calling-code selector and national phone input. */
+#phoneAuthRegion{width:100%;min-height:46px;margin:7px 0 12px;padding:11px 12px;border:1px solid var(--border,#3b3b3b);border-radius:10px;background:var(--background,#212121);color:var(--text,#f4f4f4);font:inherit}
+#phoneAuthNumber{width:100%}
+
 /* Phone-number account creation uses the existing authentication card design. */
 .phone-recaptcha-container{display:flex;justify-content:center;min-height:78px;margin:8px 0;overflow:visible}
 .phone-auth-note{margin:10px 0 0;color:#aab7c7;font-size:11px;line-height:1.5;text-align:center}
