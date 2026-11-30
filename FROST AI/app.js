@@ -1620,26 +1620,56 @@ import {
 
   const settingsPanel = $("settingsPanel");
 
-  function openSettings() {
+  let settingsOpenedFromChat = false;
+
+  function renderSettingsRoute() {
+    const isSettingsRoute = window.location.pathname.replace(/\\/+$/, "") === "/settings";
+    if (settingsPanel) settingsPanel.hidden = !isSettingsRoute;
+    document.body.classList.toggle("settings-route-active", isSettingsRoute);
+    if (isSettingsRoute) {
+      createNicknameSettings();
+      createUserMemorySettings();
+      createNewChatFeatureTestSetting();
+      syncSettingsControls();
+    }
+    return isSettingsRoute;
+  }
+
+  function openSettings(options = {}) {
     if (!settingsPanel) {
-      console.error("FROSTGPT: Settings panel was not found in index.html.");
+      console.error("FROSTGPT: Settings page was not found in index.html.");
       return;
     }
-
-    createNicknameSettings();
-    createUserMemorySettings();
-    createNewChatFeatureTestSetting();
-    syncSettingsControls();
-
-    settingsPanel.hidden = false;
+    if (window.location.pathname.replace(/\\/+$/, "") !== "/settings") {
+      settingsOpenedFromChat = true;
+      window.history.pushState({ frostgptPage: "settings" }, "", "/settings");
+    }
+    renderSettingsRoute();
     $("closeSettings")?.focus();
-
-    console.log("FROSTGPT: Settings opened.");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    console.log("FROSTGPT: Settings page opened.");
   }
 
   function closeSettings() {
-    if (settingsPanel) settingsPanel.hidden = true;
+    if (window.location.pathname.replace(/\\/+$/, "") === "/settings") {
+      if (settingsOpenedFromChat) {
+        settingsOpenedFromChat = false;
+        window.history.back();
+        return;
+      }
+      window.history.replaceState({ frostgptPage: "chat" }, "", "/");
+    }
+    renderSettingsRoute();
     $("openSettings")?.focus();
+  }
+
+  window.addEventListener("popstate", () => {
+    settingsOpenedFromChat = false;
+    renderSettingsRoute();
+  });
+  if (window.location.pathname.replace(/\\/+$/, "") === "/settings") {
+    settingsOpenedFromChat = false;
+    renderSettingsRoute();
   }
 
   $("openSettings")?.addEventListener("click", openSettings);
