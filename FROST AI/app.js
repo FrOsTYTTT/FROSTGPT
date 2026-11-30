@@ -1620,7 +1620,7 @@ import {
     return isSettingsRoute;
   }
 
-  function openSettings() { window.location.assign("/settings"); }
+  function openSettings() { window.location.assign("/settings.html"); }
 
   function closeSettings() { window.location.assign("/"); }
 
