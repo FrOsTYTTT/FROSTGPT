@@ -2391,3 +2391,18 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 .language-verification-form button:disabled{opacity:.55;cursor:not-allowed}
 .language-verification-transcript{min-height:44px;margin:0;padding:12px;border:1px solid var(--border,#3b3b3b);border-radius:10px;background:var(--background,#212121);color:var(--text,#f4f4f4);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .language-verification-form .language-verification-skip{border:1px solid var(--border,#3b3b3b);background:transparent;color:var(--text,#f4f4f4);font-weight:600}
+
+
+/* Fully custom rounded country/region popup (not the operating-system select menu). */
+.phone-region-picker{position:relative;width:100%;margin:7px 0 12px}
+.phone-region-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.phone-region-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--border,#3b3b3b);border-radius:14px;background:var(--background,#212121);color:var(--text,#f4f4f4);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:border-color .18s,background .18s}
+.phone-region-trigger:hover,.phone-region-trigger[aria-expanded="true"]{border-color:var(--accent,#3694ff);background:var(--surface-hover,#292929)}
+.phone-region-trigger:focus-visible{outline:2px solid var(--accent,#3694ff);outline-offset:2px}
+.phone-region-chevron{color:var(--muted,#a0a0a0);font-size:20px;line-height:1;transition:transform .18s}
+.phone-region-trigger[aria-expanded="true"] .phone-region-chevron{transform:rotate(180deg)}
+.phone-region-menu{position:absolute;z-index:10020;top:calc(100% + 7px);left:0;right:0;max-height:250px;overflow-y:auto;padding:6px;border:1px solid var(--border,#454545);border-radius:16px;background:var(--surface,#292929);box-shadow:0 16px 42px rgba(0,0,0,.42);overscroll-behavior:contain}
+.phone-region-menu[hidden]{display:none!important}
+.phone-region-option{display:flex;align-items:center;width:100%;min-height:40px;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:var(--text,#f4f4f4);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.phone-region-option:hover,.phone-region-option:focus-visible{outline:none;background:var(--surface-hover,#3a3a3a)}
+.phone-region-option[aria-selected="true"]{background:rgba(54,148,255,.16);color:var(--text,#f4f4f4)}
