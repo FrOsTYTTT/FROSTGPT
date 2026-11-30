@@ -249,11 +249,18 @@ html,body{height:100%;overflow:hidden}
         <div class="setting-copy">
           <strong>My support account</strong>
           <small>Official FROSTGPT support email address.</small>
-          <a class="support-account-email" href="#support" data-support-verification="true">noreplyfrostai@gmail.com</a>
+          <a class="support-account-email" href="mailto:noreplyfrostai@gmail.com?subject=FROSTGPT%20Support">noreplyfrostai@gmail.com</a>
         </div>
-        <a class="support-email-button" href="#support" data-support-verification="true">Email support</a>
+        <a class="support-email-button" href="mailto:noreplyfrostai@gmail.com?subject=FROSTGPT%20Support">Email support</a>
       </div>
 
+      
+      <section id="standalonePersonalityEditor" class="setting-row" hidden style="display:block">
+        <div class="setting-copy"><strong>FROSTGPT™ Personality</strong><small>Set the response style FROSTGPT Flash should use. These preferences cannot override safety rules.</small></div>
+        <textarea id="standalonePersonalityInput" maxlength="1200" rows="5" placeholder="Example: Keep answers clear, friendly, and organized." style="display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--border);font:inherit;resize:vertical"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="saveStandalonePersonality" type="button">Save personality</button><button id="resetStandalonePersonality" type="button">Restore default</button></div>
+        <small id="standalonePersonalityStatus" role="status" aria-live="polite">Saved on this browser.</small>
+      </section>
       <div class="settings-footer">
         <button id="resetSettings" type="button">Reset to defaults</button>
         <span id="settingsSaved" role="status">Settings ready</span>
@@ -262,5 +269,5 @@ html,body{height:100%;overflow:hidden}
 
     </div>
   </section>
-<script src="/i18n.js?v=20261130-1"></script><script src="/weather.js?v=20261130-1"></script><script src="/settings-page.js?v=20261130-2"></script>
+<script src="/i18n.js?v=20261130-1"></script><script src="/weather.js?v=20261130-1"></script><script src="/settings-page.js?v=20261130-functional-1"></script>
 </body></html>
