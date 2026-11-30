@@ -2347,6 +2347,7 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 .first-run-setup-status{min-height:1.2em;margin:0;color:var(--muted,#a0a0a0);font-size:.9rem}
 .first-run-setup-form button{width:100%;padding:13px 16px;border:0;border-radius:11px;color:white;background:var(--accent,#3694ff);font-weight:700}
 .first-run-setup-form button:disabled{opacity:.6;cursor:wait}
+.first-run-setup-form .first-run-setup-skip{border:1px solid var(--border,#3b3b3b);background:transparent;color:var(--text,#f4f4f4);font-weight:600}
 @media(max-width:520px){.first-run-setup-screen{padding:14px}.first-run-setup-card{border-radius:17px}}
 
 
