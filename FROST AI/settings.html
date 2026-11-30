@@ -68,6 +68,20 @@ body{min-height:100vh;margin:0;background:var(--background,#212121)}
   #settingsPanel #weatherLocationStatus{grid-column:1}
 }
 
+
+/* Invisible scrollbar; the settings page remains fully scrollable. */
+html,body{height:100%;overflow:hidden}
+#settingsPanel{
+  height:100vh;height:100dvh;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-width:none!important;-ms-overflow-style:none!important;
+  overscroll-behavior-y:contain;
+}
+#settingsPanel::-webkit-scrollbar,
+#settingsPanel .settings-card::-webkit-scrollbar{
+  width:0!important;height:0!important;opacity:0!important;display:none!important;
+}
+
 </style></head><body>
 <section id="settingsPanel" class="settings-page-screen" aria-label="FROSTGPT settings page" aria-labelledby="settingsTitle">
     <div class="settings-card">
