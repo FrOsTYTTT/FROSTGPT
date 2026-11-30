@@ -2355,3 +2355,13 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 #phoneAuthCode{letter-spacing:.2em;text-align:center;font-size:18px}
 #phoneAuthOpenButton{margin-top:8px}
 @media(max-width:420px){.phone-recaptcha-container{transform:scale(.92);transform-origin:center}}
+
+
+/* Post-authentication spoken-language confirmation */
+.language-verification-form{display:grid;gap:11px;margin-top:22px}
+.language-verification-form label{margin-top:6px;font-weight:650}
+.language-verification-form select{width:100%;padding:12px 13px;border:1px solid var(--border,#3b3b3b);border-radius:10px;background:var(--background,#212121);color:var(--text,#f4f4f4)}
+.language-verification-form button{width:100%;min-height:44px;padding:11px 14px;border:0;border-radius:10px;background:var(--accent,#3694ff);color:#fff;font-weight:700;cursor:pointer}
+.language-verification-form button:disabled{opacity:.55;cursor:not-allowed}
+.language-verification-transcript{min-height:44px;margin:0;padding:12px;border:1px solid var(--border,#3b3b3b);border-radius:10px;background:var(--background,#212121);color:var(--text,#f4f4f4);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.language-verification-form .language-verification-skip{border:1px solid var(--border,#3b3b3b);background:transparent;color:var(--text,#f4f4f4);font-weight:600}
