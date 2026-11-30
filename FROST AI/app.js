@@ -6771,6 +6771,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   async function finishLanguageVerification(verified) {
     const user = auth?.currentUser;
     if (!user || user.isAnonymous || user.uid !== currentUserId) return;
+    const language = accountPreferences.language || "en-US";
     if (languageVerificationConfirmButton) languageVerificationConfirmButton.disabled = true;
     if (languageVerificationSkipButton) languageVerificationSkipButton.disabled = true;
     if (languageVerificationSpeakButton) languageVerificationSpeakButton.disabled = true;
