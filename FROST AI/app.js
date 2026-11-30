@@ -1012,7 +1012,7 @@ import {
   function getSavedPersonality(userId = currentUserId) {
     const key = personalityStorageKey(userId);
     if (!key) return "";
-    try { return (localStorage.getItem(key) || "").slice(0, PERSONALITY_MAX_LENGTH); }
+    try { return (localStorage.getItem(key) || localStorage.getItem("frostgpt_personality_v1") || "").slice(0, PERSONALITY_MAX_LENGTH); }
     catch { return ""; }
   }
   function savePersonality(value) {
@@ -1142,6 +1142,13 @@ import {
       (settings.theme === "system" && prefersLight);
 
     body.classList.toggle("light-theme", lightTheme);
+    root.style.setProperty("--background", lightTheme ? "#f4f6f9" : "#212121");
+    root.style.setProperty("--sidebar", lightTheme ? "#e9edf3" : "#171717");
+    root.style.setProperty("--surface", lightTheme ? "#ffffff" : "#303030");
+    root.style.setProperty("--surface-hover", lightTheme ? "#edf1f6" : "#3a3a3a");
+    root.style.setProperty("--text", lightTheme ? "#20242b" : "#f4f4f4");
+    root.style.setProperty("--muted", lightTheme ? "#667085" : "#a0a0a0");
+    root.style.setProperty("--border", lightTheme ? "#d8dee8" : "#3b3b3b");
     body.classList.toggle("no-animations", !settings.animations);
 
     const modelPickerElement = document.querySelector(".model-picker");
