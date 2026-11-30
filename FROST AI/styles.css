@@ -237,8 +237,25 @@
     #turnstileStatus { min-height:16px;color:#aab6c5;font-size:11px;line-height:1.4;text-align:center; }
     #googleSignInButton,#appleSignInButton { background:#fff;color:#000;border-color:#dadce0; }
     #githubSignInButton { background:#24292f;color:#fff;border-color:#424950; }
-    #phoneAuthOpenButton { background:linear-gradient(135deg,#287bd1,#4855c8);color:#fff;border-color:rgba(143,196,255,.45);cursor:pointer; }
-    #phoneAuthOpenButton:hover { filter:brightness(1.08); }
+    #authScreen #phoneAuthOpenButton,
+    #authScreen #phoneAuthOpenButton:disabled {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      width:100% !important;
+      min-height:50px !important;
+      margin-top:12px !important;
+      padding:12px 16px !important;
+      background:linear-gradient(135deg,#287bd1,#4855c8) !important;
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+      border:1px solid rgba(143,196,255,.55) !important;
+      opacity:1 !important;
+      filter:none !important;
+      cursor:pointer !important;
+      font-weight:700 !important;
+    }
+    #authScreen #phoneAuthOpenButton:hover { filter:brightness(1.08) !important; }
 
     #authStatus { min-height:22px;margin-top:18px;color:#ff8585;font-size:13px; }
     #authStatus.is-verifying { color:#e8edf5; }
