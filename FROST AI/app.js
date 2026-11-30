@@ -22,6 +22,7 @@ import {
   collection,
   doc,
   getDocs,
+  getDoc,
   orderBy,
   query,
   setDoc,
@@ -587,6 +588,7 @@ import {
   let authInitialization = Promise.resolve();
   let currentUserId = null;
   let currentUser = null;
+  let accountPreferences = { language: "en-US", voiceDescription: "" };
   let isGuestSession = false;
   // Declared with the other auth state to avoid temporal-dead-zone errors.
   let handledAuthUid = null;
@@ -4943,6 +4945,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     loadVoicePreferences();
 
     if (appElement) appElement.classList.remove("visible");
+    if (firstRunSetupScreen) firstRunSetupScreen.hidden = true;
     if (authScreen) authScreen.style.display = "flex";
 
     if (accountName) accountName.textContent = "";
@@ -5180,6 +5183,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const isVoiceCallTurn = voiceCallTurn === true;
     const history = [...(conversation.continuationFlash || []), ...conversation.flash].slice(-80);
     // Give Flash accurate project facts as context, while letting the model answer naturally.
+    const languagePreferenceContext = `LANGUAGE PREFERENCE: Respond in ${languageLabel(accountPreferences.language)} unless the user explicitly requests another language.`;
     const projectContext = [
       "FROSTGPT™ project facts (use as factual context, not as a script or mandatory response):",
       "The official team has exactly three members:",
@@ -5211,7 +5215,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       const response = await postWithFreshAuth("/api/chat", {
         conversationId: conversation.id,
         messages,
-        projectContext: isSimpleGreeting ? "" : projectContext,
+        projectContext: [isSimpleGreeting ? "" : projectContext, languagePreferenceContext].filter(Boolean).join("\n"),
         historyMemory: isSimpleGreeting || isVoiceCallTurn ? "" : buildSavedHistoryMemory(conversation.id),
         voiceCall: isVoiceCallTurn,
         customPersonality: getSavedPersonality().trim().slice(0, 1200),
@@ -5249,7 +5253,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       }
     }
 
-    const backgroundContext = isSimpleGreeting ? "" : projectContext;
+    const backgroundContext = [isSimpleGreeting ? "" : projectContext, languagePreferenceContext].filter(Boolean).join("\n");
     const voiceCallInstruction = isVoiceCallTurn
       ? "VOICE CALL RESPONSE RULE: Use clear spoken language. Do not include emojis, emoji symbols, or text emoticons in any response."
       : "";
@@ -6452,6 +6456,148 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   window.addEventListener("resize", updatePersonalityEntryLocation);
   updatePersonalityEntryLocation();
 
+
+  // ==========================================
+  // FIRST-RUN LANGUAGE AND VOICE PREFERENCES
+  // ==========================================
+
+  const firstRunSetupScreen = $("firstRunSetupScreen");
+  const firstRunSetupForm = $("firstRunSetupForm");
+  const firstRunLanguage = $("firstRunLanguage");
+  const firstRunVoiceDescription = $("firstRunVoiceDescription");
+  const firstRunSetupStatus = $("firstRunSetupStatus");
+  const firstRunSetupContinue = $("firstRunSetupContinue");
+  const settingPreferredLanguage = $("settingPreferredLanguage");
+  const settingVoiceDescription = $("settingVoiceDescription");
+
+  function onboardingPreferencesRef(userId) {
+    return doc(db, "users", userId, "preferences", "onboarding");
+  }
+
+  function languageLabel(language) {
+    const option = [...(firstRunLanguage?.options || [])].find(item => item.value === language);
+    return option?.textContent || language || "English (United States)";
+  }
+
+  function syncLanguageVoiceSettings() {
+    if (settingPreferredLanguage) settingPreferredLanguage.value = accountPreferences.language || "en-US";
+    if (settingVoiceDescription) settingVoiceDescription.value = accountPreferences.voiceDescription || "";
+  }
+
+  function showFirstRunSetup(user, message = "") {
+    currentUser = user;
+    currentUserId = user.uid;
+    if (authScreen) authScreen.style.display = "none";
+    if (emailAuthScreen) emailAuthScreen.hidden = true;
+    const verification = $("providerVerificationScreen");
+    if (verification) verification.hidden = true;
+    if (appElement) appElement.classList.remove("visible");
+    if (firstRunLanguage) firstRunLanguage.value = accountPreferences.language || "en-US";
+    if (firstRunVoiceDescription) firstRunVoiceDescription.value = accountPreferences.voiceDescription || "";
+    if (firstRunSetupStatus) firstRunSetupStatus.textContent = message;
+    if (firstRunSetupScreen) firstRunSetupScreen.hidden = false;
+    window.setTimeout(() => firstRunLanguage?.focus(), 0);
+  }
+
+  function autoSelectVoiceForPreferences(language, description) {
+    if (!("speechSynthesis" in window)) return;
+    const voices = getAvailableVoices();
+    if (!voices.length) return;
+    const baseLanguage = String(language || "en-US").toLowerCase().split("-")[0];
+    const languageMatches = voices.filter(voice =>
+      String(voice.lang || "").toLowerCase().split("-")[0] === baseLanguage
+    );
+    const candidates = languageMatches.length ? languageMatches : voices;
+    const preference = String(description || "").toLowerCase();
+    const wantsFeminine = /\b(female|feminine|woman|women)\b/.test(preference);
+    const wantsMasculine = /\b(male|masculine|man|men)\b/.test(preference);
+    const feminineNames = /\b(jenny|aria|ava|samantha|zira|susan|sara|victoria|emma|olivia|karen|moira|tessa|female)\b/i;
+    const masculineNames = /\b(guy|david|mark|daniel|alex|james|fred|male|tom)\b/i;
+    const ranked = candidates.map((voice,index) => {
+      const name = String(voice.name || "");
+      let score = voice.default ? 1 : 0;
+      if (wantsFeminine && feminineNames.test(name)) score += 4;
+      if (wantsMasculine && masculineNames.test(name)) score += 4;
+      if (wantsFeminine && masculineNames.test(name)) score -= 4;
+      if (wantsMasculine && feminineNames.test(name)) score -= 4;
+      if (/natural|online|neural/i.test(name)) score += 1;
+      return { voice, score, index };
+    }).sort((a,b) => b.score-a.score || a.index-b.index);
+    const selected = ranked[0]?.voice;
+    if (selected) {
+      voicePreferences.voiceURI = selected.voiceURI;
+      saveVoicePreferences();
+      populateVoiceSelector();
+    }
+  }
+
+  async function finishFirstRunSetup() {
+    const user = auth?.currentUser;
+    if (!user || user.isAnonymous) {
+      if (firstRunSetupStatus) firstRunSetupStatus.textContent = "Your sign-in session expired. Please sign in again.";
+      return;
+    }
+    const language = firstRunLanguage?.value || "en-US";
+    const voiceDescription = String(firstRunVoiceDescription?.value || "").trim().slice(0,500);
+    if (firstRunSetupContinue) {
+      firstRunSetupContinue.disabled = true;
+      firstRunSetupContinue.textContent = "Saving preferences…";
+    }
+    if (firstRunSetupStatus) firstRunSetupStatus.textContent = "Saving your preferences to your account…";
+    try {
+      await setDoc(onboardingPreferencesRef(user.uid), {
+        setupCompleted: true,
+        language,
+        voiceDescription,
+        updatedAt: Date.now()
+      }, { merge: true });
+      accountPreferences = { language, voiceDescription };
+      if (firstRunSetupScreen) firstRunSetupScreen.hidden = true;
+      showApp(user);
+      loadVoicePreferences();
+      autoSelectVoiceForPreferences(language, voiceDescription);
+      syncLanguageVoiceSettings();
+      await loadUserConversations(user.uid);
+      console.log("FROSTGPT: First-run language and voice preferences saved.");
+    } catch (error) {
+      console.error("FROSTGPT: Could not save first-run preferences.", error);
+      if (firstRunSetupStatus) firstRunSetupStatus.textContent = "Could not save your preferences. Check your connection and try again.";
+    } finally {
+      if (firstRunSetupContinue) {
+        firstRunSetupContinue.disabled = false;
+        firstRunSetupContinue.textContent = "Save preferences and continue";
+      }
+    }
+  }
+
+  firstRunSetupForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    void finishFirstRunSetup();
+  });
+
+  async function saveAccountPreferences() {
+    if (!currentUserId || !auth?.currentUser || auth.currentUser.uid !== currentUserId) return;
+    const language = settingPreferredLanguage?.value || accountPreferences.language || "en-US";
+    const voiceDescription = String(settingVoiceDescription?.value ?? accountPreferences.voiceDescription ?? "").trim().slice(0,500);
+    accountPreferences = { language, voiceDescription };
+    try {
+      await setDoc(onboardingPreferencesRef(currentUserId), {
+        setupCompleted: true,
+        language,
+        voiceDescription,
+        updatedAt: Date.now()
+      }, { merge: true });
+      autoSelectVoiceForPreferences(language, voiceDescription);
+      if (typeof settingsSaved !== "undefined" && settingsSaved) settingsSaved.textContent = "Preferences saved";
+    } catch (error) {
+      console.error("FROSTGPT: Could not update language and voice preferences.", error);
+      if (typeof settingsSaved !== "undefined" && settingsSaved) settingsSaved.textContent = "Could not save preferences";
+    }
+  }
+
+  settingPreferredLanguage?.addEventListener("change", () => { void saveAccountPreferences(); });
+  settingVoiceDescription?.addEventListener("change", () => { void saveAccountPreferences(); });
+
   // ==========================================
   // START FROSTGPT™
   // ==========================================
@@ -6461,16 +6607,12 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
   async function handleSignedInUser(user) {
     if (!user) return;
-
-    // Set this before awaiting anything so the popup result and Firebase's
-    // auth-state event cannot start two competing history loads.
     if (handledAuthUid === user.uid) return;
     handledAuthUid = user.uid;
 
     try {
-      showApp(user);
-
       if (user.isAnonymous) {
+        showApp(user);
         stopLiveChatSync();
         conversations = [];
         activeConversationId = null;
@@ -6481,12 +6623,31 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         return;
       }
 
-      await loadUserConversations(user.uid);
+      const preferenceSnapshot = await getDoc(onboardingPreferencesRef(user.uid));
+      const savedPreferences = preferenceSnapshot.exists() ? preferenceSnapshot.data() : null;
+      if (!savedPreferences?.setupCompleted) {
+        accountPreferences = {
+          language: typeof savedPreferences?.language === "string" ? savedPreferences.language : "en-US",
+          voiceDescription: typeof savedPreferences?.voiceDescription === "string" ? savedPreferences.voiceDescription.slice(0,500) : ""
+        };
+        showFirstRunSetup(user);
+        return;
+      }
 
+      accountPreferences = {
+        language: typeof savedPreferences.language === "string" ? savedPreferences.language : "en-US",
+        voiceDescription: typeof savedPreferences.voiceDescription === "string" ? savedPreferences.voiceDescription.slice(0,500) : ""
+      };
+      showApp(user);
+      loadVoicePreferences();
+      if (!voicePreferences.voiceURI) autoSelectVoiceForPreferences(accountPreferences.language, accountPreferences.voiceDescription);
+      syncLanguageVoiceSettings();
+      await loadUserConversations(user.uid);
       console.log("FROSTGPT: Account interface is ready.", user.uid);
     } catch (error) {
       console.error("FROSTGPT: Account loading failed.", error);
-      setStatus("Signed in, but account loading failed. Check the console.");
+      accountPreferences = { language: "en-US", voiceDescription: "" };
+      showFirstRunSetup(user, "We couldn't load your saved preferences. You can try saving them again.");
     }
   }
 
