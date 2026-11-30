@@ -4291,6 +4291,13 @@ import {
     const fragment = document.createDocumentFragment();
 
     const lines = source.split("\n");
+    // Ignore trailing Markdown horizontal rules. They are often emitted as a
+    // decorative sign-off and otherwise create a stray gray line after every reply.
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    while (lines.length && /^(\*\s*){3,}$|^(-\s*){3,}$|^(_\s*){3,}$/.test(lines[lines.length - 1].trim())) {
+      lines.pop();
+      while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    }
     let index = 0;
 
     function appendInline(text, parent) {
