@@ -813,6 +813,7 @@
 
     byId("openDeveloperPortal")?.addEventListener("click", openDeveloperPortal);
     byId("closeDeveloperPortal")?.addEventListener("click", closeDeveloperPortal);
+    if (new URLSearchParams(window.location.search).get("openDeveloper") === "1") openDeveloperPortal();
     byId("openDeveloperKeys")?.addEventListener("click", () => showDeveloperView("keys"));
     byId("openDeveloperDocs")?.addEventListener("click", () => showDeveloperView("docs"));
     byId("backFromDeveloperKeys")?.addEventListener("click", () => showDeveloperView("home"));
