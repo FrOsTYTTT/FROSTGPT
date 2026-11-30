@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="manifest" href="/manifest.json">
 
-  <link rel="stylesheet" href="/styles.css?v=20261130-phone-region-picker-1">
+  <link rel="stylesheet" href="/styles.css?v=20261130-rounded-country-menu-1">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="window.dispatchEvent(new Event('frost-turnstile-ready'))" onerror="window.dispatchEvent(new Event('frost-turnstile-error'))"></script>
   <meta name="msvalidate.01" content="EFACF962269EC5D371FBA103A000A417" />
 </head>
@@ -140,7 +140,12 @@
       <p id="phoneAuthDescription">Enter your phone number with its country code. We'll text you a one-time verification code.</p>
       <form id="phoneAuthForm" class="email-auth-form">
         <label for="phoneAuthRegion">Country or region</label>
-        <select id="phoneAuthRegion" autocomplete="country">
+        <div class="phone-region-picker" id="phoneRegionPicker">
+          <button class="phone-region-trigger" id="phoneRegionTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="phoneRegionMenu">
+            <span id="phoneRegionSelected">🇺🇸 United States (+1)</span><span class="phone-region-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="phone-region-menu" id="phoneRegionMenu" role="listbox" aria-label="Country or region" hidden></div>
+          <select id="phoneAuthRegion" class="phone-region-native" autocomplete="country" aria-hidden="true" tabindex="-1">
           <option value="+1" data-region="US" selected>🇺🇸 United States (+1)</option>
           <option value="+1" data-region="CA">🇨🇦 Canada (+1)</option>
           <option value="+44" data-region="GB">🇬🇧 United Kingdom (+44)</option>
@@ -190,7 +195,8 @@
           <option value="+30" data-region="GR">🇬🇷 Greece (+30)</option>
           <option value="+40" data-region="RO">🇷🇴 Romania (+40)</option>
           <option value="+380" data-region="UA">🇺🇦 Ukraine (+380)</option>
-        </select>
+          </select>
+        </div>
         <label for="phoneAuthNumber">Phone number</label>
         <input id="phoneAuthNumber" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(555) 123-4567" title="Enter your phone number without the country calling code." required>
         <div id="phoneRecaptchaContainer" class="phone-recaptcha-container"></div>
