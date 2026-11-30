@@ -5719,7 +5719,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const latestUserText = typeof latestUserTurn?.content === "string"
       ? latestUserTurn.content.trim()
       : "";
-    const asksAboutWeather = /\\b(weather|temperature|forecast|rain|snow|wind|humidity|hot|cold|degrees|outside|umbrella|sunny|cloudy)\\b/i.test(latestUserText);
+    const asksAboutWeather = /\b(weather|temperature|forecast|rain|snow|wind|humidity|hot|cold|degrees|outside|umbrella|sunny|cloudy)\b/i.test(latestUserText);
     const weatherContext = asksAboutWeather ? (await window.FROSTGPTWeather?.getContext?.() || "") : "";
     const isSimpleGreeting = /^(?:hi|hello|hey|hiya|yo|sup|good morning|good afternoon|good evening)[.!? ]*$/i.test(latestUserText);
 
