@@ -83,6 +83,7 @@ import {
   const phoneAuthScreen = $("phoneAuthScreen");
   const phoneAuthForm = $("phoneAuthForm");
   const phoneAuthNumber = $("phoneAuthNumber");
+  const phoneAuthRegion = $("phoneAuthRegion");
   const phoneAuthSendButton = $("phoneAuthSendButton");
   const phoneAuthCodeForm = $("phoneAuthCodeForm");
   const phoneAuthCode = $("phoneAuthCode");
@@ -527,15 +528,46 @@ import {
     void initializePhoneRecaptcha();
   }
 
+  function formatNationalPhoneNumber(value, dialCode) {
+    const digits = String(value || "").replace(/\D/g, "").slice(0, 14);
+    if (dialCode === "+1") {
+      if (digits.length <= 3) return digits;
+      if (digits.length <= 6) return "(" + digits.slice(0, 3) + ") " + digits.slice(3);
+      return "(" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + digits.slice(6, 10);
+    }
+    if (dialCode === "+91") return digits.length > 5 ? digits.slice(0, 5) + " " + digits.slice(5, 10) : digits;
+    if (dialCode === "+33" && digits.length > 1) return digits.slice(0, 1) + " " + digits.slice(1).match(/.{1,2}/g).join(" ");
+    if (dialCode === "+61" && digits.length > 4) return digits.slice(0, 4) + " " + digits.slice(4, 7) + (digits.length > 7 ? " " + digits.slice(7, 10) : "");
+    if (dialCode === "+44" && digits.length > 4) return digits.slice(0, 4) + " " + digits.slice(4, 7) + (digits.length > 7 ? " " + digits.slice(7, 10) : "");
+    return digits;
+  }
+
+  phoneAuthNumber?.addEventListener("input", () => {
+    const dialCode = phoneAuthRegion?.value || "+1";
+    const start = phoneAuthNumber.selectionStart ?? phoneAuthNumber.value.length;
+    const formatted = formatNationalPhoneNumber(phoneAuthNumber.value, dialCode);
+    phoneAuthNumber.value = formatted;
+    try { phoneAuthNumber.setSelectionRange(Math.min(start, formatted.length), Math.min(start, formatted.length)); } catch {}
+  });
+
+  phoneAuthRegion?.addEventListener("change", () => {
+    if (phoneAuthNumber) {
+      phoneAuthNumber.value = formatNationalPhoneNumber(phoneAuthNumber.value, phoneAuthRegion.value);
+      phoneAuthNumber.placeholder = phoneAuthRegion.value === "+1" ? "(555) 123-4567" : "Enter your national number";
+    }
+  });
+
   async function sendPhoneVerificationCode() {
     if (!firebaseReady || !auth) {
       if (phoneAuthStatus) phoneAuthStatus.textContent = "Firebase is still starting. Please wait and try again.";
       return;
     }
     if (!phoneAuthForm?.reportValidity() || phoneAuthSendButton?.disabled) return;
-    const phoneNumber = String(phoneAuthNumber?.value || "").trim().replace(/[\s()-]/g, "");
+    const dialCode = phoneAuthRegion?.value || "+1";
+    const nationalDigits = String(phoneAuthNumber?.value || "").replace(/\D/g, "");
+    const phoneNumber = dialCode + nationalDigits;
     if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
-      if (phoneAuthStatus) phoneAuthStatus.textContent = "Enter the full number in international format, for example +1 followed by your number.";
+      if (phoneAuthStatus) phoneAuthStatus.textContent = "Check the phone number and selected country or region code.";
       return;
     }
     phoneAuthSendButton.disabled = true;
