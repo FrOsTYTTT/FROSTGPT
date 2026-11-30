@@ -6708,6 +6708,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   const firstRunVoiceDescription = $("firstRunVoiceDescription");
   const firstRunSetupStatus = $("firstRunSetupStatus");
   const firstRunSetupContinue = $("firstRunSetupContinue");
+  const firstRunSetupSkip = $("firstRunSetupSkip");
   const settingPreferredLanguage = $("settingPreferredLanguage");
   const settingVoiceDescription = $("settingVoiceDescription");
   const languageVerificationScreen = $("languageVerificationScreen");
@@ -6766,6 +6767,22 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     if (languageVerificationStatus) languageVerificationStatus.textContent = "Speak a short sentence in " + languageLabel(language) + ".";
     if (languageVerificationConfirmButton) languageVerificationConfirmButton.disabled = true;
     if (languageVerificationScreen) languageVerificationScreen.hidden = false;
+  }
+
+  async function skipLanguageSetup(user = auth?.currentUser) {
+    if (!user || user.isAnonymous || user.uid !== currentUserId) return;
+    accountPreferences = {
+      language: accountPreferences.language || "en-US",
+      voiceDescription: accountPreferences.voiceDescription || ""
+    };
+    try { localStorage.setItem("frostgpt_language_setup_skipped_" + user.uid, "1"); } catch {}
+    if (firstRunSetupScreen) firstRunSetupScreen.hidden = true;
+    if (languageVerificationScreen) languageVerificationScreen.hidden = true;
+    showApp(user);
+    loadVoicePreferences();
+    syncLanguageVoiceSettings();
+    await loadUserConversations(user.uid);
+    setStatus("You're signed in. You can set your language and voice preferences anytime in Settings.");
   }
 
   async function finishLanguageVerification(verified) {
@@ -6925,6 +6942,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     }
   }
 
+  firstRunSetupSkip?.addEventListener("click", () => void skipLanguageSetup());
+
   firstRunSetupForm?.addEventListener("submit", event => {
     event.preventDefault();
     void finishFirstRunSetup();
@@ -6954,7 +6973,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   languageVerificationConfirmButton?.addEventListener("click", () => {
     if (languageVerificationTranscriptText) void finishLanguageVerification(true);
   });
-  languageVerificationSkipButton?.addEventListener("click", () => void finishLanguageVerification(false));
+  languageVerificationSkipButton?.addEventListener("click", () => void skipLanguageSetup());
 
   languageVerificationSelect?.addEventListener("change", async () => {
     const user = auth?.currentUser;
@@ -7025,6 +7044,20 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         newConversation();
         setStatus("Guest session · chats are not saved");
         console.log("FROSTGPT: Temporary guest session started.");
+        return;
+      }
+
+      let languageSetupSkipped = false;
+      try { languageSetupSkipped = localStorage.getItem("frostgpt_language_setup_skipped_" + user.uid) === "1"; } catch {}
+      if (languageSetupSkipped) {
+        currentUser = user;
+        currentUserId = user.uid;
+        accountPreferences = { language: "en-US", voiceDescription: "" };
+        showApp(user);
+        loadVoicePreferences();
+        syncLanguageVoiceSettings();
+        await loadUserConversations(user.uid);
+        setStatus("You're signed in. You can set your language and voice preferences anytime in Settings.");
         return;
       }
 
