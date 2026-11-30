@@ -1623,7 +1623,7 @@ import {
   let settingsOpenedFromChat = false;
 
   function renderSettingsRoute() {
-    const isSettingsRoute = window.location.pathname.replace(/\\/+$/, "") === "/settings";
+    const isSettingsRoute = window.location.pathname.replace(/\/+$/, "") === "/settings";
     if (settingsPanel) settingsPanel.hidden = !isSettingsRoute;
     document.body.classList.toggle("settings-route-active", isSettingsRoute);
     if (isSettingsRoute) {
@@ -1640,7 +1640,7 @@ import {
       console.error("FROSTGPT: Settings page was not found in index.html.");
       return;
     }
-    if (window.location.pathname.replace(/\\/+$/, "") !== "/settings") {
+    if (window.location.pathname.replace(/\/+$/, "") !== "/settings") {
       settingsOpenedFromChat = true;
       window.history.pushState({ frostgptPage: "settings" }, "", "/settings");
     }
@@ -1651,7 +1651,7 @@ import {
   }
 
   function closeSettings() {
-    if (window.location.pathname.replace(/\\/+$/, "") === "/settings") {
+    if (window.location.pathname.replace(/\/+$/, "") === "/settings") {
       if (settingsOpenedFromChat) {
         settingsOpenedFromChat = false;
         window.history.back();
@@ -1667,7 +1667,7 @@ import {
     settingsOpenedFromChat = false;
     renderSettingsRoute();
   });
-  if (window.location.pathname.replace(/\\/+$/, "") === "/settings") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/settings") {
     settingsOpenedFromChat = false;
     renderSettingsRoute();
   }
