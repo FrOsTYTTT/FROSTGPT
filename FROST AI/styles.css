@@ -2420,3 +2420,11 @@ body.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
 .support-page-email-static{display:block;cursor:text}
 .support-email-note{color:#91a0b4;font-size:12px;line-height:1.5}
 .support-email-automated{padding-top:18px;border-top:1px solid rgba(143,196,255,.16)}
+
+
+/* FROSTGPT local weather preferences */
+.weather-preferences-controls{display:grid;grid-template-columns:1fr;gap:8px;min-width:min(100%,260px)}
+.weather-preferences-controls .setting-control{width:100%;min-height:38px}
+.weather-preferences-controls label{font-size:12px;color:var(--muted,#999);margin-top:3px}
+.weather-preferences-controls small{font-size:12px;line-height:1.45;color:var(--muted,#999)}
+@media(min-width:700px){.weather-preferences-row .weather-preferences-controls{width:280px;flex:0 0 280px}}
