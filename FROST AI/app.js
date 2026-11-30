@@ -5704,6 +5704,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const history = [...(conversation.continuationFlash || []), ...conversation.flash].slice(-80);
     // Give Flash accurate project facts as context, while letting the model answer naturally.
     const languagePreferenceContext = `LANGUAGE PREFERENCE: Respond in ${languageLabel(accountPreferences.language)} unless the user explicitly requests another language.`;
+    const weatherContext = await window.FROSTGPTWeather?.getContext?.() || "";
     const projectContext = [
       "FROSTGPT™ project facts (use as factual context, not as a script or mandatory response):",
       "The official team has exactly three members:",
@@ -5735,7 +5736,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       const response = await postWithFreshAuth("/api/chat", {
         conversationId: conversation.id,
         messages,
-        projectContext: [isSimpleGreeting ? "" : projectContext, languagePreferenceContext].filter(Boolean).join("\n"),
+        projectContext: [isSimpleGreeting ? "" : projectContext, languagePreferenceContext, weatherContext].filter(Boolean).join("\n"),
         historyMemory: isSimpleGreeting || isVoiceCallTurn ? "" : buildSavedHistoryMemory(conversation.id),
         voiceCall: isVoiceCallTurn,
         customPersonality: getSavedPersonality().trim().slice(0, 1200),
@@ -5773,7 +5774,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       }
     }
 
-    const backgroundContext = [isSimpleGreeting ? "" : projectContext, languagePreferenceContext].filter(Boolean).join("\n");
+    const backgroundContext = [isSimpleGreeting ? "" : projectContext, languagePreferenceContext, weatherContext].filter(Boolean).join("\n");
     const voiceCallInstruction = isVoiceCallTurn
       ? "VOICE CALL RESPONSE RULE: Use clear spoken language. Do not include emojis, emoji symbols, or text emoticons in any response."
       : "";
