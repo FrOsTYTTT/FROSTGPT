@@ -237,6 +237,8 @@
     #turnstileStatus { min-height:16px;color:#aab6c5;font-size:11px;line-height:1.4;text-align:center; }
     #googleSignInButton,#appleSignInButton { background:#fff;color:#000;border-color:#dadce0; }
     #githubSignInButton { background:#24292f;color:#fff;border-color:#424950; }
+    #phoneAuthOpenButton { background:linear-gradient(135deg,#287bd1,#4855c8);color:#fff;border-color:rgba(143,196,255,.45);cursor:pointer; }
+    #phoneAuthOpenButton:hover { filter:brightness(1.08); }
 
     #authStatus { min-height:22px;margin-top:18px;color:#ff8585;font-size:13px; }
     #authStatus.is-verifying { color:#e8edf5; }
