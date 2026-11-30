@@ -557,6 +557,67 @@ import {
     }
   });
 
+  // Custom rounded country menu; the native select remains the source of truth for Firebase.
+  const phoneRegionTrigger = $("phoneRegionTrigger");
+  const phoneRegionMenu = $("phoneRegionMenu");
+  const phoneRegionSelected = $("phoneRegionSelected");
+
+  function closePhoneRegionMenu() {
+    if (!phoneRegionMenu || !phoneRegionTrigger) return;
+    phoneRegionMenu.hidden = true;
+    phoneRegionTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  if (phoneAuthRegion && phoneRegionTrigger && phoneRegionMenu && phoneRegionSelected) {
+    [...phoneAuthRegion.options].forEach(option => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "phone-region-option";
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(option.selected));
+      item.textContent = option.textContent.trim();
+      item.addEventListener("click", () => {
+        phoneAuthRegion.value = option.value;
+        phoneAuthRegion.dispatchEvent(new Event("change", { bubbles: true }));
+        phoneRegionSelected.textContent = option.textContent.trim();
+        phoneRegionMenu.querySelectorAll(".phone-region-option").forEach(button => {
+          button.setAttribute("aria-selected", String(button === item));
+        });
+        closePhoneRegionMenu();
+        phoneRegionTrigger.focus();
+      });
+      phoneRegionMenu.appendChild(item);
+    });
+
+    phoneRegionTrigger.addEventListener("click", () => {
+      const opening = phoneRegionMenu.hidden;
+      phoneRegionMenu.hidden = !opening;
+      phoneRegionTrigger.setAttribute("aria-expanded", String(opening));
+      if (opening) phoneRegionMenu.querySelector(".phone-region-option[aria-selected='true']")?.scrollIntoView({ block: "nearest" });
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest("#phoneRegionPicker")) closePhoneRegionMenu();
+    });
+
+    phoneRegionTrigger.addEventListener("keydown", event => {
+      if (event.key === "Escape") closePhoneRegionMenu();
+      if (event.key === "ArrowDown" && phoneRegionMenu.hidden) {
+        event.preventDefault();
+        phoneRegionTrigger.click();
+        phoneRegionMenu.querySelector(".phone-region-option[aria-selected='true']")?.focus();
+      }
+    });
+
+    phoneRegionMenu.addEventListener("keydown", event => {
+      const items = [...phoneRegionMenu.querySelectorAll(".phone-region-option")];
+      const index = items.indexOf(document.activeElement);
+      if (event.key === "Escape") { closePhoneRegionMenu(); phoneRegionTrigger.focus(); }
+      if (event.key === "ArrowDown") { event.preventDefault(); items[Math.min(index + 1, items.length - 1)]?.focus(); }
+      if (event.key === "ArrowUp") { event.preventDefault(); items[Math.max(index - 1, 0)]?.focus(); }
+    });
+  }
+
   async function sendPhoneVerificationCode() {
     if (!firebaseReady || !auth) {
       if (phoneAuthStatus) phoneAuthStatus.textContent = "Firebase is still starting. Please wait and try again.";
