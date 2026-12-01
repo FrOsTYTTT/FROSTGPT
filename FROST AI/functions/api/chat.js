@@ -10,6 +10,8 @@ const MODELS = [
 
 const MAX_BODY_SIZE = 24_000_000;
 const MAX_MESSAGES = 80;
+// Keep enough recent turns for continuity without repeatedly pre-filling very long chats.
+const MODEL_CONTEXT_MESSAGES = 40;
 const MAX_TEXT_LENGTH = 120_000;
 const MAX_IMAGE_LENGTH = 5_700_000;
 
@@ -520,7 +522,7 @@ export async function onRequest({ request, env }) {
       role: "system",
       content: "VOICE CALL OUTPUT RULE: This response will be spoken aloud. Do not include emojis, emoji symbols, or text emoticons. Use natural spoken sentences and ordinary punctuation only."
     }] : []),
-    ...modelMessages.slice(-MAX_MESSAGES)
+    ...modelMessages.slice(-MODEL_CONTEXT_MESSAGES)
   ];
 
   const failedModels = [];
@@ -543,7 +545,7 @@ export async function onRequest({ request, env }) {
   // A text-only backup is never sent image payloads.
   const textModelsToTry = preferredBackupModel
     ? [preferredBackupModel, ...MODELS.filter(model => model !== preferredBackupModel)]
-    : MODELS;
+    : [MODELS[1], MODELS[0], MODELS[2]];
   const visionModelsToTry = [MODELS[0], MODELS[2]];
   const modelsToTry = thinkModeEnabled
     ? [MODELS[0]]
