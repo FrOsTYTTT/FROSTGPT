@@ -2549,3 +2549,31 @@ body.settings-route-active #settingsPanel .settings-card {
   #settingsPanel .setting-toggle { flex:0 0 auto; }
   #settingsPanel .weather-preferences-controls { width:100%;min-width:0; }
 }
+
+/* Consistent rounded dropdown surfaces across FROSTGPT. */
+select,
+.setting-control,
+.language-verification-form select,
+.first-run-setup-form select {
+  border-radius: 12px;
+}
+
+#modeSelect,
+.model-picker-trigger,
+.provider-picker-trigger,
+.setting-control.provider-select {
+  border-radius: 999px;
+}
+
+.model-picker-menu,
+.provider-picker-menu {
+  border-radius: 20px;
+  overflow: hidden;
+  background-clip: padding-box;
+}
+
+.model-picker-option,
+.provider-picker-option {
+  border-radius: 13px;
+}
+
