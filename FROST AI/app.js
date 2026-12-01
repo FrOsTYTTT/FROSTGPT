@@ -4790,8 +4790,14 @@ import {
       profileImage.alt = "Your Google profile picture";
       profileImage.referrerPolicy = "no-referrer";
       avatar.appendChild(profileImage);
+    } else if (message.role === "assistant") {
+      const profileImage = document.createElement("img");
+      profileImage.src = "/icon.svg";
+      profileImage.alt = "FROSTGPT AI profile picture";
+      profileImage.decoding = "async";
+      avatar.appendChild(profileImage);
     } else {
-      avatar.textContent = message.role === "user" ? "Y" : "❄";
+      avatar.textContent = "Y";
     }
 
     const content = document.createElement("div");
