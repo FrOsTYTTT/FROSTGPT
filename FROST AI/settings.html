@@ -82,6 +82,49 @@ html,body{height:100%;overflow:hidden}
   width:0!important;height:0!important;opacity:0!important;display:none!important;
 }
 
+
+/* Rounded dropdown styling for every Settings select. */
+#settingsPanel select.setting-control{
+  -webkit-appearance:none!important;
+  -moz-appearance:none!important;
+  appearance:none!important;
+  min-height:44px;
+  min-width:0;
+  padding:10px 42px 10px 14px!important;
+  border:1px solid var(--border,#3b3b3b)!important;
+  border-radius:14px!important;
+  background-color:var(--surface,#303030)!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 14px center!important;
+  background-size:16px!important;
+  color:var(--text,#f4f4f4)!important;
+  line-height:1.35;
+  cursor:pointer;
+  transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+#settingsPanel select.setting-control:hover{
+  border-color:var(--accent,#3694ff)!important;
+}
+#settingsPanel select.setting-control:focus,
+#settingsPanel select.setting-control:focus-visible{
+  outline:none!important;
+  border-color:var(--accent,#3694ff)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#3694ff) 22%,transparent)!important;
+}
+#settingsPanel select.setting-control option{
+  background:#252525;
+  color:#f4f4f4;
+}
+#settingsPanel .weather-preferences-controls select.setting-control{
+  width:100%;
+  max-width:100%;
+  border-radius:14px!important;
+}
+@media(max-width:680px){
+  #settingsPanel select.setting-control{width:100%;max-width:100%}
+}
+
 </style></head><body>
 <section id="settingsPanel" class="settings-page-screen" aria-label="FROSTGPT settings page" aria-labelledby="settingsTitle">
     <div class="settings-card">
