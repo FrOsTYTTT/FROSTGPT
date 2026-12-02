@@ -1102,7 +1102,7 @@ import {
           preferredBackupModel: ["auto", "@cf/zai-org/glm-4.7-flash", "@cf/qwen/qwen3.8-27b"].includes(parsed.preferredBackupModel)
             ? parsed.preferredBackupModel
             : "auto",
-          flashProvider: ["online", "frostai"].includes(savedProvider)
+          flashProvider: ["online", "frostai", "gemini"].includes(savedProvider)
             ? savedProvider
             : "online"
         };
@@ -3686,7 +3686,9 @@ import {
             const selectedProvider = settings.flashProvider;
             const providerLabel = selectedProvider === "online"
               ? "Cloudflare AI Online"
-              : "FrOsTAI's Servers";
+              : selectedProvider === "gemini"
+                ? "FROSTGPT™ Gemini"
+                : "FrOsTAI's Servers";
             setStatus(`Sending your voice message to ${providerLabel}...`);
             voiceCallTranscript = [voiceCallTranscript, `You: ${transcript}`, `FROSTGPT: Thinking...`].filter(Boolean).join("\n\n");
             updateVoiceCallVisualState("thinking", voiceCallTranscript);
@@ -5786,7 +5788,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   async function callFlashAI(conversation, signal, provider = settings.flashProvider, voiceCallTurn = voiceCallActive) {
     // Resolve the provider once per request so voice-call turns use the
     // provider selected when that spoken message was submitted.
-    const selectedProvider = ["online", "frostai"].includes(provider)
+    const selectedProvider = ["online", "frostai", "gemini"].includes(provider)
       ? provider
       : settings.flashProvider;
     if (thinkModeEnabled && selectedProvider !== "online") {
@@ -5817,7 +5819,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
     // Online uses the existing Cloudflare Workers AI endpoint. Provider choice
     // is explicit and persisted in Settings; failures never switch providers.
-    if (selectedProvider === "online") {
+    if (selectedProvider === "online" || selectedProvider === "gemini") {
       const messages = history.map(item => ({
         role: item.role,
         content: item.content
@@ -5830,6 +5832,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       const response = await postWithFreshAuth("/api/chat", {
         conversationId: conversation.id,
         messages,
+        flashProvider: selectedProvider,
         projectContext: [isSimpleGreeting ? "" : projectContext, languagePreferenceContext, weatherContext].filter(Boolean).join("\n"),
         historyMemory: isSimpleGreeting || isVoiceCallTurn ? "" : buildSavedHistoryMemory(conversation.id),
         voiceCall: isVoiceCallTurn,
@@ -6310,7 +6313,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const conversation = ensureConversation();
     const mode = currentMode();
     const isVoiceCallTurn = voiceCallActive;
-    const providerForRequest = ["online", "frostai"].includes(options.provider)
+    const providerForRequest = ["online", "frostai", "gemini"].includes(options.provider)
       ? options.provider
       : settings.flashProvider;
     const imageAttachments = attachments.filter(item => item.kind !== "file");
