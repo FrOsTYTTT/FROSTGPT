@@ -1864,6 +1864,63 @@ import {
     syncBackupModelPicker();
   }
 
+  // Replace the remaining native Settings selects with rounded menus too.
+  function makeSettingsDropdown(select) {
+    if (!select || select.dataset.roundedPicker === "ready") return;
+    select.dataset.roundedPicker = "ready";
+    const picker = document.createElement("div");
+    picker.className = "rounded-select-picker";
+    picker.innerHTML = `<button class="provider-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="provider-picker-label"></span><span class="provider-picker-chevron" aria-hidden="true">▾</span></button><div class="provider-picker-menu" role="listbox" hidden></div>`;
+    const trigger = picker.querySelector(".provider-picker-trigger");
+    const label = picker.querySelector(".provider-picker-label");
+    const menu = picker.querySelector(".provider-picker-menu");
+    select.parentNode.insertBefore(picker, select);
+    picker.appendChild(select);
+    select.hidden = true;
+    function sync() {
+      label.textContent = select.selectedOptions[0]?.textContent || "Choose an option";
+      menu.querySelectorAll("[data-picker-value]").forEach(item => {
+        const active = item.dataset.pickerValue === select.value;
+        item.classList.toggle("selected", active);
+        item.setAttribute("aria-selected", String(active));
+      });
+    }
+    function close() { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); }
+    [...select.options].forEach(option => {
+      const item = document.createElement("button");
+      item.type = "button"; item.className = "provider-picker-option";
+      item.setAttribute("role", "option"); item.dataset.pickerValue = option.value;
+      item.textContent = option.textContent;
+      item.addEventListener("click", () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        sync(); close(); trigger.focus();
+      });
+      menu.appendChild(item);
+    });
+    trigger.addEventListener("click", () => {
+      if (!menu.hidden) { close(); return; }
+      const rect = trigger.getBoundingClientRect();
+      menu.hidden = false;
+      menu.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 220) - 12))}px`;
+      menu.style.width = `${Math.max(rect.width, 220)}px`;
+      menu.style.maxHeight = `${Math.max(100, Math.min(280, window.innerHeight - 32))}px`;
+      menu.style.overflowY = "auto";
+      const height = Math.min(menu.scrollHeight, 280);
+      const above = window.innerHeight - rect.bottom < height + 12 && rect.top > height + 12;
+      menu.style.top = above ? "auto" : `${rect.bottom + 8}px`;
+      menu.style.bottom = above ? `${window.innerHeight - rect.top + 8}px` : "auto";
+      trigger.setAttribute("aria-expanded", "true");
+    });
+    document.addEventListener("click", event => { if (!picker.contains(event.target)) close(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && !menu.hidden) { close(); trigger.focus(); } });
+    document.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    select.addEventListener("change", sync);
+    sync();
+  }
+  ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit"].forEach(id => makeSettingsDropdown($(id)));
+
   $("settingCustomColor")?.addEventListener("input", event => {
     settings.customColor = event.target.value;
     settings.accent = "custom";
