@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="manifest" href="/manifest.json">
 
-  <link rel="stylesheet" href="/styles.css?v=20261201-personality-buttons-1">
+  <link rel="stylesheet" href="/styles.css?v=20261201-settings-flat-2">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="window.dispatchEvent(new Event('frost-turnstile-ready'))" onerror="window.dispatchEvent(new Event('frost-turnstile-error'))"></script>
   <meta name="msvalidate.01" content="EFACF962269EC5D371FBA103A000A417" />
 </head>
@@ -211,19 +211,6 @@
       <p id="phoneAuthStatus" class="email-auth-status" role="status" aria-live="polite"></p>
       <p class="phone-auth-note">If this phone number already has a FROSTGPT™ account, this will sign you in instead.</p>
       <button id="phoneAuthBackButton" class="email-auth-back-button" type="button">← Back to authentication</button>
-    </div>
-  </section>
-
-  <section id="preVerificationScreen" class="pre-verification-screen" hidden aria-label="Start security verification">
-    <div class="pre-verification-card">
-      <div class="pre-verification-brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="22" height="22"> FROSTGPT™</div>
-      <h2>Before you continue</h2>
-      <p>Check the box below to begin Cloudflare's security check.</p>
-      <label class="pre-verification-checkbox" for="beginTurnstileCheck">
-        <input id="beginTurnstileCheck" type="checkbox">
-        <span>I'm ready to continue</span>
-      </label>
-      <div id="preVerificationStatus" class="pre-verification-status" role="status" aria-live="polite" hidden></div>
     </div>
   </section>
 
@@ -1131,6 +1118,6 @@
   <script src="/weather.js?v=20261130-1"></script>
   <script src="/chat.js?v=20261126-1"></script>
   <script src="/classic.js"></script>
-  <script type="module" src="/app.js?v=20261201-rounded-all-1"></script>
+  <script type="module" src="/app.js?v=20261201-turnstile-all-2"></script>
 </body>
 </html>
