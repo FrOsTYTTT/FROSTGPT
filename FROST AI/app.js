@@ -265,8 +265,8 @@ import {
   }
 
   async function runSecurityVerificationFlow() {
-    showPreVerificationPage();
-    await waitForPreVerificationCheckbox();
+    // Use the real Cloudflare Turnstile widget as the only checkbox step.
+    if (preVerificationScreen) preVerificationScreen.hidden = true;
     showTurnstileVerificationPage();
     await runTurnstileVerification();
   }
@@ -314,13 +314,15 @@ import {
     }
     showGuestStatus("Starting your temporary guest session…");
 
+    let guestUser = null;
+    providerVerificationPending = true;
     try {
       await authInitialization;
       if (!firebaseReady || !auth) {
         throw new Error("Guest access is unavailable because Firebase could not initialize.");
       }
 
-      let guestUser = auth.currentUser;
+      guestUser = auth.currentUser;
       if (!guestUser?.isAnonymous) {
         // Store only the temporary sign-in session in this tab. Guest chat
         // messages remain in memory and are never written to chat history.
@@ -334,13 +336,35 @@ import {
         throw new Error("Firebase did not establish a temporary guest session. Please try again.");
       }
 
+      showGuestStatus("Complete Cloudflare's security check to continue…");
+      turnstileVerificationInProgress = true;
+      await runSecurityVerificationFlow();
+      turnstileVerificationInProgress = false;
+      if (turnstileScreen) turnstileScreen.hidden = true;
+      if (preVerificationScreen) preVerificationScreen.hidden = true;
+      providerVerificationPending = false;
+
       await handleSignedInUser(guestUser);
       if (!isGuestSession) {
         throw new Error("The guest session could not open. Please try again.");
       }
 
+      providerVerificationPending = false;
       if (authStatus) authStatus.textContent = "";
     } catch (error) {
+      providerVerificationPending = false;
+      turnstileVerificationInProgress = false;
+      if (turnstileVerificationResolver) {
+        turnstileVerificationResolver.reject(error);
+        turnstileVerificationResolver = null;
+      }
+      if (preVerificationScreen) preVerificationScreen.hidden = true;
+      if (turnstileScreen) turnstileScreen.hidden = true;
+      if (guestUser?.isAnonymous && auth?.currentUser?.uid === guestUser.uid) {
+        try { await signOut(auth); } catch (signOutError) {
+          console.error("FROSTGPT: Could not reset the unverified guest session.", signOutError);
+        }
+      }
       console.error("FROSTGPT: Guest sign-in failed.", error);
       const messages = {
         "auth/operation-not-allowed": "Guest sign-in is disabled in Firebase Authentication. Enable the Anonymous sign-in provider.",
