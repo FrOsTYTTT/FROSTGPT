@@ -143,7 +143,7 @@
       slider.style.cssText = "flex:1;min-width:0;accent-color:var(--accent);";
       const value = document.createElement("span");
       value.style.cssText = "min-width:48px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;";
-      const update = () => { value.textContent = `${Number(voicePrefs[key]).toFixed(key === "volume" ? 0 : 1)}${suffix}`; };
+      const update = () => { const shown = key === "volume" ? Math.round(Number(voicePrefs[key]) * 100) : Number(voicePrefs[key]).toFixed(1); value.textContent = `${shown}${suffix}`; };
       slider.addEventListener("input", () => { voicePrefs[key] = Number(slider.value); update(); saveVoice(); });
       row.append(slider, value); section.appendChild(row); voiceLabels[key] = update; update();
     }
