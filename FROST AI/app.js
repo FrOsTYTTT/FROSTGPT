@@ -5834,7 +5834,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         messages,
         flashProvider: selectedProvider,
         projectContext: [isSimpleGreeting ? "" : projectContext, languagePreferenceContext, weatherContext].filter(Boolean).join("\n"),
-        historyMemory: isSimpleGreeting || isVoiceCallTurn ? "" : buildSavedHistoryMemory(conversation.id),
+        historyMemory: isVoiceCallTurn || (isSimpleGreeting && selectedProvider !== "gemini") ? "" : buildSavedHistoryMemory(conversation.id),
         voiceCall: isVoiceCallTurn,
         customPersonality: getSavedPersonality().trim().slice(0, 1200),
         userNickname: getSavedNickname().slice(0, 30),
