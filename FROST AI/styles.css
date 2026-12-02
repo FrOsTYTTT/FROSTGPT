@@ -2585,3 +2585,47 @@ select,
   border-radius: 13px;
 }
 
+
+
+/* Standalone personality editor actions: explicit contrast and clear button hierarchy. */
+#settingsPanel #saveStandalonePersonality,
+#settingsPanel #resetStandalonePersonality {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 16px;
+  border:1px solid var(--border,#3b3b3b);
+  border-radius:10px;
+  font:inherit;
+  font-weight:650;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,filter .16s ease;
+}
+#settingsPanel #saveStandalonePersonality {
+  background:var(--accent,#3694ff);
+  border-color:var(--accent,#3694ff);
+  color:#fff!important;
+  -webkit-text-fill-color:#fff;
+}
+#settingsPanel #resetStandalonePersonality {
+  background:var(--surface,#303030);
+  color:var(--text,#f4f4f4)!important;
+  -webkit-text-fill-color:var(--text,#f4f4f4);
+}
+#settingsPanel #saveStandalonePersonality:hover { filter:brightness(1.1); }
+#settingsPanel #resetStandalonePersonality:hover {
+  background:var(--surface-hover,#3a3a3a);
+  border-color:var(--accent,#3694ff);
+}
+#settingsPanel #saveStandalonePersonality:focus-visible,
+#settingsPanel #resetStandalonePersonality:focus-visible {
+  outline:2px solid var(--accent,#3694ff);
+  outline-offset:3px;
+}
+#settingsPanel #saveStandalonePersonality:disabled,
+#settingsPanel #resetStandalonePersonality:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
