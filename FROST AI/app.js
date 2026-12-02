@@ -5871,7 +5871,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       }
     }
 
-    const backgroundContext = [isSimpleGreeting ? "" : projectContext, languagePreferenceContext, weatherContext].filter(Boolean).join("\n");
+    const savedChatMemory = !isVoiceCallTurn && selectedProvider === "frostai" ? buildSavedHistoryMemory(conversation.id) : "";
+    const backgroundContext = [isSimpleGreeting && selectedProvider !== "frostai" ? "" : projectContext, languagePreferenceContext, weatherContext, savedChatMemory].filter(Boolean).join("\n");
     const voiceCallInstruction = isVoiceCallTurn
       ? "VOICE CALL RESPONSE RULE: Use clear spoken language. Do not include emojis, emoji symbols, or text emoticons in any response."
       : "";
@@ -6989,6 +6990,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   });
 
   modeSelect.addEventListener("change", () => {
+    if (currentMode() === "server" && thinkModeEnabled) {
+      thinkModeEnabled = false;
+      updateComposerActionButton();
+    }
     setStatus(modeName());
   });
 
