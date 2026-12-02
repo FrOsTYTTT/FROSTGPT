@@ -7470,9 +7470,27 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       setProviderButtonsEnabled(true);
       onAuthStateChanged(auth, async user => {
         if (user) {
-          // Only a sign-in started during this page visit may open the app.
-          if (providerVerificationPending) return;
-          await handleSignedInUser(user);
+          // Sign-ins initiated by this page already complete Turnstile in
+          // their own flow. Restored sessions must pass the same check too.
+          if (providerVerificationPending || handledAuthUid === user.uid) return;
+          providerVerificationPending = true;
+          try {
+            await runSecurityVerificationFlow();
+            if (turnstileScreen) turnstileScreen.hidden = true;
+            providerVerificationPending = false;
+            await handleSignedInUser(user);
+          } catch (error) {
+            console.error("FROSTGPT: Restored-session security verification failed.", error);
+            if (auth?.currentUser?.uid === user.uid) {
+              try { await signOut(auth); } catch (signOutError) {
+                console.error("FROSTGPT: Could not close an unverified restored session.", signOutError);
+              }
+            }
+            providerVerificationPending = false;
+            if (preVerificationScreen) preVerificationScreen.hidden = true;
+            if (turnstileScreen) turnstileScreen.hidden = true;
+            if (authStatus) authStatus.textContent = error?.message || "Complete Cloudflare verification to continue.";
+          }
         } else {
           handledAuthUid = null;
           openSettingsAfterSignIn = false;
