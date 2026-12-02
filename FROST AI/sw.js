@@ -1,11 +1,10 @@
 
-const CACHE_NAME = "frostgpt-v32";
+const CACHE_NAME = "frostgpt-v33";
 
 const APP_FILES = [
   "/",
   "/index.html",
-  "/app.js?v=20261130-quick-translate-1",
-  "/classic.js",
+  "/app.js?v=20261201-enter-newline-1",
   "/manifest.json",
   "/styles.css?v=20261130-quick-translate-1",
   "/icon.svg"
@@ -51,8 +50,7 @@ self.addEventListener("fetch", (event) => {
     "/",
     "/index.html",
     "/app.js",
-    "/classic.js",
-    "/manifest.json"
+      "/manifest.json"
   ];
 
   const isImportantFile = networkFirstFiles.includes(url.pathname);
