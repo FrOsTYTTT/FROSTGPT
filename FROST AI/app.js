@@ -3683,7 +3683,7 @@ import {
           } else {
             messageInput.value = transcript;
             messageInput.dispatchEvent(new Event("input", { bubbles: true }));
-            const selectedProvider = settings.flashProvider;
+            const selectedProvider = currentMode() === "server" ? "frostai" : settings.flashProvider;
             const providerLabel = selectedProvider === "online"
               ? "Cloudflare AI Online"
               : selectedProvider === "gemini"
@@ -3882,12 +3882,12 @@ import {
   }
 
   function currentMode() {
-    return modeSelect.value === "classic" ? "classic" : "flash";
+    return modeSelect.value === "server" ? "server" : "flash";
   }
 
   function modeName() {
-    return currentMode() === "classic"
-      ? "FROSTGPT™ Classic"
+    return currentMode() === "server"
+      ? "FROSTGPT™ Server AI"
       : "FROSTGPT™ Flash 3.0";
   }
 
@@ -6351,7 +6351,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
     let apiContent = message;
 
-    if (mode === "flash") {
+    if (mode === "flash" || mode === "server") {
       const parts = [];
 
       if (sharedScreenFrames.length) {
@@ -6443,7 +6443,16 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     try {
       let reply;
 
-      if (mode === "classic") {
+      if (mode === "server") {
+        const result = await callFlashAI(conversation, controller.signal, "frostai", isVoiceCallTurn);
+        pendingVideoAudioContext = "";
+        reply = result.reply;
+        if (result.action === "delete_conversation") {
+          removeTyping();
+          await deleteConversation(conversation.id, { safety: true });
+          return;
+        }
+      } else if (mode === "classic") {
         const safetyResult = await checkClassicSafety(conversation, apiContent, controller.signal);
         if (safetyResult.action === "delete_conversation") {
           removeTyping();
@@ -6487,7 +6496,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         ? removeEmojiCharacters(formattedReply)
         : formattedReply;
 
-      if (mode === "flash") {
+      if (mode !== "classic") {
         conversation.flash.push({
           role: "assistant",
           content: modelReply
@@ -6750,9 +6759,9 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           const promptDescription = "An image was generated from this exact prompt: " + prompt +
             ". Describe the intended scene using only details stated or clearly implied by the prompt. Do not pretend you inspected the actual pixels. " +
             "Then invite the user to keep chatting about the image.";
-          if (mode === "flash") {
+          if (mode === "flash" || mode === "server") {
             conversation.flash.push({ role: "user", content: promptDescription });
-            const descriptionResult = await callFlashAI(conversation, controller.signal);
+            const descriptionResult = await callFlashAI(conversation, controller.signal, mode === "server" ? "frostai" : undefined);
             description = String(descriptionResult.reply || "").trim();
             if (description) conversation.flash.push({ role: "assistant", content: description });
           } else {
@@ -6870,7 +6879,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
   $("thinkButton")?.addEventListener("click", () => {
     if (currentMode() !== "flash") {
-      setStatus("Think mode is available with FROSTGPT Flash 3.0, not Classic.");
+      setStatus("Think mode is available with FROSTGPT Flash 3.0, not Server AI.");
       return;
     }
     if (settings.flashProvider !== "online") {
