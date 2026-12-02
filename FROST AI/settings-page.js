@@ -54,23 +54,17 @@
     try { localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings)); setStatus("✓ Settings saved on this browser"); window.dispatchEvent(new CustomEvent("frostgpt:settings-changed",{detail:{...settings}})); }
     catch { setStatus("Could not save settings in this browser."); }
   }
-  const map={settingTheme:"theme",settingAccent:"accent",settingCustomColor:"customColor",settingFontSize:"fontSize",settingEnter:"enterKey",settingHistory:"chatHistory",settingSounds:"sounds",settingAnimations:"animations",settingShowModelSelector:"showModelSelector",settingBackupModel:"preferredBackupModel",settingFlashProvider:"flashProvider"};
-  for(const [id,key] of Object.entries(map)){
-    const el=$(id); if(!el) continue;
-    if(el.type==="checkbox") el.checked=!!settings[key]; else if(settings[key]!=null) el.value=settings[key];
-    el.addEventListener("change",()=>{
-      settings[key]=el.type==="checkbox"?el.checked:el.value;
-      // Voice playback controls belong to the standalone Settings page.
+  // Voice playback controls belong to the standalone Settings page.
   const voiceSettingsHost = $("settingsGeneralPage");
   const voiceStorageKey = (() => {
     let uid = "";
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i) || "";
-        if (!key.startsWith("firebase:authUser:")) continue;
-        const auth = JSON.parse(localStorage.getItem(key) || "{}");
-        if (auth?.uid) { uid = auth.uid; break; }
-      }
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i) || "";
+    if (!key.startsWith("firebase:authUser:")) continue;
+    const auth = JSON.parse(localStorage.getItem(key) || "{}");
+    if (auth?.uid) { uid = auth.uid; break; }
+  }
     } catch {}
     return `frostgpt_voice_${uid || "guest"}`;
   })();
@@ -79,10 +73,10 @@
   try {
     const savedVoice = JSON.parse(localStorage.getItem(voiceStorageKey) || "{}");
     voicePrefs = {
-      voiceURI: typeof savedVoice.voiceURI === "string" ? savedVoice.voiceURI : "",
-      rate: Math.min(1.5, Math.max(0.7, Number(savedVoice.rate) || 1)),
-      pitch: Math.min(2, Math.max(0.5, Number(savedVoice.pitch) || 1)),
-      volume: Math.min(1, Math.max(0, Number.isFinite(Number(savedVoice.volume)) ? Number(savedVoice.volume) : 1))
+  voiceURI: typeof savedVoice.voiceURI === "string" ? savedVoice.voiceURI : "",
+  rate: Math.min(1.5, Math.max(0.7, Number(savedVoice.rate) || 1)),
+  pitch: Math.min(2, Math.max(0.5, Number(savedVoice.pitch) || 1)),
+  volume: Math.min(1, Math.max(0, Number.isFinite(Number(savedVoice.volume)) ? Number(savedVoice.volume) : 1))
     };
   } catch {}
   if (voiceSettingsHost && ! $("frostgptVoiceSettings")) {
@@ -98,54 +92,54 @@
     section.append(heading, description);
 
     function addVoiceLabel(text) {
-      const label = document.createElement("label");
-      label.textContent = text;
-      label.style.cssText = "display:block;margin:13px 0 7px;font-size:13px;font-weight:600;";
-      section.appendChild(label);
-      return label;
+  const label = document.createElement("label");
+  label.textContent = text;
+  label.style.cssText = "display:block;margin:13px 0 7px;font-size:13px;font-weight:600;";
+  section.appendChild(label);
+  return label;
     }
     function saveVoice() {
-      try {
-        localStorage.setItem(voiceStorageKey, JSON.stringify(voicePrefs));
-        setStatus("✓ Voice settings saved on this browser");
-      } catch {
-        setStatus("Could not save voice settings.");
-      }
+  try {
+    localStorage.setItem(voiceStorageKey, JSON.stringify(voicePrefs));
+    setStatus("✓ Voice settings saved on this browser");
+  } catch {
+    setStatus("Could not save voice settings.");
+  }
     }
     addVoiceLabel("Voice");
     const voiceSelect = document.createElement("select");
     voiceSelect.id = "settingsSpeechVoice";
     voiceSelect.style.cssText = "box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;";
     function populateSettingsVoices() {
-      if (!("speechSynthesis" in window)) {
-        voiceSelect.replaceChildren(new Option("Speech playback unavailable", ""));
-        voiceSelect.disabled = true;
-        return;
-      }
-      const voices = window.speechSynthesis.getVoices();
-      const options = [new Option("Default browser voice", "")];
-      voices.forEach(voice => options.push(new Option(`${voice.name} (${voice.lang})`, voice.voiceURI)));
-      voiceSelect.replaceChildren(...options);
-      voiceSelect.value = voicePrefs.voiceURI;
-      if (voiceSelect.value !== voicePrefs.voiceURI) voicePrefs.voiceURI = "";
+  if (!("speechSynthesis" in window)) {
+    voiceSelect.replaceChildren(new Option("Speech playback unavailable", ""));
+    voiceSelect.disabled = true;
+    return;
+  }
+  const voices = window.speechSynthesis.getVoices();
+  const options = [new Option("Default browser voice", "")];
+  voices.forEach(voice => options.push(new Option(`${voice.name} (${voice.lang})`, voice.voiceURI)));
+  voiceSelect.replaceChildren(...options);
+  voiceSelect.value = voicePrefs.voiceURI;
+  if (voiceSelect.value !== voicePrefs.voiceURI) voicePrefs.voiceURI = "";
     }
     voiceSelect.addEventListener("change", () => { voicePrefs.voiceURI = voiceSelect.value; saveVoice(); });
     section.appendChild(voiceSelect);
 
     const voiceLabels = {};
     function addVoiceSlider(title, key, min, max, step, suffix) {
-      addVoiceLabel(title);
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;align-items:center;gap:12px;";
-      const slider = document.createElement("input");
-      slider.type = "range"; slider.min = String(min); slider.max = String(max); slider.step = String(step);
-      slider.value = String(voicePrefs[key]);
-      slider.style.cssText = "flex:1;min-width:0;accent-color:var(--accent);";
-      const value = document.createElement("span");
-      value.style.cssText = "min-width:48px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;";
-      const update = () => { const shown = key === "volume" ? Math.round(Number(voicePrefs[key]) * 100) : Number(voicePrefs[key]).toFixed(1); value.textContent = `${shown}${suffix}`; };
-      slider.addEventListener("input", () => { voicePrefs[key] = Number(slider.value); update(); saveVoice(); });
-      row.append(slider, value); section.appendChild(row); voiceLabels[key] = update; update();
+  addVoiceLabel(title);
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;align-items:center;gap:12px;";
+  const slider = document.createElement("input");
+  slider.type = "range"; slider.min = String(min); slider.max = String(max); slider.step = String(step);
+  slider.value = String(voicePrefs[key]);
+  slider.style.cssText = "flex:1;min-width:0;accent-color:var(--accent);";
+  const value = document.createElement("span");
+  value.style.cssText = "min-width:48px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;";
+  const update = () => { const shown = key === "volume" ? Math.round(Number(voicePrefs[key]) * 100) : Number(voicePrefs[key]).toFixed(1); value.textContent = `${shown}${suffix}`; };
+  slider.addEventListener("input", () => { voicePrefs[key] = Number(slider.value); update(); saveVoice(); });
+  row.append(slider, value); section.appendChild(row); voiceLabels[key] = update; update();
     }
     addVoiceSlider("Speech speed", "rate", 0.7, 1.5, 0.1, "×");
     addVoiceSlider("Voice pitch", "pitch", 0.5, 2, 0.1, "");
@@ -153,31 +147,31 @@
     const actions = document.createElement("div");
     actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;";
     function actionButton(text, callback) {
-      const button = document.createElement("button");
-      button.type = "button"; button.textContent = text;
-      button.style.cssText = "padding:10px 13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;";
-      button.addEventListener("click", callback); return button;
+  const button = document.createElement("button");
+  button.type = "button"; button.textContent = text;
+  button.style.cssText = "padding:10px 13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer;";
+  button.addEventListener("click", callback); return button;
     }
     actions.append(
-      actionButton("▶ Preview voice", () => {
-        if (!("speechSynthesis" in window)) { setStatus("Speech playback is not supported by this browser."); return; }
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance("Hello! This is a preview of your FROSTGPT voice settings.");
-        const voices = window.speechSynthesis.getVoices();
-        utterance.voice = voices.find(v => v.voiceURI === voicePrefs.voiceURI) || null;
-        utterance.rate = voicePrefs.rate; utterance.pitch = voicePrefs.pitch; utterance.volume = voicePrefs.volume;
-        window.speechSynthesis.speak(utterance);
-      }),
-      actionButton("↺ Reset voice", () => {
-        window.speechSynthesis?.cancel();
-        voicePrefs = { ...defaultVoice };
-        voiceSelect.value = "";
-        section.querySelectorAll('input[type="range"]').forEach((slider, index) => {
-          slider.value = [voicePrefs.rate, voicePrefs.pitch, voicePrefs.volume][index];
-        });
-        Object.values(voiceLabels).forEach(update => update());
-        saveVoice();
-      })
+  actionButton("▶ Preview voice", () => {
+    if (!("speechSynthesis" in window)) { setStatus("Speech playback is not supported by this browser."); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance("Hello! This is a preview of your FROSTGPT voice settings.");
+    const voices = window.speechSynthesis.getVoices();
+    utterance.voice = voices.find(v => v.voiceURI === voicePrefs.voiceURI) || null;
+    utterance.rate = voicePrefs.rate; utterance.pitch = voicePrefs.pitch; utterance.volume = voicePrefs.volume;
+    window.speechSynthesis.speak(utterance);
+  }),
+  actionButton("↺ Reset voice", () => {
+    window.speechSynthesis?.cancel();
+    voicePrefs = { ...defaultVoice };
+    voiceSelect.value = "";
+    section.querySelectorAll('input[type="range"]').forEach((slider, index) => {
+      slider.value = [voicePrefs.rate, voicePrefs.pitch, voicePrefs.volume][index];
+    });
+    Object.values(voiceLabels).forEach(update => update());
+    saveVoice();
+  })
     );
     section.appendChild(actions);
     const note = document.createElement("p");
@@ -188,6 +182,14 @@
     populateSettingsVoices();
     if ("speechSynthesis" in window) window.speechSynthesis.addEventListener("voiceschanged", populateSettingsVoices);
   }
+
+  const map={settingTheme:"theme",settingAccent:"accent",settingCustomColor:"customColor",settingFontSize:"fontSize",settingEnter:"enterKey",settingHistory:"chatHistory",settingSounds:"sounds",settingAnimations:"animations",settingShowModelSelector:"showModelSelector",settingBackupModel:"preferredBackupModel",settingFlashProvider:"flashProvider"};
+  for(const [id,key] of Object.entries(map)){
+    const el=$(id); if(!el) continue;
+    if(el.type==="checkbox") el.checked=!!settings[key]; else if(settings[key]!=null) el.value=settings[key];
+    el.addEventListener("change",()=>{
+      settings[key]=el.type==="checkbox"?el.checked:el.value;
+
 
   applySettings(); saveSettings();
     });
