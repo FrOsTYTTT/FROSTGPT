@@ -4882,7 +4882,7 @@ import {
     } else if (message.role === "assistant") {
       const profileImage = document.createElement("img");
       const isGeminiReply = message.provider === "gemini";
-      profileImage.src = isGeminiReply ? "/gemini-avatar.svg" : "/icon.svg";
+      profileImage.src = isGeminiReply ? "/gemini-avatar.svg?v=20261202-gemini-avatar-2" : "/icon.svg";
       profileImage.alt = isGeminiReply ? "FROSTGPT Gemini profile picture" : "FROSTGPT AI profile picture";
       if (isGeminiReply) avatar.title = "FROSTGPT™ Gemini";
       profileImage.decoding = "async";
