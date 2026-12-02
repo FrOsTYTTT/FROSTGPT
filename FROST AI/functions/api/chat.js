@@ -570,7 +570,7 @@ export async function onRequest({ request, env }) {
 
     try {
       const geminiResponse = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
         {
           method: "POST",
           headers: {
@@ -587,11 +587,14 @@ export async function onRequest({ request, env }) {
 
       const geminiData = await geminiResponse.json().catch(() => ({}));
       if (!geminiResponse.ok) {
-        console.error("FROSTGPT Gemini request failed with status", geminiResponse.status);
+        const providerMessage = typeof geminiData?.error?.message === "string"
+          ? geminiData.error.message.replace(/FROSTGPT_GEMINI|AIza[0-9A-Za-z_-]{20,}/g, "[redacted]").slice(0, 320)
+          : "Google returned no diagnostic message.";
+        console.error("FROSTGPT Gemini request failed:", geminiResponse.status, providerMessage);
         return json({
           error: geminiResponse.status === 429
             ? "FROSTGPT™ Gemini is temporarily rate-limited. Please try again later."
-            : "FROSTGPT™ Gemini could not complete the request. Check the Gemini API configuration and try again."
+            : `Gemini API error (HTTP ${geminiResponse.status}): ${providerMessage}`
         }, geminiResponse.status === 429 ? 429 : 502);
       }
 
