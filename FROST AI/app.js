@@ -2913,7 +2913,7 @@ import {
     }
   }
 
-  function updateVoiceCallVisualState(state) {
+  function updateVoiceCallVisualState(state, detail = "") {
     voiceCallPhase = state;
     const screen = $("voiceCallScreen");
     const orb = $("voiceCallOrbWrap");
@@ -2922,7 +2922,8 @@ import {
     orb.classList.toggle("is-listening", state === "listening");
     orb.classList.toggle("is-speaking", state === "speaking");
     orb.classList.toggle("is-thinking", state === "thinking");
-    label.textContent = state === "speaking" ? "FROSTGPT is speaking..."
+    label.textContent = state === "error" && detail ? detail
+      : state === "speaking" ? "FROSTGPT is speaking..."
       : state === "thinking" ? "FROSTGPT is thinking..."
       : state === "listening" ? "Listening..."
       : state === "connecting" ? "Connecting..."
