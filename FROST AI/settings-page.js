@@ -51,7 +51,8 @@
     if (!select || select.dataset.roundedPicker === "ready") return;
     select.dataset.roundedPicker = "ready";
     const picker = document.createElement("div");
-    picker.className = "provider-picker";
+    const isWidePicker = select.id === "settingFlashProvider" || select.id === "settingBackupModel";
+    picker.className = isWidePicker ? "provider-picker" : "rounded-select-picker";
     picker.innerHTML = `<button class="provider-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="provider-picker-label"></span><span class="provider-picker-chevron" aria-hidden="true">▾</span></button><div class="provider-picker-menu" role="listbox" aria-label="${labelText}" hidden></div>`;
     const trigger = picker.querySelector(".provider-picker-trigger");
     const label = picker.querySelector(".provider-picker-label");
@@ -107,8 +108,10 @@
     select.addEventListener("change", sync);
     sync();
   }
-  makeRoundedPicker($("settingFlashProvider"), "Choose FROSTGPT Flash provider");
-  makeRoundedPicker($("settingBackupModel"), "Choose Online AI model");
+  // Convert every settings-page select into a rounded custom menu.
+  document.querySelectorAll("#settingsPanel select").forEach(select => {
+    makeRoundedPicker(select, select.getAttribute("aria-label") || select.id || "Choose an option");
+  });
 
   applySettings();
   $("resetSettings")?.addEventListener("click",()=>{
