@@ -6919,13 +6919,19 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   updateMessageInputScrollbar();
 
   messageInput.addEventListener("keydown", event => {
-    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
 
-    if (settings.enterKey === "send") {
+    if (settings.enterKey === "newline") {
       event.preventDefault();
-
-      if (!isThinking) sendMessage();
+      const start = messageInput.selectionStart ?? messageInput.value.length;
+      const end = messageInput.selectionEnd ?? start;
+      messageInput.setRangeText("\n", start, end, "end");
+      messageInput.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
     }
+
+    event.preventDefault();
+    if (!isThinking) void sendMessage();
   });
 
   refreshChatsButton?.addEventListener("click", refreshChatsNow);
