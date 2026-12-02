@@ -2,13 +2,13 @@
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#212121">
 <meta name="description" content="Manage your FROSTGPT preferences and account settings."><title>Settings — FROSTGPT™</title>
-<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=20261201-personality-buttons-1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=20261201-settings-flat-2">
 <style>
 body{min-height:100vh;margin:0;background:var(--background,#212121)}
 #settingsPanel{display:block!important;position:static!important;inset:auto!important;z-index:auto!important;min-height:100vh;padding:clamp(18px,4vw,48px) 16px 56px;overflow:visible!important;background:transparent}
-#settingsPanel .settings-card{width:min(920px,100%);min-height:calc(100vh - 110px);margin:0 auto;max-height:none;overflow:visible;padding:clamp(20px,4vw,42px);border-radius:22px}
+#settingsPanel .settings-card{width:100%;max-width:none;min-height:100%;margin:0 auto;max-height:none;overflow:visible;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #settingsPanel .settings-close{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-@media(max-width:600px){#settingsPanel{padding:12px 10px 28px}#settingsPanel .settings-card{min-height:calc(100vh - 40px);padding:18px 14px;border-radius:18px}}
+@media(max-width:600px){#settingsPanel{padding:16px 14px 36px}#settingsPanel .settings-card{min-height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}}
 
 /* Weather preferences: compact responsive settings card */
 #settingsPanel .weather-preferences-row{
@@ -124,6 +124,20 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:680px){
   #settingsPanel select.setting-control{width:100%;max-width:100%}
 }
+
+
+/* Full-page Settings layout: no floating card surface. */
+body{background:var(--background,#212121)!important;color:var(--text,#f4f4f4)}
+#settingsPanel{width:100%;box-sizing:border-box;padding:clamp(24px,4vw,56px) clamp(18px,4vw,48px) 64px!important}
+#settingsPanel .settings-card{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#settingsPanel .settings-header{max-width:1440px;margin:0 auto 30px}
+#settingsPanel #settingsGeneralPage{width:100%;max-width:1440px;margin:0 auto}
+#settingsPanel .settings-footer{max-width:1440px;margin-left:auto;margin-right:auto}
+/* Explicit button colors are set here as well as in the shared stylesheet. */
+#settingsPanel #saveStandalonePersonality{background-color:#3694ff!important;background-image:none!important;border:1px solid #3694ff!important;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+#settingsPanel #resetStandalonePersonality{background-color:#303030!important;background-image:none!important;border:1px solid #555!important;color:#f4f4f4!important;-webkit-text-fill-color:#f4f4f4!important;opacity:1!important}
+#settingsPanel #saveStandalonePersonality:disabled,#settingsPanel #resetStandalonePersonality:disabled{opacity:.55!important}
+@media(max-width:600px){#settingsPanel{padding:18px 14px 36px!important}}
 
 </style></head><body>
 <section id="settingsPanel" class="settings-page-screen" aria-label="FROSTGPT settings page" aria-labelledby="settingsTitle">
@@ -312,5 +326,5 @@ html,body{height:100%;overflow:hidden}
 
     </div>
   </section>
-<script src="/i18n.js?v=20261130-1"></script><script src="/weather.js?v=20261130-1"></script><script src="/settings-page.js?v=20261201-rounded-all-1"></script>
+<script src="/i18n.js?v=20261130-1"></script><script src="/weather.js?v=20261130-1"></script><script src="/settings-page.js?v=20261201-settings-flat-2"></script>
 </body></html>
