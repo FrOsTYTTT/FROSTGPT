@@ -1,13 +1,14 @@
 
-const CACHE_NAME = "frostgpt-v34";
+const CACHE_NAME = "frostgpt-v35";
 
 const APP_FILES = [
   "/",
   "/index.html",
-  "/app.js?v=20261201-server-ai-only-1",
+  "/app.js?v=20261202-gemini-avatar-1",
   "/manifest.json",
   "/styles.css?v=20261130-quick-translate-1",
-  "/icon.svg"
+  "/icon.svg",
+  "/gemini-avatar.svg"
 ];
 
 self.addEventListener("install", (event) => {
