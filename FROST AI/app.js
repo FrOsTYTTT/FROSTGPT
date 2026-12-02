@@ -5496,7 +5496,6 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
       if (authStatus) authStatus.textContent = "";
     } catch (error) {
-      turnstileVerificationPending = false;
       providerVerificationPending = false;
       turnstileVerificationInProgress = false;
       if (turnstileVerificationResolver) {
