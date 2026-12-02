@@ -7523,7 +7523,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   console.log("❄ FROSTGPT™ is ready.");
   console.log("Firebase ready:", firebaseReady);
   console.log("Firestore ready:", !!db);
-  console.log("Classic loaded:", !!window.FROSTGPTClassic);
+
   console.log("Settings loaded:", true);
   console.log("Personalized greetings:", true);
   console.log("Voice input supported:", !!SpeechRecognition);
