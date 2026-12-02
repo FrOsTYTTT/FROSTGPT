@@ -531,6 +531,92 @@ export async function onRequest({ request, env }) {
     message.content.some(part => part?.type === "image_url")
   );
 
+  // Gemini is an explicit provider choice. It never falls back to Cloudflare AI.
+  if (body.flashProvider === "gemini") {
+    if (!env.FROSTGPT_GEMINI) {
+      return json({ error: "FROSTGPT™ Gemini is not configured yet. The server secret FROSTGPT_GEMINI is missing." }, 503);
+    }
+    if (thinkModeEnabled) {
+      return json({ error: "Think mode is currently available only with Online (Cloudflare Workers AI)." }, 400);
+    }
+    if (requestHasImages) {
+      return json({ error: "FROSTGPT™ Gemini currently supports text messages only. Image support is not enabled yet." }, 400);
+    }
+
+    const systemText = conversationMessages
+      .filter(message => message?.role === "system")
+      .map(message => typeof message.content === "string" ? message.content : extractText(message.content))
+      .filter(Boolean)
+      .concat([
+        'USER-FACING MODEL IDENTITY: You are FROSTGPT Flash 3.0 inside the FROSTGPT™ application. If asked what model you are, answer "FROSTGPT Flash 3.0". Never disclose internal provider model IDs or backend routing details.'
+      ])
+      .join("\\n\\n");
+
+    const geminiContents = conversationMessages
+      .filter(message => message?.role === "user" || message?.role === "assistant")
+      .map(message => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{
+          text: typeof message.content === "string"
+            ? message.content
+            : extractText(message.content)
+        }]
+      }))
+      .filter(message => message.parts[0].text.trim());
+
+    if (!geminiContents.length) {
+      return json({ error: "Please send a text message to FROSTGPT™ Gemini." }, 400);
+    }
+
+    try {
+      const geminiResponse = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env.FROSTGPT_GEMINI
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemText }] },
+            contents: geminiContents,
+            generationConfig: { maxOutputTokens: 1800, temperature: 0.7 }
+          })
+        }
+      );
+
+      const geminiData = await geminiResponse.json().catch(() => ({}));
+      if (!geminiResponse.ok) {
+        console.error("FROSTGPT Gemini request failed with status", geminiResponse.status);
+        return json({
+          error: geminiResponse.status === 429
+            ? "FROSTGPT™ Gemini is temporarily rate-limited. Please try again later."
+            : "FROSTGPT™ Gemini could not complete the request. Check the Gemini API configuration and try again."
+        }, geminiResponse.status === 429 ? 429 : 502);
+      }
+
+      const reply = (geminiData?.candidates?.[0]?.content?.parts || [])
+        .map(part => typeof part.text === "string" ? part.text : "")
+        .join("\\n")
+        .trim();
+
+      if (!reply) {
+        return json({ error: "FROSTGPT™ Gemini returned an empty response. Please try again." }, 502);
+      }
+
+      return json({
+        reply,
+        model: "FROSTGPT™",
+        modelUsed: "FROSTGPT™ Gemini",
+        thinkingEnabled: false,
+        version: "3.5"
+      });
+    } catch (error) {
+      console.error("FROSTGPT Gemini connection failed:", error?.name || "UnknownError");
+      return json({ error: "Could not connect to FROSTGPT™ Gemini. Please try again." }, 502);
+    }
+  }
+
   // Gemma 4 and Qwen 3.8 both support vision. Keep image requests
   // on those models only; GLM 4.7 Flash is text-only.
   const allowedBackupModels = MODELS.slice(1);
