@@ -5423,6 +5423,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       authStatus.textContent = `Opening ${providerName} sign-in...`;
     }
 
+    let providerAuthUser = null;
     try {
       // Start the popup directly inside the user's click gesture.
       // Awaiting setPersistence() here can consume the browser's transient
@@ -5431,6 +5432,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       // when the user chooses the Settings button.
 
       const signInResult = await signInWithPopup(auth, provider);
+      providerAuthUser = signInResult?.user || null;
 
       // Wait until Firebase has finished updating its local auth state.
       // This prevents the UI from appearing stuck after the provider popup
@@ -5494,11 +5496,17 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
       if (authStatus) authStatus.textContent = "";
     } catch (error) {
+      turnstileVerificationPending = false;
       providerVerificationPending = false;
       turnstileVerificationInProgress = false;
       if (turnstileVerificationResolver) {
         turnstileVerificationResolver.reject(error);
         turnstileVerificationResolver = null;
+      }
+      if (providerAuthUser && auth?.currentUser?.uid === providerAuthUser.uid) {
+        try { await signOut(auth); } catch (signOutError) {
+          console.error("FROSTGPT: Could not reset the unverified provider session.", signOutError);
+        }
       }
       openSettingsAfterSignIn = false;
       console.error(`FROSTGPT: ${providerName} sign-in error.`, error);
