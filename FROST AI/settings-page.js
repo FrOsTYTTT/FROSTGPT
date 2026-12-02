@@ -1,6 +1,23 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
+  // Return to the existing chat document instead of navigating to "/" again.
+  // This lets the browser restore the previous page (including its in-memory chat state).
+  const closeSettingsLink = $("closeSettings");
+  closeSettingsLink?.addEventListener("click", event => {
+    const previous = document.referrer;
+    let cameFromApp = false;
+    try {
+      const referrer = new URL(previous);
+      cameFromApp = referrer.origin === window.location.origin &&
+        (referrer.pathname === "/" || referrer.pathname === "/index.html");
+    } catch {}
+    if (cameFromApp && window.history.length > 1) {
+      event.preventDefault();
+      window.history.back();
+    }
+  });
+
   const SETTINGS_KEY = "frostgpt_settings_v1";
   const PREFS_KEY = "frostgpt_account_preferences_v1";
   const PERSONALITY_KEY = "frostgpt_personality_v1";
