@@ -180,6 +180,53 @@ body{background:var(--background,#212121)!important;color:var(--text,#f4f4f4)}
   #settingsPanel #settingsSaved{text-align:left}
 }
 
+/* Weather controls: prevent global setting-control width caps from shrinking buttons. */
+#settingsPanel .weather-preferences-controls{
+  width:100%!important;
+  max-width:520px!important;
+  min-width:0!important;
+  flex:1 1 auto!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+}
+#settingsPanel .weather-preferences-controls .setting-control,
+#settingsPanel .weather-preferences-controls button.setting-control,
+#settingsPanel .weather-preferences-controls select.setting-control{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:48px!important;
+  box-sizing:border-box!important;
+  padding:11px 14px!important;
+  white-space:normal;
+  overflow-wrap:normal;
+}
+#settingsPanel .weather-preferences-controls button.setting-control{
+  grid-column:1/-1!important;
+  line-height:1.25;
+  text-align:center;
+}
+#settingsPanel .weather-preferences-controls select.setting-control{
+  display:block;
+  padding-right:42px!important;
+}
+#settingsPanel .weather-preferences-controls label{
+  align-self:end;
+}
+@media(max-width:680px){
+  #settingsPanel .weather-preferences-controls{
+    grid-template-columns:minmax(0,1fr)!important;
+    max-width:none!important;
+  }
+  #settingsPanel .weather-preferences-controls label,
+  #settingsPanel .weather-preferences-controls .setting-control{
+    grid-column:1!important;
+  }
+}
+
 </style></head><body>
 <section id="settingsPanel" class="settings-page-screen" aria-label="FROSTGPT settings page" aria-labelledby="settingsTitle">
     <div class="settings-card">
