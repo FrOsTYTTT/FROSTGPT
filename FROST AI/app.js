@@ -2883,10 +2883,10 @@ import {
     if (sendButton) {
       const hasText = Boolean(messageInput.value.trim());
       if (isThinking) {
-        sendButton.textContent = "⏹";
+        sendButton.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>`;
         sendButton.title = "Stop generating";
       } else if (hasText) {
-        sendButton.textContent = "↑";
+        sendButton.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>`;
         sendButton.title = "Send message";
       } else {
         sendButton.innerHTML = `<svg class="voice-call-waveform" viewBox="0 0 28 24" width="25" height="24" aria-hidden="true" focusable="false"><path d="M2 10v4 M7 6v12 M12 2v20 M17 7v10 M22 4v16 M27 10v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
@@ -2895,6 +2895,8 @@ import {
       sendButton.setAttribute("aria-label", sendButton.title);
       sendButton.dataset.action = isThinking ? "stop" : (hasText ? "send" : "voice-call");
       sendButton.disabled = false;
+      sendButton.classList.toggle("is-stop", isThinking);
+      sendButton.classList.toggle("is-send", !isThinking && hasText);
     }
     const thinkButton = $("thinkButton");
     if (thinkButton) {
@@ -2907,6 +2909,7 @@ import {
       dictateButton.classList.toggle("is-active", dictateActive);
       dictateButton.setAttribute("aria-pressed", String(dictateActive));
       dictateButton.title = dictateActive ? "Stop dictation" : "Dictate a message";
+      dictateButton.setAttribute("aria-label", dictateButton.title);
     }
   }
 
