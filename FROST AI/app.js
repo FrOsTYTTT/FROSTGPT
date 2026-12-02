@@ -5729,16 +5729,24 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       const user = auth.currentUser;
       if (!user) throw new Error("Your sign-in session ended. Please sign in again.");
       const idToken = await user.getIdToken(forceRefresh);
-      return fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Authorization": `Bearer ${idToken}`
-        },
-        signal,
-        body: JSON.stringify(payload)
-      });
+      try {
+        return await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": `Bearer ${idToken}`
+          },
+          signal,
+          body: JSON.stringify(payload)
+        });
+      } catch (error) {
+        if (url === "/api/chat" && payload?.flashProvider === "gemini" && error?.name !== "AbortError") {
+          console.error("FROSTGPT Gemini chat endpoint network failure:", error?.name || "UnknownError", error?.message || "");
+          throw new Error("FROSTGPT™ Gemini could not reach the chat API. Reload the page and try again. If it continues, the website's /api/chat function may not be responding. (" + String(error?.message || "Network request failed").slice(0, 120) + ")");
+        }
+        throw error;
+      }
     };
 
     let response = await send(false);
