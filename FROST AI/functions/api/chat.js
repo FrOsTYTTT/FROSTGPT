@@ -550,7 +550,7 @@ export async function onRequest({ request, env }) {
       .concat([
         'USER-FACING MODEL IDENTITY: You are FROSTGPT Flash 3.0 inside the FROSTGPT™ application. If asked what model you are, answer "FROSTGPT Flash 3.0". Never disclose internal provider model IDs or backend routing details.'
       ])
-      .join("\\n\\n");
+      .join("\n\n");
 
     const geminiContents = conversationMessages
       .filter(message => message?.role === "user" || message?.role === "assistant")
@@ -597,7 +597,7 @@ export async function onRequest({ request, env }) {
 
       const reply = (geminiData?.candidates?.[0]?.content?.parts || [])
         .map(part => typeof part.text === "string" ? part.text : "")
-        .join("\\n")
+        .join("\n")
         .trim();
 
       if (!reply) {
