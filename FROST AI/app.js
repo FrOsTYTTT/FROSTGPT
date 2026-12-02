@@ -5848,8 +5848,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       return data;
     }
 
-    // FrOsTAI's Ubuntu inference API accepts one text field and supports
-    // text-only requests. It does not silently fall back to Online.
+    // Server AI sends the prompt only to the Ubuntu inference API.
+    // It is text-only and never falls back to Cloudflare or Gemini.
     const promptParts = [];
 
     for (const item of history) {
@@ -5858,7 +5858,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
       if (Array.isArray(content)) {
         if (content.some(part => part?.type === "image_url")) {
-          throw new Error("The online experimental FROSTGPT server currently supports text messages only. Image and video understanding will be connected separately.");
+          throw new Error("FROSTGPT Server AI currently supports text messages only. Image and video understanding are not connected to the Ubuntu server yet.");
         }
         content = content
           .filter(part => part?.type === "text" && typeof part.text === "string")
@@ -5891,38 +5891,9 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const data = await parseResponse(response);
 
     if (typeof data.reply !== "string" || !data.reply.trim()) {
-      throw new Error("FROSTGPT's online server returned no AI reply.");
+      throw new Error("FROSTGPT Server AI returned no reply.");
     }
     return data;
-  }
-
-  async function checkClassicSafety(conversation, message, signal) {
-    const response = await postWithFreshAuth("/api/safety", {
-      conversationId: conversation.id,
-      message
-    }, signal);
-    return await parseResponse(response);
-  }
-
-  // ==========================================
-  // CLASSIC AI
-  // ==========================================
-
-  async function callClassicAI(conversation, message) {
-    if (!window.FROSTGPTClassic) {
-      throw new Error(
-        "classic.js was not loaded. Check the script order in index.html."
-      );
-    }
-
-    const memoryContext = buildSavedUserMemoryContext();
-    const messageWithMemory = memoryContext && typeof message === "string"
-      ? memoryContext.trim() + "\n\nCurrent user message:\n" + message
-      : message;
-    return await window.FROSTGPTClassic.reply(
-      messageWithMemory,
-      [...(conversation.continuationClassic || []), ...conversation.classic]
-    );
   }
 
   // ==========================================
@@ -6313,6 +6284,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
     const conversation = ensureConversation();
     const mode = currentMode();
+    if (mode === "server" && thinkModeEnabled) {
+      thinkModeEnabled = false;
+      updateComposerActionButton();
+    }
     const isVoiceCallTurn = voiceCallActive;
     const providerForRequest = ["online", "frostai", "gemini"].includes(options.provider)
       ? options.provider
@@ -6403,17 +6378,6 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         role: "user",
         content: apiContent
       });
-    } else {
-      const fileText = fileAttachments.map(file =>
-        `Attached document: ${file.name}\n\n${file.text}`
-      ).join("\n\n");
-      apiContent = [message || "Please review the attached content.", fileText]
-        .filter(Boolean).join("\n\n");
-
-      conversation.classic.push({
-        role: "user",
-        content: apiContent
-      });
     }
 
     const attachmentNames = fileAttachments.map(file => `📄 ${file.name}`);
@@ -6453,21 +6417,6 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           await deleteConversation(conversation.id, { safety: true });
           return;
         }
-      } else if (mode === "classic") {
-        const safetyResult = await checkClassicSafety(conversation, apiContent, controller.signal);
-        if (safetyResult.action === "delete_conversation") {
-          removeTyping();
-          await deleteConversation(conversation.id, { safety: true });
-          return;
-        }
-        if (safetyResult.action === "refused") {
-          reply = safetyResult.reply;
-        } else if (imageData.length) {
-          reply =
-            "FROSTGPT™ Classic is offline and cannot inspect images. Switch to Flash to ask questions about your image.";
-        } else {
-          reply = await callClassicAI(conversation, message);
-        }
       } else {
         const result = await callFlashAI(conversation, controller.signal, providerForRequest, isVoiceCallTurn);
         pendingVideoAudioContext = "";
@@ -6497,17 +6446,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         ? removeEmojiCharacters(formattedReply)
         : formattedReply;
 
-      if (mode !== "classic") {
-        conversation.flash.push({
-          role: "assistant",
-          content: modelReply
-        });
-      } else {
-        conversation.classic.push({
-          role: "assistant",
-          content: modelReply
-        });
-      }
+      conversation.flash.push({
+        role: "assistant",
+        content: modelReply
+      });
 
       addMessage("assistant", displayReply, {
         mode,
@@ -6703,6 +6645,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     }
 
     const mode = currentMode();
+    if (mode === "server") {
+      addMessage("assistant", "FROSTGPT™ Server AI currently supports text requests only. Image generation is not connected to your Ubuntu server yet.");
+      return;
+    }
 
     addMessage("user", `Generate an image: ${prompt}`, { mode });
     messageInput.value = "";
@@ -6760,16 +6706,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           const promptDescription = "An image was generated from this exact prompt: " + prompt +
             ". Describe the intended scene using only details stated or clearly implied by the prompt. Do not pretend you inspected the actual pixels. " +
             "Then invite the user to keep chatting about the image.";
-          if (mode === "flash" || mode === "server") {
-            conversation.flash.push({ role: "user", content: promptDescription });
-            const descriptionResult = await callFlashAI(conversation, controller.signal, mode === "server" ? "frostai" : undefined);
-            description = String(descriptionResult.reply || "").trim();
-            if (description) conversation.flash.push({ role: "assistant", content: description });
-          } else {
-            description = await callClassicAI(conversation, promptDescription);
-            description = String(description || "").trim();
-            if (description) conversation.classic.push({ role: "assistant", content: description });
-          }
+          conversation.flash.push({ role: "user", content: promptDescription });
+          const descriptionResult = await callFlashAI(conversation, controller.signal);
+          description = String(descriptionResult.reply || "").trim();
+          if (description) conversation.flash.push({ role: "assistant", content: description });
         }
       } catch (descriptionError) {
         if (descriptionError.name === "AbortError") throw descriptionError;
