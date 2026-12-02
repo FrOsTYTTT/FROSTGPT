@@ -117,9 +117,25 @@
     return;
   }
   const voices = window.speechSynthesis.getVoices();
-  const options = [new Option("Default browser voice", "")];
-  voices.forEach(voice => options.push(new Option(`${voice.name} (${voice.lang})`, voice.voiceURI)));
-  voiceSelect.replaceChildren(...options);
+  const googleVoices = voices.filter(voice => /google/i.test(voice.name || ""));
+  const otherVoices = voices.filter(voice => !/google/i.test(voice.name || ""));
+  const options = [new Option("Automatic browser voice", "")];
+  const googleGroup = document.createElement("optgroup");
+  googleGroup.label = `Google voices (${googleVoices.length})`;
+  googleVoices.forEach(voice => googleGroup.appendChild(
+    new Option(`${voice.name} (${voice.lang})`, voice.voiceURI)
+  ));
+  if (!googleVoices.length) {
+    const unavailable = new Option("No Google voices exposed by this browser", "");
+    unavailable.disabled = true;
+    googleGroup.appendChild(unavailable);
+  }
+  const otherGroup = document.createElement("optgroup");
+  otherGroup.label = "Other available voices";
+  otherVoices.forEach(voice => otherGroup.appendChild(
+    new Option(`${voice.name} (${voice.lang})`, voice.voiceURI)
+  ));
+  voiceSelect.replaceChildren(...options, googleGroup, otherGroup);
   voiceSelect.value = voicePrefs.voiceURI;
   if (voiceSelect.value !== voicePrefs.voiceURI) voicePrefs.voiceURI = "";
     }
@@ -175,7 +191,7 @@
     );
     section.appendChild(actions);
     const note = document.createElement("p");
-    note.textContent = "Available voices depend on your browser and device.";
+    note.textContent = "Google voices are listed first when your browser provides them. The available voice list depends on your browser and device.";
     note.style.cssText = "margin:12px 0 0;color:var(--muted);font-size:12px;";
     section.appendChild(note);
     voiceSettingsHost.appendChild(section);
