@@ -2765,3 +2765,17 @@ select,
   #messageInput { min-height:40px;height:40px;font-size:14px; }
   #attachmentPreview, #formatToolbar, #formatLinkDialog { grid-column:1/-1; }
 }
+
+
+/* Match the selected Think button to the FROSTGPT reference. */
+#thinkButton.is-active {
+  background: #283346 !important;
+  background-color: #283346 !important;
+  border-color: transparent !important;
+  border-radius: 22px !important;
+  color: #b8caeb !important;
+  box-shadow: none !important;
+}
+#thinkButton.is-active .think-brain-icon {
+  color: #b8caeb !important;
+}
