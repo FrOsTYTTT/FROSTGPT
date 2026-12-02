@@ -956,6 +956,13 @@
       min-width:0;
       z-index:auto;
     }
+    .rounded-select-picker {
+      flex:0 1 145px;
+      width:145px;
+      min-width:0;
+      max-width:42%;
+    }
+
     .provider-picker-trigger {
       display:flex;align-items:center;justify-content:space-between;gap:12px;
       width:100%;max-width:100%;min-width:0;min-height:40px;padding:10px 14px 10px 16px;
@@ -1019,6 +1026,7 @@
       .setting-row { align-items:flex-start;flex-wrap:wrap;gap:10px;padding:14px 0; }
       .setting-copy { flex:1 1 100%; }
       .setting-control { flex:1 1 100%;width:100%;max-width:100%; }
+      .rounded-select-picker { flex:1 1 100%;width:100%;max-width:100%; }
       .setting-toggle { flex:0 0 auto; }
       .weather-preferences-controls { width:100%;min-width:0; }
     }
