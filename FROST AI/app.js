@@ -3965,6 +3965,7 @@ import {
       role: message.role,
       text: storedText,
       mode: message.mode || "flash",
+      provider: message.provider || null,
       contextContent: safeContextContent(message.contextContent),
       createdAt: message.createdAt || Date.now()
     };
@@ -4064,6 +4065,7 @@ import {
           images: previous?.images || [],
           generatedImage: previous?.generatedImage || null,
           mode: data.mode || "flash",
+          provider: data.provider || null,
           contextContent: data.contextContent ?? null,
           createdAt: data.createdAt || Date.now()
         };
@@ -4875,8 +4877,10 @@ import {
       avatar.appendChild(profileImage);
     } else if (message.role === "assistant") {
       const profileImage = document.createElement("img");
-      profileImage.src = "/icon.svg";
-      profileImage.alt = "FROSTGPT AI profile picture";
+      const isGeminiReply = message.provider === "gemini";
+      profileImage.src = isGeminiReply ? "/gemini-avatar.svg" : "/icon.svg";
+      profileImage.alt = isGeminiReply ? "FROSTGPT Gemini profile picture" : "FROSTGPT AI profile picture";
+      if (isGeminiReply) avatar.title = "FROSTGPT™ Gemini";
       profileImage.decoding = "async";
       avatar.appendChild(profileImage);
     } else {
@@ -5241,6 +5245,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       generatedImage: options.generatedImage || null,
       generatedImageName: options.generatedImageName || null,
       mode: options.mode || currentMode(),
+      provider: options.provider || null,
       contextContent: options.contextContent ?? null,
       createdAt: Date.now()
     };
@@ -5257,12 +5262,13 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     return message;
   }
 
-  function addTypingIndicator() {
+  function addTypingIndicator(provider = currentMode() === "server" ? "frostai" : settings.flashProvider) {
     const conversation = getConversation();
 
     const indicator = {
       role: "assistant",
       text: "",
+      provider,
       typing: true
     };
 
@@ -5345,6 +5351,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
             images: [],
             generatedImage: null,
             mode: data.mode || "flash",
+            provider: data.provider || null,
             contextContent: data.contextContent ?? null,
             createdAt: data.createdAt || Date.now()
           };
@@ -6292,6 +6299,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const providerForRequest = ["online", "frostai", "gemini"].includes(options.provider)
       ? options.provider
       : settings.flashProvider;
+    const assistantProvider = mode === "server" ? "frostai" : providerForRequest;
     const imageAttachments = attachments.filter(item => item.kind !== "file");
     const fileAttachments = attachments.filter(item => item.kind === "file");
     let sharedScreenFrames = [];
@@ -6403,7 +6411,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
     activeController = controller;
 
-    const removeTyping = addTypingIndicator();
+    const removeTyping = addTypingIndicator(assistantProvider);
 
     try {
       let reply;
@@ -6453,6 +6461,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
       addMessage("assistant", displayReply, {
         mode,
+        provider: assistantProvider,
         contextContent: modelReply
       });
 
