@@ -12,6 +12,7 @@
   const accents = {blue:"#3694ff",purple:"#a78bfa",green:"#35bd83"};
   const read = (key, fallback) => { try { return {...fallback,...JSON.parse(localStorage.getItem(key)||"{}")}; } catch { return {...fallback}; } };
   let settings = read(SETTINGS_KEY, defaults);
+  if (!["online","frostai","gemini"].includes(settings.flashProvider)) settings.flashProvider = "online";
   let prefs = read(PREFS_KEY,{language:"en-US",voiceDescription:""});
   const validColor = value => /^#[0-9a-f]{6}$/i.test(value||"");
   function setStatus(message) { const el=$("settingsSaved"); if(el) el.textContent=message; }
