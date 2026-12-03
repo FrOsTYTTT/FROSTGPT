@@ -1205,8 +1205,7 @@ import {
       settingSounds: settings.sounds,
       settingAnimations: settings.animations,
       settingBackupModel: settings.preferredBackupModel,
-      settingFlashProvider: settings.flashProvider,
-      settingThinkingLevel: settings.thinkingLevel
+      settingFlashProvider: settings.flashProvider
     };
 
     for (const [id, value] of Object.entries(controls)) {
@@ -1722,8 +1721,7 @@ import {
     settingFontSize: "fontSize",
     settingEnter: "enterKey",
     settingBackupModel: "preferredBackupModel",
-    settingFlashProvider: "flashProvider",
-    settingThinkingLevel: "thinkingLevel"
+    settingFlashProvider: "flashProvider"
   };
 
   for (const [id, key] of Object.entries(settingBindings)) {
@@ -6867,19 +6865,114 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     void startVoiceInput("dictate");
   });
 
-  $("thinkButton")?.addEventListener("click", () => {
+  const THINKING_LEVEL_OPTIONS = [
+    { value: "low", label: "Fast", detail: "Direct answers for simpler tasks" },
+    { value: "medium", label: "Balanced", detail: "A balanced level of detail" },
+    { value: "high", label: "Deep", detail: "More thorough checks and analysis" },
+    { value: "extreme", label: "Maximum", detail: "The most thorough response guidance" }
+  ];
+
+  let thinkingLevelMenu = null;
+
+  function canUseThinkMode() {
     if (currentMode() !== "flash") {
       setStatus("Think mode is available with FROSTGPT Flash 3.0, not Server AI.");
-      return;
+      return false;
     }
     if (settings.flashProvider !== "online") {
       setStatus("Think mode currently requires the Online Gemma 4 model.");
-      return;
+      return false;
     }
+    return true;
+  }
+
+  function closeThinkingLevelMenu() {
+    if (!thinkingLevelMenu || thinkingLevelMenu.hidden) return;
+    thinkingLevelMenu.hidden = true;
+    $("thinkButton")?.setAttribute("aria-expanded", "false");
+  }
+
+  function openThinkingLevelMenu() {
+    if (!canUseThinkMode()) return;
+
+    const thinkButton = $("thinkButton");
+    if (!thinkButton) return;
+
+    if (!thinkingLevelMenu) {
+      thinkingLevelMenu = document.createElement("div");
+      thinkingLevelMenu.className = "thinking-level-menu";
+      thinkingLevelMenu.id = "thinkingLevelMenu";
+      thinkingLevelMenu.setAttribute("role", "menu");
+      thinkingLevelMenu.setAttribute("aria-label", "Think mode response depth");
+      document.body.appendChild(thinkingLevelMenu);
+    }
+
+    const selectedLevel = settings.thinkingLevel || "medium";
+    thinkingLevelMenu.innerHTML = THINKING_LEVEL_OPTIONS.map(option => {
+      const selected = option.value === selectedLevel;
+      return `<button class="thinking-level-option" type="button" role="menuitemradio"
+        aria-checked="${selected}" data-thinking-level="${option.value}">
+        <span class="thinking-level-option-copy">
+          <strong>${option.label}</strong>
+          <small>${option.detail}</small>
+        </span>
+        <span class="thinking-level-check" aria-hidden="true">${selected ? "✓" : ""}</span>
+      </button>`;
+    }).join("");
+
+    thinkingLevelMenu.querySelectorAll("[data-thinking-level]").forEach(optionButton => {
+      optionButton.addEventListener("click", () => {
+        const level = optionButton.dataset.thinkingLevel;
+        updateSetting("thinkingLevel", level);
+        closeThinkingLevelMenu();
+        const label = THINKING_LEVEL_OPTIONS.find(option => option.value === level)?.label || "Balanced";
+        setStatus(`Think response depth set to ${label}. Left-click Think to toggle it.`);
+      });
+    });
+
+    thinkingLevelMenu.hidden = false;
+    const rect = thinkButton.getBoundingClientRect();
+    const menuWidth = Math.max(220, thinkingLevelMenu.offsetWidth || 220);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12));
+    const menuHeight = thinkingLevelMenu.offsetHeight;
+    const below = rect.bottom + 9;
+    const top = below + menuHeight <= window.innerHeight - 12
+      ? below
+      : Math.max(12, rect.top - menuHeight - 9);
+    thinkingLevelMenu.style.left = `${left}px`;
+    thinkingLevelMenu.style.top = `${top}px`;
+    thinkButton.setAttribute("aria-expanded", "true");
+  }
+
+  const thinkButton = $("thinkButton");
+  thinkButton?.setAttribute("aria-haspopup", "menu");
+  thinkButton?.setAttribute("aria-expanded", "false");
+
+  thinkButton?.addEventListener("contextmenu", event => {
+    event.preventDefault();
+    openThinkingLevelMenu();
+  });
+
+  thinkButton?.addEventListener("click", () => {
+    closeThinkingLevelMenu();
+    if (!canUseThinkMode()) return;
     thinkModeEnabled = !thinkModeEnabled;
     updateComposerActionButton();
     setStatus(thinkModeEnabled ? "Think mode enabled for FROSTGPT™ Flash 3.0 🧠" : modeName());
   });
+
+  document.addEventListener("pointerdown", event => {
+    if (!thinkingLevelMenu || thinkingLevelMenu.hidden) return;
+    if (thinkingLevelMenu.contains(event.target) || thinkButton?.contains(event.target)) return;
+    closeThinkingLevelMenu();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeThinkingLevelMenu();
+  });
+
+  window.addEventListener("resize", closeThinkingLevelMenu);
+  window.addEventListener("scroll", closeThinkingLevelMenu, true);
 
   // Hide the message field's scrollbar when the draft contains a newline.
   function updateMessageInputScrollbar() {
