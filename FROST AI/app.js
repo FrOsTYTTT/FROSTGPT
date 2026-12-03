@@ -2766,13 +2766,34 @@ import {
       waitingOption.textContent = "Loading available voices...";
       voiceSelector.appendChild(waitingOption);
     } else {
-      voices.forEach(voice => {
-        const option = document.createElement("option");
-        option.value = voice.voiceURI;
-        option.textContent = `${voice.name} (${voice.lang})`;
+      // Google voices are browser/device voices, not Google Cloud TTS.
+      const isGoogleVoice = voice => /google/i.test(String(voice.name || "") + " " + String(voice.voiceURI || ""));
+      const googleVoices = voices.filter(isGoogleVoice).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+      const otherVoices = voices.filter(voice => !isGoogleVoice(voice)).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
 
-        voiceSelector.appendChild(option);
-      });
+      if (googleVoices.length) {
+        const googleGroup = document.createElement("optgroup");
+        googleGroup.label = "Google Voices";
+        googleVoices.forEach(voice => {
+          const option = document.createElement("option");
+          option.value = voice.voiceURI;
+          option.textContent = voice.name + " (" + voice.lang + ")";
+          googleGroup.appendChild(option);
+        });
+        voiceSelector.appendChild(googleGroup);
+      }
+
+      if (otherVoices.length) {
+        const otherGroup = document.createElement("optgroup");
+        otherGroup.label = "Other Available Voices";
+        otherVoices.forEach(voice => {
+          const option = document.createElement("option");
+          option.value = voice.voiceURI;
+          option.textContent = voice.name + " (" + voice.lang + ")";
+          otherGroup.appendChild(option);
+        });
+        voiceSelector.appendChild(otherGroup);
+      }
     }
 
     const selectedVoiceExists = voices.some(
