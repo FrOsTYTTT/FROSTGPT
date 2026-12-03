@@ -1,0 +1,1123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="yxQCkE5t635LDiNHQw9f9ieXf3VohTY3PsYYygO00ck" />
+  <meta name="yandex-verification" content="7660059accc786d6" />
+  <meta name="google-site-verification" content="BlU67PdCA5BBkRw6UFv9fFC-RpK7korCcP_uaJ8zL0A" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#212121">
+  <meta name="description" content="Change your settings, explore dashboard examples, open the Developer Dashboard, and create custom API keys, names, and personalities through Settings.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FROSTGPT™">
+  <meta property="og:title" content="FROSTGPT - Your AI Workspace">
+  <meta property="og:description" content="Change your settings, explore dashboard examples, open the Developer Dashboard, and create custom API keys, names, and personalities through Settings.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FROSTGPT - Your AI Workspace">
+  <meta name="twitter:description" content="Change your settings, explore dashboard examples, open the Developer Dashboard, and create custom API keys, names, and personalities through Settings.">
+  <meta name="application-name" content="FROSTGPT">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FROSTGPT">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>FROSTGPT - Your AI Workspace</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="shortcut icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="manifest" href="/manifest.json">
+
+  <link rel="stylesheet" href="/styles.css?v=20261202-think-active-icon-1">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer onload="window.dispatchEvent(new Event('frost-turnstile-ready'))" onerror="window.dispatchEvent(new Event('frost-turnstile-error'))"></script>
+  <meta name="msvalidate.01" content="EFACF962269EC5D371FBA103A000A417" />
+</head>
+
+<body>
+  <section id="frostIntroAnimation" class="frost-intro" role="img" aria-label="FrOsT AI">
+    <div class="frost-intro-stage">
+      <span class="frost-intro-word frost-intro-word-left">FrOsT</span>
+      <img class="frost-intro-logo" src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true">
+      <span class="frost-intro-word frost-intro-word-right">AI</span>
+      <span class="frost-intro-caption">Official AI Platform</span>
+    </div>
+  </section>
+
+  <section id="authScreen">
+    <div class="auth-topbar">
+      <a class="auth-topbar-brand" href="/" aria-label="FROSTGPT home">
+        <img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="30" height="30">
+        <span>FROSTGPT™</span>
+      </a>
+      <div class="auth-topbar-actions">
+        <button class="support-mail-link" type="button" data-support-verification="true" aria-label="Open Gmail support">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 6.75A2.75 2.75 0 0 1 5.25 4h13.5a2.75 2.75 0 0 1 2.75 2.75v10.5A2.75 2.75 0 0 1 18.75 20H5.25a2.75 2.75 0 0 1-2.75-2.75V6.75Zm2.1-.4 7.4 5.8 7.4-5.8a.75.75 0 0 0-.65-.35H5.25a.75.75 0 0 0-.65.35Zm14.9 2.5-7.04 5.51a.75.75 0 0 1-.92 0L4.5 8.85v8.4c0 .41.34.75.75.75h13.5c.41 0 .75-.34.75-.75v-8.4Z"/></svg>
+          <span>Gmail Support</span>
+        </button>
+        <button id="emailAuthOpenButton" class="email-auth-open-button" type="button">Enter Email And Create Account</button>
+        <div class="try-out-topbar">
+          <button id="tryOutButton" class="try-out-button" type="button">Try Out</button>
+          <p id="tryOutNote" class="try-out-note">This is only for guests that don't have Gmail accounts.</p>
+        </div>
+      </div>
+    </div>
+    <div class="auth-capabilities" aria-hidden="true">
+      <div class="auth-capability"><span>✦</span> Smart AI Chat</div>
+      <div class="auth-capability"><span>⌘</span> Coding Assistance</div>
+      <div class="auth-capability"><span>◉</span> Image Generation</div>
+      <div class="auth-capability"><span>♫</span> Voice Conversations</div>
+      <div class="auth-capability"><span>▤</span> File Support</div>
+      <div class="auth-capability"><span>↗</span> Creative Writing</div>
+    </div>
+    <div class="auth-team-credit-background" aria-label="FROSTGPT development credits">
+      <span class="auth-credit-arc" aria-hidden="true"></span>
+      <span class="auth-credit-line auth-credit-founder">Developed by FrOsT</span>
+      <span class="auth-credit-line auth-credit-team">FROSTGPT Development Team</span>
+      <span class="auth-credit-line auth-credit-note">Independent AI project</span>
+      <span class="auth-credit-line auth-credit-tagline">Built with creativity and curiosity</span>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo auth-logo-lockup" aria-label="FrOsT AI">
+        <span class="auth-logo-word auth-logo-word-left">FrOsT</span>
+        <img class="auth-logo-image" src="/icon.svg" alt="FROSTGPT icon">
+        <span class="auth-logo-word auth-logo-word-right">AI</span>
+      </div>
+      <h1 id="authHeading">Welcome to FROSTGPT™</h1>
+      <p id="authDescription">Choose a sign-in provider to continue to your AI workspace.</p>
+      <p id="authExtra">We’re all very glad you can use this AI. We even have emotional support messages for people who feel down some days!</p>
+
+      <button class="auth-provider-button" id="googleSignInButton" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.66 5.94c4.47-4.13 7.14-10.21 7.14-17.59Z"/>
+          <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19Z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.86l-7.66-5.94c-2.13 1.43-4.86 2.27-8.25 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <button class="auth-provider-button" id="appleSignInButton" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M16.37 12.55c.02 2.18 1.91 2.91 1.93 2.92-.02.05-.3 1.03-.99 2.04-.6.88-1.23 1.76-2.22 1.78-.97.02-1.29-.57-2.4-.57-1.12 0-1.47.55-2.38.59-.95.04-1.67-.95-2.28-1.82-1.24-1.79-2.19-5.06-.92-7.27.63-1.1 1.76-1.8 2.98-1.82.93-.02 1.8.63 2.37.63.56 0 1.62-.78 2.73-.66.47.02 1.8.19 2.65 1.43-.07.04-1.58.92-1.57 2.75ZM14.58 6.6c.5-.61.84-1.46.75-2.3-.72.03-1.59.48-2.11 1.09-.46.53-.87 1.39-.76 2.21.8.06 1.62-.41 2.12-1Z"/>
+        </svg>
+        Continue with Apple
+      </button>
+
+      <button class="auth-provider-button" id="githubSignInButton" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.59 1.21 3.22.92.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.51 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.99 0 4.28-2.6 5.22-5.08 5.5.4.35.75 1.02.75 2.06v3.1c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+        </svg>
+        Continue with GitHub
+      </button>
+      <button class="auth-provider-button" id="phoneAuthOpenButton" type="button">Create an account with phone number</button>
+
+      <div id="authStatus" role="status"></div>
+      <button id="guestAuthBackButton" class="guest-auth-back-button" type="button" hidden>← Back to guest chat</button>
+    </div>
+  </section>
+
+  <section id="emailAuthScreen" class="email-auth-screen" hidden aria-label="Email account authentication">
+    <div class="email-auth-card">
+      <div class="email-auth-brand"><img src="/icon.svg" alt="" width="28" height="28"> FROSTGPT™</div>
+      <h1 id="emailAuthHeading">Create your account</h1>
+      <p id="emailAuthDescription">Use your email and a password to access FROSTGPT™ on desktop.</p>
+      <form id="emailAuthForm" class="email-auth-form">
+        <label for="emailAuthEmail">Email address</label>
+        <input id="emailAuthEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="emailAuthPassword">Password</label>
+        <input id="emailAuthPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required>
+        <button id="emailAuthSubmitButton" class="email-auth-submit" type="submit">Create Account</button>
+      </form>
+      <p id="emailAuthStatus" class="email-auth-status" role="status" aria-live="polite"></p>
+      <button id="emailAuthModeButton" class="email-auth-mode-button" type="button">Already have an account? Sign in</button>
+      <button id="emailAuthBackButton" class="email-auth-back-button" type="button">← Back to authentication</button>
+    </div>
+  </section>
+
+  <section id="phoneAuthScreen" class="email-auth-screen" hidden aria-label="Phone number account authentication">
+    <div class="email-auth-card">
+      <div class="email-auth-brand"><img src="/icon.svg" alt="" width="28" height="28"> FROSTGPT™</div>
+      <h1 id="phoneAuthHeading">Create an account with your phone</h1>
+      <p id="phoneAuthDescription">Enter your phone number with its country code. We'll text you a one-time verification code.</p>
+      <form id="phoneAuthForm" class="email-auth-form">
+        <label for="phoneAuthRegion">Country or region</label>
+        <div class="phone-region-picker" id="phoneRegionPicker">
+          <button class="phone-region-trigger" id="phoneRegionTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="phoneRegionMenu">
+            <span id="phoneRegionSelected">🇺🇸 United States (+1)</span><span class="phone-region-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="phone-region-menu" id="phoneRegionMenu" role="listbox" aria-label="Country or region" hidden></div>
+          <select id="phoneAuthRegion" class="phone-region-native" autocomplete="country" aria-hidden="true" tabindex="-1">
+          <option value="+1" data-region="US" selected>🇺🇸 United States (+1)</option>
+          <option value="+1" data-region="CA">🇨🇦 Canada (+1)</option>
+          <option value="+44" data-region="GB">🇬🇧 United Kingdom (+44)</option>
+          <option value="+61" data-region="AU">🇦🇺 Australia (+61)</option>
+          <option value="+64" data-region="NZ">🇳🇿 New Zealand (+64)</option>
+          <option value="+91" data-region="IN">🇮🇳 India (+91)</option>
+          <option value="+92" data-region="PK">🇵🇰 Pakistan (+92)</option>
+          <option value="+880" data-region="BD">🇧🇩 Bangladesh (+880)</option>
+          <option value="+81" data-region="JP">🇯🇵 Japan (+81)</option>
+          <option value="+82" data-region="KR">🇰🇷 South Korea (+82)</option>
+          <option value="+86" data-region="CN">🇨🇳 China (+86)</option>
+          <option value="+65" data-region="SG">🇸🇬 Singapore (+65)</option>
+          <option value="+60" data-region="MY">🇲🇾 Malaysia (+60)</option>
+          <option value="+63" data-region="PH">🇵🇭 Philippines (+63)</option>
+          <option value="+66" data-region="TH">🇹🇭 Thailand (+66)</option>
+          <option value="+84" data-region="VN">🇻🇳 Vietnam (+84)</option>
+          <option value="+62" data-region="ID">🇮🇩 Indonesia (+62)</option>
+          <option value="+971" data-region="AE">🇦🇪 United Arab Emirates (+971)</option>
+          <option value="+966" data-region="SA">🇸🇦 Saudi Arabia (+966)</option>
+          <option value="+27" data-region="ZA">🇿🇦 South Africa (+27)</option>
+          <option value="+234" data-region="NG">🇳🇬 Nigeria (+234)</option>
+          <option value="+254" data-region="KE">🇰🇪 Kenya (+254)</option>
+          <option value="+20" data-region="EG">🇪🇬 Egypt (+20)</option>
+          <option value="+49" data-region="DE">🇩🇪 Germany (+49)</option>
+          <option value="+33" data-region="FR">🇫🇷 France (+33)</option>
+          <option value="+34" data-region="ES">🇪🇸 Spain (+34)</option>
+          <option value="+39" data-region="IT">🇮🇹 Italy (+39)</option>
+          <option value="+31" data-region="NL">🇳🇱 Netherlands (+31)</option>
+          <option value="+41" data-region="CH">🇨🇭 Switzerland (+41)</option>
+          <option value="+46" data-region="SE">🇸🇪 Sweden (+46)</option>
+          <option value="+47" data-region="NO">🇳🇴 Norway (+47)</option>
+          <option value="+45" data-region="DK">🇩🇰 Denmark (+45)</option>
+          <option value="+48" data-region="PL">🇵🇱 Poland (+48)</option>
+          <option value="+351" data-region="PT">🇵🇹 Portugal (+351)</option>
+          <option value="+7" data-region="RU">🇷🇺 Russia (+7)</option>
+          <option value="+90" data-region="TR">🇹🇷 Türkiye (+90)</option>
+          <option value="+972" data-region="IL">🇮🇱 Israel (+972)</option>
+          <option value="+52" data-region="MX">🇲🇽 Mexico (+52)</option>
+          <option value="+55" data-region="BR">🇧🇷 Brazil (+55)</option>
+          <option value="+54" data-region="AR">🇦🇷 Argentina (+54)</option>
+          <option value="+56" data-region="CL">🇨🇱 Chile (+56)</option>
+          <option value="+57" data-region="CO">🇨🇴 Colombia (+57)</option>
+          <option value="+51" data-region="PE">🇵🇪 Peru (+51)</option>
+          <option value="+353" data-region="IE">🇮🇪 Ireland (+353)</option>
+          <option value="+32" data-region="BE">🇧🇪 Belgium (+32)</option>
+          <option value="+43" data-region="AT">🇦🇹 Austria (+43)</option>
+          <option value="+30" data-region="GR">🇬🇷 Greece (+30)</option>
+          <option value="+40" data-region="RO">🇷🇴 Romania (+40)</option>
+          <option value="+380" data-region="UA">🇺🇦 Ukraine (+380)</option>
+          </select>
+        </div>
+        <label for="phoneAuthNumber">Phone number</label>
+        <input id="phoneAuthNumber" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(555) 123-4567" title="Enter your phone number without the country calling code." required>
+        <div id="phoneRecaptchaContainer" class="phone-recaptcha-container"></div>
+        <button id="phoneAuthSendButton" class="email-auth-submit" type="submit">Send verification code</button>
+      </form>
+      <form id="phoneAuthCodeForm" class="email-auth-form" hidden>
+        <label for="phoneAuthCode">Six-digit verification code</label>
+        <input id="phoneAuthCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
+        <button id="phoneAuthVerifyButton" class="email-auth-submit" type="submit">Verify and create account</button>
+        <button id="phoneCodeBackButton" class="email-auth-back-button" type="button">Change phone number</button>
+      </form>
+      <p id="phoneAuthStatus" class="email-auth-status" role="status" aria-live="polite"></p>
+      <p class="phone-auth-note">If this phone number already has a FROSTGPT™ account, this will sign you in instead.</p>
+      <button id="phoneAuthBackButton" class="email-auth-back-button" type="button">← Back to authentication</button>
+    </div>
+  </section>
+
+  <section id="turnstileVerificationScreen" class="turnstile-verification-screen" hidden aria-label="Cloudflare security verification">
+    <div class="turnstile-verification-card">
+      <div class="turnstile-verification-brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="22" height="22"> FROSTGPT™</div>
+      <h2>Security verification</h2>
+      <p>Please complete the Cloudflare checkbox below to continue.</p>
+      <div class="turnstile-section">
+        <div id="frostTurnstileWidget" aria-label="Cloudflare security verification"></div>
+        <div id="turnstileStatus" role="status" aria-live="polite">Cloudflare is checking your browser…</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="supportPage" class="support-page" hidden aria-label="FROSTGPT support information">
+    <div class="support-page-card">
+      <button id="supportBackButton" class="support-back-button" type="button">← Back</button>
+      <h2>FROSTGPT™ Support</h2>
+      <p>If you really need support, or want to send us a letter about how our AI helped, email this account about a bug, or an item you want inside of FROSTGPT™ <img class="support-inline-logo" src="/icon.svg" alt="FROSTGPT icon"> and send it to us to make it happen!</p>
+      <div class="support-email-group">
+        <span class="support-email-label">Primary Support Email</span>
+        <a class="support-page-email" href="mailto:noreplyfrostai@gmail.com?subject=FROSTGPT%20Support">noreplyfrostai@gmail.com</a>
+      </div>
+      <div class="support-email-group support-email-automated">
+        <span class="support-email-label">Firebase Automated Email</span>
+        <span class="support-page-email support-page-email-static">noreply@frostgpt-4e3fa.firebaseapp.com</span>
+        <span class="support-email-note">Automated sender address — replies are not monitored.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="providerVerificationScreen" class="provider-verification-screen" hidden aria-live="polite" aria-label="Sign-in verification">
+    <div class="provider-verification-card">
+      <div class="provider-verification-mark">✓</div>
+      <h2>Authentication successful</h2>
+      <div id="providerVerificationStatus" class="provider-verification-status">
+        <span class="auth-verification-row"><span class="auth-loading-spinner" aria-label="Loading"></span><strong>Verifying sign-in…</strong></span>
+        <span class="auth-verification-caption">Preparing your FROSTGPT™ workspace…</span>
+      </div>
+      <div class="provider-verification-footer">
+        <div class="provider-verification-brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="18" height="18"> FROSTGPT™</div>
+        <div id="providerVerificationTimer" class="provider-verification-timer" role="status" aria-live="polite">Continuing in 5 seconds…</div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="firstRunSetupScreen" class="first-run-setup-screen" hidden aria-label="FROSTGPT first-time preferences">
+    <div class="first-run-setup-card">
+      <div class="first-run-setup-brand"><img src="/icon.svg" alt="" width="30" height="30"> FROSTGPT™</div>
+      <p class="first-run-setup-step">PERSONALIZE YOUR EXPERIENCE</p>
+      <h1>Make FROSTGPT yours.</h1>
+      <p class="first-run-setup-description">Choose the language you prefer and describe the voice you'd like to hear during voice calls.</p>
+      <form id="firstRunSetupForm" class="first-run-setup-form">
+        <label for="firstRunLanguage">Preferred language</label>
+        <select id="firstRunLanguage" required>
+          <option value="en-US">English (United States)</option>
+          <option value="en-GB">English (United Kingdom)</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="pt-BR">Portuguese (Brazil)</option>
+          <option value="it-IT">Italian</option>
+          <option value="nl-NL">Dutch</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="ko-KR">Korean</option>
+          <option value="zh-CN">Chinese (Simplified)</option>
+          <option value="ar-SA">Arabic</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ru-RU">Russian</option>
+        </select>
+        <label for="firstRunVoiceDescription">Describe your preferred voice</label>
+        <textarea id="firstRunVoiceDescription" rows="3" maxlength="500" placeholder="Example: A calm, friendly voice that speaks clearly and naturally."></textarea>
+        <p class="first-run-setup-hint">FROSTGPT will match your description to the closest voice available on your device. Available voices vary by browser and operating system.</p>
+        <p id="firstRunSetupStatus" class="first-run-setup-status" role="status" aria-live="polite"></p>
+        <button id="firstRunSetupContinue" type="submit">Save preferences and continue</button>
+        <button id="firstRunSetupSkip" class="first-run-setup-skip" type="button">Skip for now</button>
+      </form>
+    </div>
+  </section>
+
+
+  <section id="languageVerificationScreen" class="first-run-setup-screen language-verification-screen" hidden aria-label="Confirm your preferred language">
+    <div class="first-run-setup-card language-verification-card">
+      <div class="first-run-setup-brand"><img src="/icon.svg" alt="" width="30" height="30"> FROSTGPT™</div>
+      <p class="first-run-setup-step">LANGUAGE CHECK</p>
+      <h1>Is this your preferred language?</h1>
+      <p class="first-run-setup-description">Choose the language you actually speak, then say a short sentence so FROSTGPT can check that your selection is correct. Your speech is used for this check and is not saved.</p>
+      <div class="language-verification-form">
+        <label for="languageVerificationSelect">Your preferred language</label>
+        <select id="languageVerificationSelect">
+          <option value="en-US">English (United States)</option>
+          <option value="en-GB">English (United Kingdom)</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="pt-BR">Portuguese (Brazil)</option>
+          <option value="it-IT">Italian</option>
+          <option value="nl-NL">Dutch</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="ko-KR">Korean</option>
+          <option value="zh-CN">Chinese (Simplified)</option>
+          <option value="ar-SA">Arabic</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ru-RU">Russian</option>
+        </select>
+        <button id="languageVerificationSpeakButton" type="button">🎙 Verify by speaking</button>
+        <p id="languageVerificationTranscript" class="language-verification-transcript" aria-live="polite">Your recognized words will appear here.</p>
+        <p id="languageVerificationStatus" class="first-run-setup-status" role="status" aria-live="polite"></p>
+        <button id="languageVerificationConfirmButton" type="button" disabled>Yes, this is my language — continue</button>
+        <button id="languageVerificationSkipButton" class="language-verification-skip" type="button">I can't verify right now — continue and update later</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app" id="app">
+    <aside id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="26" height="26"> FROSTGPT™</div>
+        <button class="personality-header-button" id="openPersonalityHeader" type="button" title="Customize FROSTGPT personality" aria-label="Customize FROSTGPT personality"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="20" height="20"></button>
+        <button class="icon-button" id="collapseSidebar" type="button" aria-label="Collapse sidebar">☰</button>
+      </div>
+
+      <button class="new-chat" id="newChat" type="button">＋ New chat</button>
+      <button class="refresh-chats" id="refreshChats" type="button" title="Live sync is enabled" aria-label="Refresh chats">↻ Refresh chats</button>
+      <button class="plugins-nav-button" id="openPlugins" type="button"><span aria-hidden="true">🧩</span> Plugins</button>
+      <a class="plugins-nav-button worldwide-page-link" href="/worldwidechat"><span aria-hidden="true">🌎</span> Worldwide Chat</a>
+      <input id="searchChats" type="search" placeholder="Search chats...">
+
+      <div class="sidebar-tabs" role="tablist" aria-label="Chat navigation">
+        <button class="sidebar-tab active" id="chatsTabButton" type="button" role="tab" aria-selected="true">Chats</button>
+        <button class="sidebar-tab" id="pinnedTabButton" type="button" role="tab" aria-selected="false">Pinned Chats📌</button>
+      </div>
+      <section id="chatsTabPanel" class="sidebar-tab-panel">
+        <div class="history-heading">YOUR CHATS</div>
+        <div id="historyList"></div>
+      </section>
+      <section id="pinnedTabPanel" class="sidebar-tab-panel" hidden>
+        <div class="history-heading">PINNED CHATS</div>
+        <div id="pinnedMessagesList"></div>
+      </section>
+      <div id="sidebarResizeHandle" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="220" aria-valuemax="480" tabindex="0"></div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <button class="icon-button" id="openSidebar" type="button">☰</button>
+
+        <select id="modeSelect" aria-label="Choose AI model">
+          <option value="flash">FROSTGPT™ Flash 3.0</option>
+          <option value="server">FROSTGPT™ Server AI</option>
+        </select>
+
+        <span id="statusText">Ready</span>
+
+        <button id="openSettings" type="button">⚙ Settings</button>
+        <button class="header-support-link" type="button" data-support-verification="true" aria-label="Open FROSTGPT support">✉ Support</button>
+        <button id="installButton" type="button" hidden>↓ Install app</button>
+
+        <div id="accountArea" title="Signed-in account">
+          <img id="accountPhoto" alt="Account photo">
+          <span id="accountName"></span>
+          <span aria-hidden="true">▾</span>
+        </div>
+
+        <button id="signOutButton" type="button">Sign out</button>
+      </header>
+
+      <div id="installHelp" hidden>
+        <strong>Install FROSTGPT™</strong>
+        <p id="installHelpText"></p>
+        <button id="closeInstallHelp" type="button">Got it</button>
+      </div>
+
+      <section id="chat"><div id="chatInner"></div></section>
+
+      <div class="composer-area">
+      <div id="chatFullNotice" class="chat-full-notice" hidden>
+        <button type="button" class="chat-full-new-button">New Chat!</button>
+        <div class="chat-full-copy">
+          <strong>Continue in new chat!</strong>
+          <span>Your previous chat memory will carry over.</span>
+        </div>
+      </div>
+
+        <div class="composer">
+          <div id="attachmentPreview"></div>
+
+          <!-- Formatting toolbar -->
+          <div id="formatToolbar" aria-label="Text formatting">
+            <button class="format-button" id="formatBold" type="button" title="Bold"><b>B</b></button>
+            <button class="format-button" id="formatItalic" type="button" title="Italic"><i>I</i></button>
+            <span class="format-divider"></span>
+            <button class="format-button" id="formatLink" type="button" title="Insert link">🔗 Link</button>
+          </div>
+
+          <!-- Link dialog -->
+          <div id="formatLinkDialog">
+            <input id="formatLinkURL" type="url" placeholder="https://example.com">
+            <button class="format-button" id="applyFormatLink" type="button">Apply</button>
+            <button class="format-button" id="cancelFormatLink" type="button">✕</button>
+          </div>
+
+          <textarea id="messageInput" rows="1" placeholder="Message FROSTGPT™..." aria-label="Message"></textarea>
+
+          <div class="composer-actions">
+            <div class="composer-menu-wrap">
+              <button class="composer-button" id="attachButton" type="button" title="Open tools and attachments" aria-label="Open tools and attachments" aria-expanded="false"><svg class="attach-plus-icon" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" focusable="false"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <div class="composer-tools-menu" id="composerToolsMenu" hidden>
+                <button class="composer-tool-option" id="openFileAttach" type="button"><span aria-hidden="true">📎</span><span>Attach files</span></button>
+                <button class="composer-tool-option" id="openImageCreate" type="button"><span aria-hidden="true">✦</span><span>Visualize Anything – Create An Image!</span></button>
+                <button class="composer-tool-option" id="openGifCreate" type="button"><span aria-hidden="true">GIF</span><span>Choose a GIF</span></button>
+              </div>
+            </div>
+            <input id="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,image/png,image/jpeg,image/webp,image/gif,.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" multiple hidden>
+            <button class="composer-button composer-mode-button" id="thinkButton" type="button" title="Enable deeper reasoning" aria-pressed="false"><svg class="think-brain-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5.1c-1.2-1.3-3.1-1.8-4.8-1.1-1.8.7-2.7 2.5-2.4 4.4-1.4 1.1-1.8 3.1-.9 4.7-.5 1.7.3 3.5 1.9 4.2-.1 1.6 1 2.9 2.6 3 1.5.1 2.8-.6 3.6-1.7"/><path d="M12 5.1c1.2-1.3 3.1-1.8 4.8-1.1 1.8.7 2.7 2.5 2.4 4.4 1.4 1.1 1.8 3.1.9 4.7.5 1.7-.3 3.5-1.9 4.2.1 1.6-1 2.9-2.6 3-1.5.1-2.8-.6-3.6-1.7"/><path d="M12 4.4v15.2"/></svg><span>Think</span></button>
+            <button class="composer-button composer-mode-button composer-icon-button" id="dictateButton" type="button" title="Dictate a message" aria-label="Dictate a message" aria-pressed="false"><svg class="composer-mic-icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button>
+            <button class="composer-button" id="sendButton" type="button" title="Start voice call" aria-label="Start voice call"><svg class="voice-call-waveform" viewBox="0 0 28 24" width="25" height="24" aria-hidden="true" focusable="false"><path d="M2 10v4 M7 6v12 M12 2v20 M17 7v10 M22 4v16 M27 10v4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          FROSTGPT™ can make mistakes. Check important information.
+          <a class="official-handbook-link" href="https://www.frostairulebook.fs.kg/" target="_blank" rel="noopener noreferrer">The Official Handbook ↗</a>
+          · Powered by FrOsTAI
+        </div>
+      </div>
+    </main>
+    <div id="personalityMoveNotice" class="personality-move-notice" role="status" aria-live="polite" hidden>Personality button has changed to the settings ⚙️</div>
+  </div>
+
+  <section id="voiceCallScreen" class="voice-call-screen" hidden role="dialog" aria-modal="true" aria-labelledby="voiceCallTitle">
+    <div class="voice-call-content">
+      <div class="voice-call-brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="24" height="24"> FROSTGPT™</div>
+      <div class="voice-call-orb-wrap" id="voiceCallOrbWrap"><div class="voice-call-orb"><div class="voice-call-orb-core"></div></div></div>
+      <h2 id="voiceCallTitle">FROSTGPT Voice</h2>
+      <p id="voiceCallStatus" aria-live="polite">Connecting...</p>
+      <video id="voiceCallScreenPreview" class="voice-call-screen-preview" autoplay muted playsinline aria-label="Live screen-share preview" hidden></video>
+      <p id="voiceCallScreenShareStatus" class="voice-call-screen-share-status" role="status" aria-live="polite" hidden></p>
+      <div class="voice-call-controls">
+        <button id="voiceCallScreenShareButton" type="button" class="voice-call-screen-share-button" aria-label="Share your screen live" aria-pressed="false" title="Share your screen live">💻</button>
+        <button id="endVoiceCallButton" type="button" class="voice-call-end-button" aria-label="End voice call">✕</button>
+      </div>
+      <small>Screen sharing captures recent live frames for FROSTGPT when you speak. Stop sharing or end the call at any time.</small>
+    </div>
+  </section>
+
+  <section id="gifPicker" hidden role="dialog" aria-modal="true" aria-labelledby="gifPickerTitle">
+    <div class="gif-picker-card">
+      <div class="gif-picker-header">
+        <h2 id="gifPickerTitle">Choose a GIF</h2>
+        <button class="gif-picker-close" id="closeGifPicker" type="button" aria-label="Close GIF picker">×</button>
+      </div>
+      <div class="gif-search-row">
+        <input id="gifSearchInput" type="search" placeholder="Search GIFs..." aria-label="Search GIFs">
+        <button id="gifSearchButton" type="button">Search</button>
+      </div>
+      <div id="gifResults" aria-live="polite"></div>
+      <div id="gifPickerStatus">Search for a GIF, then select one to attach it to your message. Powered by GIPHY.</div>
+    </div>
+  </section>
+
+  <section id="settingsPanel" class="settings-page-screen" hidden aria-label="FROSTGPT settings page" aria-labelledby="settingsTitle">
+    <div class="settings-card">
+      <div class="settings-header">
+        <div class="settings-heading-copy">
+          <span class="settings-eyebrow">FROSTGPT™ ACCOUNT</span>
+          <h1 id="settingsTitle">Settings</h1>
+          <p>Manage your preferences and customize your FROSTGPT experience.</p>
+        </div>
+        <button id="closeSettings" class="settings-close" type="button" aria-label="Back to chat">← Back to chat</button>
+      </div>
+
+      <div id="settingsGeneralPage" class="settings-page">
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Theme</strong><small>Choose dark, light, or match your device.</small></div>
+        <select class="setting-control" id="settingTheme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="system">System</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Accent color</strong><small>Change button and highlight colors.</small></div>
+        <select class="setting-control" id="settingAccent">
+          <option value="blue">Blue</option>
+          <option value="purple">Purple</option>
+          <option value="green">Green</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+
+      <div class="setting-row" id="customColorRow" hidden>
+        <div class="setting-copy"><strong>Custom color</strong></div>
+        <input class="setting-control" id="settingCustomColor" type="color" value="#3694ff">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Chat text size</strong></div>
+        <select class="setting-control" id="settingFontSize">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Enter key behavior</strong></div>
+        <select class="setting-control" id="settingEnter">
+          <option value="send">Enter sends</option>
+          <option value="newline">Enter adds a line</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Save chat history</strong></div>
+        <input class="setting-toggle" id="settingHistory" type="checkbox">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Sound effects</strong></div>
+        <input class="setting-toggle" id="settingSounds" type="checkbox">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Animations</strong></div>
+        <input class="setting-toggle" id="settingAnimations" type="checkbox">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Show model selector</strong><small>Show or hide the Flash 3.0 / Server AI menu at the top.</small></div>
+        <input class="setting-toggle" id="settingShowModelSelector" type="checkbox" checked>
+      </div>
+
+
+      <div class="setting-row">
+        <div class="setting-copy">
+          <strong>Preferred language</strong>
+          <small>FROSTGPT will use this language for its responses.</small>
+        </div>
+        <select class="setting-control" id="settingPreferredLanguage" aria-label="Preferred language">
+          <option value="en-US">English (United States)</option>
+          <option value="en-GB">English (United Kingdom)</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="pt-BR">Portuguese (Brazil)</option>
+          <option value="it-IT">Italian</option>
+          <option value="nl-NL">Dutch</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="ko-KR">Korean</option>
+          <option value="zh-CN">Chinese (Simplified)</option>
+          <option value="ar-SA">Arabic</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ru-RU">Russian</option>
+        </select>
+      </div>
+      <div class="setting-row weather-preferences-row">
+        <div class="setting-copy">
+          <strong>Local weather for FROSTGPT</strong>
+          <small>Allow location access so the AI can use your local temperature and forecast when answering weather questions. Location is requested only when you press the button.</small>
+        </div>
+        <div class="weather-preferences-controls">
+          <button class="setting-control" id="enableWeatherLocation" type="button">Allow location access</button>
+          <button class="setting-control" id="forgetWeatherLocation" type="button">Turn location off</button>
+          <label for="settingWeatherMode">Weather information</label>
+          <select class="setting-control" id="settingWeatherMode">
+            <option value="off">Off</option>
+            <option value="current">Current conditions</option>
+            <option value="today">Current + today's forecast</option>
+            <option value="7day">Current + 7-day forecast</option>
+          </select>
+          <label for="settingTemperatureUnit">Temperature unit</label>
+          <select class="setting-control" id="settingTemperatureUnit">
+            <option value="fahrenheit">Fahrenheit (°F)</option>
+            <option value="celsius">Celsius (°C)</option>
+          </select>
+          <small id="weatherLocationStatus" role="status" aria-live="polite">Location access is off.</small>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy">
+          <strong>Voice description</strong>
+          <small>Describe the voice you'd like FROSTGPT to choose for voice calls.</small>
+        </div>
+        <input class="setting-control" id="settingVoiceDescription" type="text" maxlength="500" placeholder="Calm, friendly, clear voice">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy">
+          <strong>FROSTGPT Flash Provider</strong>
+          <small>Choose where Flash 3.0 runs. This setting does not affect Server AI, which always uses the FROSTGPT server. Provider failures never trigger an automatic switch.</small>
+        </div>
+        <select class="setting-control provider-select" id="settingFlashProvider" aria-label="FROSTGPT Flash provider">
+          <option value="online">Online (Cloudflare Workers AI)</option>
+          <option value="gemini">FROSTGPT™ Gemini</option>
+          <option value="frostai">FrOsTAI's Servers</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy">
+          <strong>Online AI Model</strong>
+          <small>Choose the Cloudflare model preference. Automatic model fallback applies only within Online, never to FrOsTAI's Servers.</small>
+        </div>
+        <select class="setting-control" id="settingBackupModel" aria-label="Online AI model preference">
+          <option value="auto">Automatic (recommended)</option>
+          <option value="@cf/zai-org/glm-4.7-flash">GLM 4.7 Flash (Backup)</option>
+          <option value="@cf/qwen/qwen3.8-27b">Qwen 3.8 27B (Backup)</option>
+        </select>
+      </div>
+
+      <div class="setting-row personality-setting-row" id="personalitySettingRow">
+        <div class="setting-copy"><strong><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="18" height="18"> FROSTGPT™ Personality</strong><small>Customize the assistant’s response style and tone.</small></div>
+        <button id="openPersonality" type="button">Customize</button>
+      </div>
+
+
+      <div class="setting-row developer-entry-row">
+        <div class="setting-copy"><strong>Developer</strong><small>Manage your FROSTGPT™ API keys and developer documentation.</small></div>
+        <button id="openDeveloperPortal" class="developer-entry-button" type="button">Open Developer</button>
+      </div>
+
+      <div class="setting-row support-account-row">
+        <div class="setting-copy">
+          <strong>My support account</strong>
+          <small>Official FROSTGPT support email address.</small>
+          <a class="support-account-email" href="#support" data-support-verification="true">noreplyfrostai@gmail.com</a>
+        </div>
+        <a class="support-email-button" href="#support" data-support-verification="true">Email support</a>
+      </div>
+
+      <div class="settings-footer">
+        <button id="resetSettings" type="button">Reset to defaults</button>
+        <span id="settingsSaved" role="status">Settings ready</span>
+      </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <section id="developerPanel" hidden aria-label="FROSTGPT Developer Portal">
+    <div class="developer-shell">
+      <header class="developer-header">
+        <button id="closeDeveloperPortal" class="developer-back-button" type="button">← Back to FROSTGPT</button>
+        <div class="developer-brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="22" height="22"> FROSTGPT™ <span class="developer-brand-divider">/</span> Developer</div>
+      </header>
+      <main class="developer-content">
+        <div id="developerHome">
+          <h3 class="developer-page-title">Developer</h3>
+          <p class="developer-page-description">Build with the FROSTGPT™ API. Manage your developer tools from here.</p>
+          <div class="developer-action-list">
+            <button id="openDeveloperKeys" class="developer-action-button" type="button">
+              <span class="developer-action-icon" aria-hidden="true">🔑</span>
+              <span class="developer-action-copy"><strong>API Keys</strong><small>Create and manage your FROSTGPT™ developer keys.</small></span>
+              <span class="developer-action-arrow" aria-hidden="true">›</span>
+            </button>
+            <button id="openDeveloperDocs" class="developer-action-button" type="button">
+              <span class="developer-action-icon" aria-hidden="true">📘</span>
+              <span class="developer-action-copy"><strong>API Documentation</strong><small>Learn how to connect your apps to FROSTGPT™.</small></span>
+              <span class="developer-action-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+        <div id="developerKeysPage" hidden>
+          <button class="developer-back-button" id="backFromDeveloperKeys" type="button">← Back to Developer</button>
+          <h3 class="developer-page-title">API Keys</h3>
+          <p class="developer-page-description">Create and manage your individual FROSTGPT™ developer API keys.</p>
+          <div class="developer-key-card">
+            <div class="developer-key-card-copy">
+              <strong>Your API key</strong>
+              <small>Generated keys are shown only once. Copy and store yours somewhere safe.</small>
+            </div>
+            <code id="developerGeneratedKey" class="developer-generated-key" hidden></code>
+            <button id="copyDeveloperKey" class="developer-copy-key-button" type="button" hidden>Copy API Key</button>
+            <p id="developerKeyStatus" class="developer-key-status" role="status" aria-live="polite">The secure key generator will activate when the FROSTGPT™ backend is connected.</p>
+          </div>
+        </div>
+        <div id="developerDocsPage" hidden>
+          <button class="developer-back-button" id="backFromDeveloperDocs" type="button">← Back to Developer</button>
+          <h3 class="developer-page-title">API Documentation</h3>
+          <p class="developer-page-description">Guides, endpoints, authentication examples, and API reference will appear here when the public API is ready.</p>
+          <div class="developer-notice">FROSTGPT™ API documentation is being prepared.</div>
+        </div>
+      </main>
+      <footer class="developer-security-warning" role="note">
+        <strong>DO NOT SHARE THESE API KEYS</strong>
+        <span>Keep your API keys private. Anyone who has a key may be able to use the API access it grants.</span>
+      </footer>
+    </div>
+  </section>
+
+  <section id="pluginsPanel" hidden aria-label="FROSTGPT Plugins" aria-labelledby="pluginsTitle">
+    <div class="plugins-shell">
+      <header class="plugins-header">
+        <button id="closePlugins" class="developer-back-button" type="button">← Back to FROSTGPT</button>
+        <div class="plugins-brand"><span aria-hidden="true">🧩</span> FROSTGPT™ <span class="developer-brand-divider">/</span> Plugins</div>
+      </header>
+      <main class="plugins-content">
+        <div class="plugins-heading-row">
+          <div><h2 id="pluginsTitle">Plugins</h2><p>Extend FROSTGPT™ with tools that run inside this website.</p></div>
+          <span class="plugins-count" id="pluginsCount">2 available</span>
+        </div>
+        <div class="plugins-notice">Plugins run within FROSTGPT™. Installing a plugin here does not install software on your computer.</div>
+        <div class="plugin-list" id="pluginList">
+          <article class="plugin-card" data-plugin-id="screen-sharing">
+            <div class="plugin-icon screen-plugin-icon" aria-hidden="true">💻</div>
+            <div class="plugin-info"><div class="plugin-title-row"><h3>Screen Sharing💻</h3><span class="plugin-category">Productivity</span></div>
+              <p>Share a screen, app window, or browser tab during a FROSTGPT™ session. Your browser will ask you what to share. Sharing is available only when FROSTGPT™ is installed as a PWA and supported by your browser.</p>
+              <p class="plugin-status" id="screenPluginStatus" role="status">Not installed</p>
+            </div>
+            <div class="plugin-actions"><button class="plugin-install-button" id="installScreenPlugin" type="button">Install</button><button class="plugin-secondary-button" id="startScreenShare" type="button" disabled>Start sharing</button></div>
+          </article>
+          <article class="plugin-card" data-plugin-id="gmail">
+            <div class="plugin-icon gmail-plugin-icon" aria-label="Gmail"><svg viewBox="0 0 48 36" role="img" aria-label="Gmail icon"><path fill="#4285F4" d="M4 34h8V14L4 8z"/><path fill="#34A853" d="M36 34h8V8l-8 6z"/><path fill="#EA4335" d="M4 8l4-4 16 12L40 4l4 4v6L24 29 4 14z"/><path fill="#C5221F" d="M4 8l8 6v20H4z"/><path fill="#FBBC04" d="M36 14l8-6v26h-8z"/></svg></div>
+            <div class="plugin-info"><div class="plugin-title-row"><h3>Gmail</h3><span class="plugin-category">Communication</span></div>
+              <p>Connect a Gmail account so FROSTGPT™ can prepare email drafts and, with your approval, send messages through Gmail. You choose the account and authorize access.</p>
+              <p class="plugin-status" id="gmailPluginStatus" role="status">Not installed · Account not connected</p>
+            </div>
+            <div class="plugin-actions"><button class="plugin-install-button" id="installGmailPlugin" type="button">Install</button><button class="plugin-secondary-button" id="connectGmailPlugin" type="button" disabled>Connect Gmail</button></div>
+          </article>
+        </div>
+        <section class="custom-plugin-section">
+          <h3>Your custom plugins</h3>
+          <p>Create a plugin listing for a tool or workflow you want to add. Custom listings are saved in this browser; they do not execute uploaded code.</p>
+          <div id="customPluginList" class="custom-plugin-list"></div>
+          <form id="createPluginForm" class="create-plugin-form">
+            <label for="customPluginName">Plugin name</label><input id="customPluginName" maxlength="40" required placeholder="e.g. My Study Helper">
+            <label for="customPluginDescription">Description</label><textarea id="customPluginDescription" maxlength="240" rows="3" required placeholder="Describe what your plugin should do..."></textarea>
+            <button class="plugin-install-button" type="submit">＋ Create plugin</button>
+            <p id="createPluginStatus" class="plugin-status" role="status" aria-live="polite">Custom plugin listings are private to this browser.</p>
+          </form>
+        </section>
+        <section id="screenShareStage" class="screen-share-stage" hidden>
+          <div class="screen-share-stage-heading"><h3>Screen Sharing💻</h3><button id="stopScreenShare" class="plugin-secondary-button" type="button">Stop sharing</button></div>
+          <video id="screenSharePreview" autoplay muted playsinline></video>
+          <p>Only the content you selected in your browser’s sharing prompt is shared. FROSTGPT samples recent live frames while sharing and sends them with your next chat message or voice turn so Flash can compare visible changes. It does not upload a raw continuous video stream. Stop sharing at any time.</p>
+        </section>
+        <div id="gmailConnectNotice" class="plugins-notice" hidden role="status">Gmail installation is ready, but account connection needs FROSTGPT™’s Google OAuth web client configuration. No Gmail account has been connected yet.</div>
+      </main>
+    </div>
+  </section>
+
+  <section id="personalityPanel" hidden role="dialog" aria-modal="true" aria-labelledby="personalityTitle">
+    <div class="personality-card">
+      <div class="settings-header"><h2 id="personalityTitle"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="22" height="22"> FROSTGPT™ Personality</h2><button id="closePersonality" class="settings-close" type="button" aria-label="Close personality editor">✕</button></div>
+      <p class="personality-description">Describe the response style you prefer. These preferences apply in FROSTGPT Flash and Server AI. They cannot replace safety rules or change FROSTGPT’s identity.</p>
+      <label for="personalityInput" class="personality-label">How should FROSTGPT respond?</label>
+      <textarea id="personalityInput" maxlength="1200" rows="7" placeholder="Examples:\n• Be funny and use a few emojis.\n• Explain Roblox Luau like a patient tutor.\n• Keep answers short and organized."></textarea>
+      <div class="personality-meta"><span>Keep it clear and appropriate.</span><span id="personalityCharacterCount">0/1200</span></div>
+      <p id="personalitySavedStatus" role="status" aria-live="polite">Preferences are saved separately for your account on this browser.</p>
+      <div class="personality-actions"><button id="resetPersonality" type="button">Restore default</button><button id="savePersonality" type="button">Save personality</button></div>
+    </div>
+  </section>
+
+
+  <script>
+  (() => {
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const settingsPanel = byId("settingsPanel");
+    const developerPanel = byId("developerPanel");
+    const developerHome = byId("developerHome");
+    const keysPage = byId("developerKeysPage");
+    const docsPage = byId("developerDocsPage");
+
+    function showDeveloperView(view) {
+      developerHome.hidden = view !== "home";
+      keysPage.hidden = view !== "keys";
+      docsPage.hidden = view !== "docs";
+      developerPanel.scrollTop = 0;
+    }
+
+    function openDeveloperPortal() {
+      if (settingsPanel) settingsPanel.hidden = true;
+      developerPanel.hidden = false;
+      showDeveloperView("home");
+    }
+
+    function closeDeveloperPortal() {
+      developerPanel.hidden = true;
+      byId("openSettings")?.focus();
+    }
+
+    byId("openDeveloperPortal")?.addEventListener("click", openDeveloperPortal);
+    byId("closeDeveloperPortal")?.addEventListener("click", closeDeveloperPortal);
+    // Developer Portal opens only after an explicit user click.
+    byId("openDeveloperKeys")?.addEventListener("click", () => showDeveloperView("keys"));
+    byId("openDeveloperDocs")?.addEventListener("click", () => showDeveloperView("docs"));
+    byId("backFromDeveloperKeys")?.addEventListener("click", () => showDeveloperView("home"));
+    byId("backFromDeveloperDocs")?.addEventListener("click", () => showDeveloperView("home"));
+
+    byId("copyDeveloperKey")?.addEventListener("click", async () => {
+      const keyElement = byId("developerGeneratedKey");
+      const status = byId("developerKeyStatus");
+      const key = keyElement?.textContent?.trim();
+      if (!key || !key.startsWith("frost_sk_")) {
+        if (status) status.textContent = "There is no generated API key to copy yet.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(key);
+        if (status) status.textContent = "Copied to clipboard!";
+      } catch {
+        if (status) status.textContent = "Clipboard access was blocked. Select and copy the key manually.";
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && developerPanel && !developerPanel.hidden) {
+        closeDeveloperPortal();
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const panel = byId("pluginsPanel");
+    const installedKey = "frostgpt_installed_plugins_v1";
+    const customKey = "frostgpt_custom_plugins_v1";
+    const readList = key => { try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; } };
+    const writeList = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+    let activeScreenStream = null;
+    let screenFrameTimer = null;
+    let recentScreenFrames = [];
+    const isInstalledPWA = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const installed = id => readList(installedKey).includes(id);
+    const setInstalled = (id, value) => { const list = readList(installedKey).filter(item => item !== id); if (value) list.push(id); writeList(installedKey, list); renderPlugins(); };
+    function renderPlugins() {
+      const screenInstalled = installed("screen-sharing");
+      const gmailInstalled = installed("gmail");
+      byId("screenPluginStatus").textContent = screenInstalled ? (isInstalledPWA() ? "Installed · Ready in this PWA" : "Installed · Open the installed FROSTGPT™ app to use screen sharing") : "Not installed";
+      byId("gmailPluginStatus").textContent = gmailInstalled ? "Installed · Account not connected" : "Not installed · Account not connected";
+      byId("installScreenPlugin").textContent = screenInstalled ? "Uninstall" : "Install";
+      byId("installGmailPlugin").textContent = gmailInstalled ? "Uninstall" : "Install";
+      byId("startScreenShare").disabled = !screenInstalled || !isInstalledPWA() || !navigator.mediaDevices?.getDisplayMedia || !!activeScreenStream;
+      byId("connectGmailPlugin").disabled = !gmailInstalled;
+      const custom = readList(customKey);
+      byId("pluginsCount").textContent = (2 + custom.length) + " available";
+      const list = byId("customPluginList");
+      list.replaceChildren();
+      custom.forEach((item,index) => {
+        const card = document.createElement("article"); card.className = "custom-plugin-card";
+        const copy = document.createElement("div"); const title = document.createElement("strong"); title.textContent = item.name;
+        const description = document.createElement("p"); description.textContent = item.description;
+        copy.append(title,description);
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "plugin-secondary-button"; remove.textContent = "Remove";
+        remove.addEventListener("click", () => { const next = readList(customKey); next.splice(index,1); writeList(customKey,next); renderPlugins(); });
+        card.append(copy,remove); list.append(card);
+      });
+    }
+    byId("openPlugins")?.addEventListener("click", () => { panel.hidden = false; renderPlugins(); byId("closePlugins")?.focus(); });
+    // Hiding the Plugins panel must not end sharing: the user needs to return
+    // to chat and send a message for the AI to inspect the current screen frame.
+    byId("closePlugins")?.addEventListener("click", () => { panel.hidden = true; byId("openPlugins")?.focus(); });
+    panel?.addEventListener("click", event => { if (event.target === panel) panel.hidden = true; });
+    byId("installScreenPlugin")?.addEventListener("click", () => setInstalled("screen-sharing", !installed("screen-sharing")));
+    byId("installGmailPlugin")?.addEventListener("click", () => { setInstalled("gmail", !installed("gmail")); byId("gmailConnectNotice").hidden = true; });
+    byId("connectGmailPlugin")?.addEventListener("click", () => { byId("gmailConnectNotice").hidden = false; byId("gmailConnectNotice").scrollIntoView({behavior:"smooth",block:"nearest"}); });
+    function getScreenPreviewVideo() {
+      const callPreview = byId("voiceCallScreenPreview");
+      const pluginPreview = byId("screenSharePreview");
+      return callPreview?.srcObject ? callPreview : pluginPreview;
+    }
+    function captureScreenFrame() {
+      if (!activeScreenStream) return null;
+      const video = getScreenPreviewVideo();
+      if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) return null;
+      const maxWidth = 1280;
+      const scale = Math.min(1, maxWidth / video.videoWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) return null;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.62);
+    }
+    function setCallScreenShareStatus(message) {
+      const status = byId("voiceCallScreenShareStatus");
+      if (status) { status.textContent = message; status.hidden = !message; }
+    }
+    function updateCallShareButton() {
+      const button = byId("voiceCallScreenShareButton");
+      if (!button) return;
+      button.textContent = "💻";
+      button.classList.toggle("is-sharing", !!activeScreenStream);
+      button.setAttribute("aria-pressed", String(!!activeScreenStream));
+      button.title = activeScreenStream ? "Stop live screen sharing" : "Share your screen live";
+      button.setAttribute("aria-label", button.title);
+      setCallScreenShareStatus(activeScreenStream
+        ? "LIVE · Recent screen frames are sent with your next voice turn."
+        : "Screen sharing is off.");
+    }
+    function stopSharing() {
+      if (screenFrameTimer) { clearInterval(screenFrameTimer); screenFrameTimer = null; }
+      recentScreenFrames = [];
+      if (activeScreenStream) { activeScreenStream.getTracks().forEach(track => track.stop()); activeScreenStream = null; }
+      for (const id of ["screenSharePreview", "voiceCallScreenPreview"]) {
+        const video = byId(id);
+        if (video) { video.srcObject = null; if (id === "voiceCallScreenPreview") video.hidden = true; }
+      }
+      byId("screenShareStage").hidden = true;
+      updateCallShareButton();
+      renderPlugins();
+    }
+    // Capture a rolling sequence of recent frames while the browser's live
+    // screen stream is active. Frames are sent only with the user's next
+    // message/voice turn; the raw screen stream is never uploaded.
+    window.frostgptCaptureSharedScreenFrame = captureScreenFrame;
+    window.frostgptGetSharedScreenFrames = () => {
+      if (activeScreenStream) {
+        const latest = recentScreenFrames[recentScreenFrames.length - 1];
+        if (!latest || Date.now() - latest.capturedAt > 700) {
+          const currentFrame = captureScreenFrame();
+          if (currentFrame) {
+            recentScreenFrames.push({data:currentFrame,capturedAt:Date.now()});
+            if (recentScreenFrames.length > 5) recentScreenFrames.shift();
+          }
+        }
+      }
+      return recentScreenFrames.map(frame => frame.data).slice(-5);
+    };
+    window.frostgptIsScreenSharing = () => !!activeScreenStream;
+    window.frostgptStopScreenShareFromCall = stopSharing;
+    async function startScreenSharing() {
+      if (activeScreenStream) return true;
+      if (!installed("screen-sharing")) {
+        byId("screenPluginStatus").textContent = "Install the Screen Sharing plugin first.";
+        setCallScreenShareStatus("Install the Screen Sharing plugin first to share your screen.");
+        return false;
+      }
+      if (!isInstalledPWA()) {
+        byId("screenPluginStatus").textContent = "Install FROSTGPT™ as a PWA to use this plugin.";
+        setCallScreenShareStatus("Open the installed FROSTGPT™ app to share your screen.");
+        return false;
+      }
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        byId("screenPluginStatus").textContent = "Live screen sharing is unavailable in this browser.";
+        setCallScreenShareStatus("This browser does not support live screen sharing.");
+        return false;
+      }
+      try {
+        activeScreenStream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:30}},audio:false});
+        const pluginVideo = byId("screenSharePreview");
+        const callVideo = byId("voiceCallScreenPreview");
+        if (pluginVideo) { pluginVideo.srcObject = activeScreenStream; void pluginVideo.play().catch(() => {}); }
+        if (callVideo) { callVideo.srcObject = activeScreenStream; callVideo.hidden = false; void callVideo.play().catch(() => {}); }
+        byId("screenShareStage").hidden = false;
+        recentScreenFrames = [];
+        screenFrameTimer = setInterval(() => {
+          const frame = captureScreenFrame();
+          if (!frame) return;
+          recentScreenFrames.push({data:frame, capturedAt:Date.now()});
+          if (recentScreenFrames.length > 5) recentScreenFrames.shift();
+        }, 1000);
+        activeScreenStream.getVideoTracks()[0]?.addEventListener("ended", stopSharing, {once:true});
+        updateCallShareButton();
+        renderPlugins();
+        return true;
+      } catch (error) {
+        const message = error?.name === "NotAllowedError" ? "Screen sharing was cancelled." : "Screen sharing is unavailable in this browser.";
+        byId("screenPluginStatus").textContent = message;
+        setCallScreenShareStatus(message);
+        return false;
+      }
+    }
+    window.frostgptStartScreenShareFromCall = startScreenSharing;
+    byId("startScreenShare")?.addEventListener("click", () => { void startScreenSharing(); });
+    byId("voiceCallScreenShareButton")?.addEventListener("click", async () => {
+      if (activeScreenStream) stopSharing();
+      else await startScreenSharing();
+    });
+    byId("stopScreenShare")?.addEventListener("click", stopSharing);
+    byId("createPluginForm")?.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = byId("customPluginName").value.trim();
+      const description = byId("customPluginDescription").value.trim();
+      if (!name || !description) return;
+      const list = readList(customKey);
+      if (list.length >= 20) { byId("createPluginStatus").textContent = "You can create up to 20 custom plugin listings."; return; }
+      list.push({name,description,createdAt:Date.now()});
+      if (!writeList(customKey,list)) { byId("createPluginStatus").textContent = "Could not save this plugin in this browser."; return; }
+      event.target.reset(); byId("createPluginStatus").textContent = "Your custom plugin listing was created."; renderPlugins();
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && panel && !panel.hidden) { stopSharing(); panel.hidden = true; } });
+    renderPlugins();
+  })();
+  </script>
+
+  <!-- Formatting logic, kept separate from the main application -->
+  <script>
+  (() => {
+    "use strict";
+
+    const input = document.getElementById("messageInput");
+    const toolbar = document.getElementById("formatToolbar");
+    const linkDialog = document.getElementById("formatLinkDialog");
+    const linkURL = document.getElementById("formatLinkURL");
+
+    let selectionStart = 0;
+    let selectionEnd = 0;
+
+    function saveSelection() {
+      selectionStart = input.selectionStart;
+      selectionEnd = input.selectionEnd;
+    }
+
+    function updateToolbar() {
+      const selected = input.selectionStart !== input.selectionEnd;
+      toolbar.classList.toggle("visible", selected);
+      if (!selected) linkDialog.classList.remove("visible");
+    }
+
+    input.addEventListener("select", updateToolbar);
+    input.addEventListener("mouseup", updateToolbar);
+    input.addEventListener("keyup", updateToolbar);
+    input.addEventListener("blur", saveSelection);
+
+    function applyFormatting(marker) {
+      const start = selectionStart;
+      const end = selectionEnd;
+      if (start === end) return;
+
+      const selected = input.value.slice(start, end);
+      const formatted = marker + selected + marker;
+
+      input.setRangeText(formatted, start, end, "select");
+
+      selectionStart = start + marker.length;
+      selectionEnd = selectionStart + selected.length;
+
+      input.focus();
+      input.setSelectionRange(selectionStart, selectionEnd);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      updateToolbar();
+    }
+
+    document.getElementById("formatBold").addEventListener("mousedown", e => e.preventDefault());
+    document.getElementById("formatItalic").addEventListener("mousedown", e => e.preventDefault());
+    document.getElementById("formatLink").addEventListener("mousedown", e => e.preventDefault());
+
+    document.getElementById("formatBold").addEventListener("click", () => applyFormatting("**"));
+    document.getElementById("formatItalic").addEventListener("click", () => applyFormatting("*"));
+
+    document.getElementById("formatLink").addEventListener("click", () => {
+      saveSelection();
+      if (selectionStart === selectionEnd) return;
+      linkDialog.classList.add("visible");
+      linkURL.focus();
+    });
+
+    document.getElementById("applyFormatLink").addEventListener("click", () => {
+      let parsed;
+
+      try {
+        parsed = new URL(linkURL.value.trim());
+      } catch {
+        alert("Please enter a valid website URL.");
+        return;
+      }
+
+      if (!["https:", "http:"].includes(parsed.protocol)) {
+        alert("Only HTTP and HTTPS links are supported.");
+        return;
+      }
+
+      const start = selectionStart;
+      const end = selectionEnd;
+      if (start === end) return;
+
+      const selected = input.value.slice(start, end);
+      const escapedText = selected.replace(/([\\[\\]\\\\])/g, "\\\\$1");
+      const markdown = `[${escapedText}](${parsed.href})`;
+
+      input.setRangeText(markdown, start, end, "select");
+
+      selectionStart = start + 1;
+      selectionEnd = start + markdown.length - 1;
+
+      linkURL.value = "";
+      linkDialog.classList.remove("visible");
+
+      input.focus();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.setSelectionRange(selectionStart, selectionEnd);
+      updateToolbar();
+    });
+
+    document.getElementById("cancelFormatLink").addEventListener("click", () => {
+      linkDialog.classList.remove("visible");
+      linkURL.value = "";
+      input.focus();
+    });
+  })();
+  </script>
+
+  <script src="/i18n.js?v=20261130-1"></script>
+  <script src="/weather.js?v=20261130-1"></script>
+  <script src="/chat.js?v=20261126-1"></script>
+  <script type="module" src="/app.js?v=20261202-gemini-network-fix-1"></script>
+</body>
+</html>
