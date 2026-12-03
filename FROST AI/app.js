@@ -1947,7 +1947,7 @@ import {
     select.addEventListener("change", sync);
     sync();
   }
-  ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit","settingThinkingLevel"].forEach(id => makeSettingsDropdown($(id)));
+  ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit"].forEach(id => makeSettingsDropdown($(id)));
 
   $("settingCustomColor")?.addEventListener("input", event => {
     settings.customColor = event.target.value;
