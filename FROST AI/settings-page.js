@@ -18,6 +18,102 @@
     }
   });
 
+  // Nickname settings must live on this standalone page because it does not load app.js.
+  function getSignedInUserId() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i) || "";
+        if (!key.startsWith("firebase:authUser:")) continue;
+        const auth = JSON.parse(localStorage.getItem(key) || "{}");
+        if (typeof auth?.uid === "string" && auth.uid) return auth.uid;
+      }
+    } catch (error) {
+      console.warn("FROSTGPT: Could not read the signed-in account for nickname settings.", error);
+    }
+    return "";
+  }
+
+  const nicknameUserId = getSignedInUserId();
+  const nicknameStorageKey = nicknameUserId ? `frostgpt_nickname_${nicknameUserId}` : "";
+  const nicknameSection = $("settingsGeneralPage");
+  if (nicknameSection && !$("frostgptNicknameSettings")) {
+    const section = document.createElement("section");
+    section.id = "frostgptNicknameSettings";
+    section.style.cssText = "margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:14px;color:var(--text);";
+    const heading = document.createElement("h3");
+    heading.textContent = "Personalization";
+    heading.style.cssText = "margin:0 0 6px;font-size:16px;";
+    const description = document.createElement("p");
+    description.textContent = "Choose the nickname FROSTGPT uses when greeting you. This uses the same nickname saved by the chat app on this browser.";
+    description.style.cssText = "margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5;";
+    const label = document.createElement("label");
+    label.htmlFor = "frostgptNicknameInput";
+    label.textContent = "Your nickname";
+    label.style.cssText = "display:block;margin-bottom:7px;font-size:13px;font-weight:600;";
+    const input = document.createElement("input");
+    input.id = "frostgptNicknameInput";
+    input.type = "text";
+    input.maxLength = 30;
+    input.autocomplete = "nickname";
+    input.placeholder = "Enter a nickname";
+    input.disabled = !nicknameUserId;
+    input.style.cssText = "box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;";
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Save nickname";
+    save.style.cssText = "padding:10px 14px;border:0;border-radius:9px;background:var(--accent);color:white;font:inherit;font-weight:600;cursor:pointer;";
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Use account name";
+    reset.style.cssText = "padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text);font:inherit;cursor:pointer;";
+    const status = document.createElement("p");
+    status.id = "nicknameSavedStatus";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.style.cssText = "margin:10px 0 0;color:var(--muted);font-size:12px;";
+    if (!nicknameUserId) status.textContent = "Sign in to change your nickname.";
+    else {
+      try { input.value = localStorage.getItem(nicknameStorageKey) || ""; }
+      catch { status.textContent = "Nickname storage is unavailable in this browser."; }
+    }
+    function saveNickname(value) {
+      if (!nicknameUserId || !nicknameStorageKey) {
+        status.textContent = "Sign in to change your nickname.";
+        return;
+      }
+      const nickname = String(value || "").trim();
+      if (nickname.length > 30) {
+        status.textContent = "Your nickname cannot exceed 30 characters.";
+        input.focus();
+        return;
+      }
+      try {
+        if (nickname) localStorage.setItem(nicknameStorageKey, nickname);
+        else localStorage.removeItem(nicknameStorageKey);
+        input.value = nickname;
+        status.textContent = nickname ? "✓ Nickname saved" : "✓ Using your account name";
+        setStatus(nickname ? "✓ Nickname saved on this browser" : "✓ Account name restored");
+        window.dispatchEvent(new CustomEvent("frostgpt:nickname-changed", { detail: { nickname } }));
+      } catch (error) {
+        console.error("FROSTGPT: Nickname could not be saved.", error);
+        status.textContent = "Could not save your nickname in this browser.";
+      }
+    }
+    save.addEventListener("click", () => saveNickname(input.value));
+    reset.addEventListener("click", () => saveNickname(""));
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveNickname(input.value);
+      }
+    });
+    actions.append(save, reset);
+    section.append(heading, description, label, input, actions, status);
+    nicknameSection.insertBefore(section, nicknameSection.firstChild);
+  }
+
   const SETTINGS_KEY = "frostgpt_settings_v1";
   const PREFS_KEY = "frostgpt_account_preferences_v1";
   const PERSONALITY_KEY = "frostgpt_personality_v1";
