@@ -1,14 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
 
 :root {
-      --background:#212121;
-      --sidebar:#171717;
-      --surface:#303030;
-      --surface-hover:#3a3a3a;
+      --background:#08111f;
+      --sidebar:#080f1c;
+      --surface:rgba(16,34,57,.82);
+      --surface-hover:rgba(31,67,105,.78);
       --text:#f4f4f4;
       --muted:#a0a0a0;
       --accent:#3694ff;
-      --border:#3b3b3b;
+      --border:rgba(104,174,235,.22);
       --chat-font-size:17px;
     }
 
@@ -395,7 +395,17 @@
     .delete-chat-button:hover::after { background:#69b0ff; }
     .delete-chat-button:disabled { opacity:.55; cursor:wait; }
 
-    .main { min-width:0;flex:1;display:flex;flex-direction:column;position:relative; }
+    .main { min-width:0;flex:1;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#071321; }
+    .main::before {
+      content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+      background:
+        radial-gradient(ellipse at 76% 16%,rgba(21,111,205,.22),transparent 42%),
+        radial-gradient(ellipse at 18% 82%,rgba(24,178,220,.12),transparent 38%),
+        radial-gradient(ellipse at 52% 48%,rgba(37,75,132,.12),transparent 58%),
+        linear-gradient(145deg,#071321 0%,#0a1b30 52%,#07111f 100%);
+    }
+    #sidebar { background:linear-gradient(180deg,rgba(7,17,31,.98),rgba(8,24,42,.98));border-right:1px solid rgba(91,166,230,.16); }
+    .header { background:rgba(5,14,26,.64);backdrop-filter:blur(18px);border-bottom-color:rgba(104,174,235,.18); }
 
     .header {
       min-height:64px;
