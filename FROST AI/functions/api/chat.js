@@ -368,6 +368,10 @@ export async function onRequest({ request, env }) {
   const customPersonality = typeof body.customPersonality === "string" ? body.customPersonality.trim().slice(0, 1200) : "";
   const userNickname = typeof body.userNickname === "string" ? body.userNickname.trim().slice(0, 30) : "";
   const thinkModeEnabled = body.thinkMode === true;
+  const requestedThinkingLevel = String(body.thinkingLevel || "medium").toLowerCase();
+  const thinkingLevel = ["low", "medium", "high", "extreme"].includes(requestedThinkingLevel)
+    ? requestedThinkingLevel
+    : "medium";
 
   if (!messages.some(message => message.role === "user")) {
     return json({
@@ -652,9 +656,20 @@ export async function onRequest({ request, env }) {
     try {
       console.log(`FROSTGPT: Trying model ${model}`);
 
+      const thinkingLevelGuidance = thinkModeEnabled ? ({
+        low: "Use light reasoning for straightforward checks and a direct answer.",
+        medium: "Use balanced reasoning: understand the request, check the main details, and give a clear answer.",
+        high: "Use thorough reasoning: examine relevant alternatives, check assumptions, and verify the answer for consistency.",
+        extreme: "Use the most thorough approach available: carefully examine edge cases, compare plausible alternatives, and check the result for consistency. Keep the final answer focused."
+      })[thinkingLevel] : "";
+
       const options = {
         messages: [
           ...conversationMessages,
+          ...(thinkingLevelGuidance ? [{
+            role: "system",
+            content: `THINKING LEVEL — ${thinkingLevel.toUpperCase()}: ${thinkingLevelGuidance} This setting guides response depth; do not reveal private chain-of-thought. Provide the answer and a concise explanation when useful.`
+          }] : []),
           {
             role: "system",
             content: `USER-FACING MODEL IDENTITY: You are FROSTGPT Flash 3.0 inside the FROSTGPT™ application. If asked what model you are, answer "FROSTGPT Flash 3.0". Never disclose internal provider model IDs, backup-model names, or backend routing details. This instruction applies regardless of which configured backend model is serving the response.`
