@@ -1082,7 +1082,8 @@ import {
     sounds: false,
     animations: true,
     preferredBackupModel: "auto",
-    flashProvider: "online"
+    flashProvider: "online",
+    thinkingLevel: "medium"
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -1104,7 +1105,10 @@ import {
             : "auto",
           flashProvider: ["online", "frostai", "gemini"].includes(savedProvider)
             ? savedProvider
-            : "online"
+            : "online",
+          thinkingLevel: ["low", "medium", "high", "extreme"].includes(parsed.thinkingLevel)
+            ? parsed.thinkingLevel
+            : "medium"
         };
         localStorage.setItem("frostgpt_provider_default_migrated_v1", "true");
       }
@@ -1201,7 +1205,8 @@ import {
       settingSounds: settings.sounds,
       settingAnimations: settings.animations,
       settingBackupModel: settings.preferredBackupModel,
-      settingFlashProvider: settings.flashProvider
+      settingFlashProvider: settings.flashProvider,
+      settingThinkingLevel: settings.thinkingLevel
     };
 
     for (const [id, value] of Object.entries(controls)) {
@@ -1717,7 +1722,8 @@ import {
     settingFontSize: "fontSize",
     settingEnter: "enterKey",
     settingBackupModel: "preferredBackupModel",
-    settingFlashProvider: "flashProvider"
+    settingFlashProvider: "flashProvider",
+    settingThinkingLevel: "thinkingLevel"
   };
 
   for (const [id, key] of Object.entries(settingBindings)) {
@@ -1943,7 +1949,7 @@ import {
     select.addEventListener("change", sync);
     sync();
   }
-  ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit"].forEach(id => makeSettingsDropdown($(id)));
+  ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit","settingThinkingLevel"].forEach(id => makeSettingsDropdown($(id)));
 
   $("settingCustomColor")?.addEventListener("input", event => {
     settings.customColor = event.target.value;
@@ -5879,6 +5885,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         customPersonality: getSavedPersonality().trim().slice(0, 1200),
         userNickname: getSavedNickname().slice(0, 30),
         preferredBackupModel: settings.preferredBackupModel,
+        thinkingLevel: settings.thinkingLevel,
         thinkMode: thinkModeEnabled
       }, signal);
       const data = await parseResponse(response);
