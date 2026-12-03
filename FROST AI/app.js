@@ -5835,9 +5835,6 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const selectedProvider = ["online", "frostai", "gemini"].includes(provider)
       ? provider
       : settings.flashProvider;
-    if (thinkModeEnabled && selectedProvider !== "online") {
-      throw new Error("Think mode requires the Online Gemma 4 model. Switch providers or turn Think off.");
-    }
     const isVoiceCallTurn = voiceCallTurn === true;
     const history = [...(conversation.continuationFlash || []), ...conversation.flash].slice(-80);
     // Give Flash accurate project facts as context, while letting the model answer naturally.
@@ -6879,8 +6876,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       setStatus("Think mode is available with FROSTGPT Flash 3.0, not Server AI.");
       return false;
     }
-    if (settings.flashProvider !== "online") {
-      setStatus("Think mode currently requires the Online Gemma 4 model.");
+    if (!["online", "gemini"].includes(settings.flashProvider)) {
+      setStatus("Think mode is available with Online Gemma 4 or FROSTGPT Gemini, not Server AI.");
       return false;
     }
     return true;
