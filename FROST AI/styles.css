@@ -2819,3 +2819,75 @@ select,
   border-radius:22px;
   font-size:16px;
 }
+
+
+/* Right-click Think menu: compact outlined frost-glass level picker. */
+.thinking-level-menu {
+  position: fixed;
+  z-index: 20050;
+  width: 246px;
+  max-width: calc(100vw - 24px);
+  padding: 7px;
+  border: 1px solid rgba(151, 190, 235, .48);
+  border-radius: 18px;
+  background: rgba(28, 37, 51, .98);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255,255,255,.025) inset;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: thinking-menu-in .14s ease-out;
+}
+.thinking-level-menu[hidden] { display: none !important; }
+.thinking-level-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #e8f1ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.thinking-level-option:hover,
+.thinking-level-option:focus-visible {
+  outline: none;
+  border-color: rgba(126, 183, 255, .28);
+  background: rgba(93, 157, 235, .13);
+}
+.thinking-level-option[aria-checked="true"] {
+  border-color: rgba(126, 183, 255, .4);
+  background: rgba(70, 137, 221, .18);
+}
+.thinking-level-option-copy {
+  display: grid;
+  gap: 3px;
+}
+.thinking-level-option-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.thinking-level-option-copy small {
+  color: #aabbd2;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.thinking-level-check {
+  min-width: 16px;
+  color: #9bc8ff;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+@keyframes thinking-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking-level-menu { animation: none; }
+}
