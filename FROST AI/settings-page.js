@@ -1,5 +1,18 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
 (() => {
   "use strict";
+  const firebaseConfig = {
+    apiKey: "AIzaSyBfpeqUE8Dau5ZV5qNszWKoey1Cl4R5zIQ",
+    authDomain: "frostgpt-4e3fa.firebaseapp.com",
+    databaseURL: "https://frostgpt-4e3fa-default-rtdb.firebaseio.com",
+    projectId: "frostgpt-4e3fa",
+    storageBucket: "frostgpt-4e3fa.firebasestorage.app",
+    messagingSenderId: "650451428263",
+    appId: "1:650451428263:web:ce4dd9ea1678d2686c0c82",
+    measurementId: "G-7EGCH66DG6"
+  };
   const $ = id => document.getElementById(id);
   // Return to the existing chat document instead of navigating to "/" again.
   // This lets the browser restore the previous page (including its in-memory chat state).
@@ -18,25 +31,12 @@
     }
   });
 
-  // Nickname settings must live on this standalone page because it does not load app.js.
-  function getSignedInUserId() {
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i) || "";
-        if (!key.startsWith("firebase:authUser:")) continue;
-        const auth = JSON.parse(localStorage.getItem(key) || "{}");
-        if (typeof auth?.uid === "string" && auth.uid) return auth.uid;
-      }
-    } catch (error) {
-      console.warn("FROSTGPT: Could not read the signed-in account for nickname settings.", error);
-    }
-    return "";
-  }
+  // Resolve the real Firebase session. Firebase Auth persists its user in IndexedDB
+  // in many browsers, so searching localStorage for firebase:authUser is unreliable.
+  async function initializeNicknameSettings() {
+    const host = $("settingsGeneralPage");
+    if (!host || $("frostgptNicknameSettings")) return;
 
-  const nicknameUserId = getSignedInUserId();
-  const nicknameStorageKey = nicknameUserId ? `frostgpt_nickname_${nicknameUserId}` : "";
-  const nicknameSection = $("settingsGeneralPage");
-  if (nicknameSection && !$("frostgptNicknameSettings")) {
     const section = document.createElement("section");
     section.id = "frostgptNicknameSettings";
     section.style.cssText = "margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:14px;color:var(--text);";
@@ -56,7 +56,6 @@
     input.maxLength = 30;
     input.autocomplete = "nickname";
     input.placeholder = "Enter a nickname";
-    input.disabled = !nicknameUserId;
     input.style.cssText = "box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;";
     const actions = document.createElement("div");
     actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
@@ -73,13 +72,34 @@
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     status.style.cssText = "margin:10px 0 0;color:var(--muted);font-size:12px;";
-    if (!nicknameUserId) status.textContent = "Sign in to change your nickname.";
-    else {
-      try { input.value = localStorage.getItem(nicknameStorageKey) || ""; }
-      catch { status.textContent = "Nickname storage is unavailable in this browser."; }
+
+    let userId = "";
+    try {
+      const firebaseApp = initializeApp(firebaseConfig);
+      const auth = getAuth(firebaseApp);
+      await auth.authStateReady();
+      userId = auth.currentUser?.uid || "";
+    } catch (error) {
+      console.error("FROSTGPT: Firebase auth could not be initialized for nickname settings.", error);
+      status.textContent = "Could not verify your sign-in. Refresh Settings and try again.";
     }
+
+    const storageKey = userId ? `frostgpt_nickname_${userId}` : "";
+    if (!userId) {
+      input.disabled = true;
+      save.disabled = true;
+      reset.disabled = true;
+      if (!status.textContent) status.textContent = "Sign in to change your nickname.";
+    } else {
+      try {
+        input.value = localStorage.getItem(storageKey) || "";
+      } catch {
+        status.textContent = "Nickname storage is unavailable in this browser.";
+      }
+    }
+
     function saveNickname(value) {
-      if (!nicknameUserId || !nicknameStorageKey) {
+      if (!userId || !storageKey) {
         status.textContent = "Sign in to change your nickname.";
         return;
       }
@@ -90,12 +110,12 @@
         return;
       }
       try {
-        if (nickname) localStorage.setItem(nicknameStorageKey, nickname);
-        else localStorage.removeItem(nicknameStorageKey);
+        if (nickname) localStorage.setItem(storageKey, nickname);
+        else localStorage.removeItem(storageKey);
         input.value = nickname;
         status.textContent = nickname ? "✓ Nickname saved" : "✓ Using your account name";
         setStatus(nickname ? "✓ Nickname saved on this browser" : "✓ Account name restored");
-        window.dispatchEvent(new CustomEvent("frostgpt:nickname-changed", { detail: { nickname } }));
+        window.dispatchEvent(new CustomEvent("frostgpt:nickname-changed", { detail: { nickname, userId } }));
       } catch (error) {
         console.error("FROSTGPT: Nickname could not be saved.", error);
         status.textContent = "Could not save your nickname in this browser.";
@@ -111,8 +131,9 @@
     });
     actions.append(save, reset);
     section.append(heading, description, label, input, actions, status);
-    nicknameSection.insertBefore(section, nicknameSection.firstChild);
+    host.insertBefore(section, host.firstChild);
   }
+  void initializeNicknameSettings();
 
   const SETTINGS_KEY = "frostgpt_settings_v1";
   const PREFS_KEY = "frostgpt_account_preferences_v1";
