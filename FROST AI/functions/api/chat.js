@@ -377,6 +377,7 @@ export async function onRequest({ request, env }) {
   const messages = body.messages;
   const customPersonality = typeof body.customPersonality === "string" ? body.customPersonality.trim().slice(0, 1200) : "";
   const userNickname = typeof body.userNickname === "string" ? body.userNickname.trim().slice(0, 30) : "";
+  // Gemini Think support: Gemini receives response-depth guidance below.
   const thinkModeEnabled = body.thinkMode === true;
   const requestedThinkingLevel = String(body.thinkingLevel || "medium").toLowerCase();
   const thinkingLevel = ["low", "medium", "high", "extreme"].includes(requestedThinkingLevel)
