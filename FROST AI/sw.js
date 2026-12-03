@@ -1,10 +1,10 @@
 
-const CACHE_NAME = "frostgpt-v38";
+const CACHE_NAME = "frostgpt-v39-gemini-think";
 
 const APP_FILES = [
   "/",
   "/index.html",
-  "/app.js?v=20261202-thinking-menu-1",
+  "/app.js?v=20261203-gemini-think",
   "/manifest.json",
   "/styles.css?v=20261202-thinking-menu-1",
   "/icon.svg",
