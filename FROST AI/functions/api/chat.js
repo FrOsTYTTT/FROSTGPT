@@ -582,7 +582,7 @@ export async function onRequest({ request, env }) {
 
     try {
       const geminiResponse = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
         {
           method: "POST",
           headers: {
@@ -624,7 +624,7 @@ export async function onRequest({ request, env }) {
         model: "FROSTGPT™",
         modelUsed: "FROSTGPT™ Gemini",
         thinkingEnabled: false,
-        version: "3.5"
+        version: "3.8"
       });
     } catch (error) {
       console.error("FROSTGPT Gemini connection failed:", error?.name || "UnknownError");
