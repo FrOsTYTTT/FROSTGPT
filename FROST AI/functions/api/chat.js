@@ -558,9 +558,6 @@ export async function onRequest({ request, env }) {
     if (!env.FROSTGPT_GEMINI) {
       return json({ error: "FROSTGPT™ Gemini is not configured yet. The server secret FROSTGPT_GEMINI is missing." }, 503);
     }
-    if (thinkModeEnabled) {
-      return json({ error: "Think mode is currently available only with Online (Cloudflare Workers AI)." }, 400);
-    }
     if (requestHasImages) {
       return json({ error: "FROSTGPT™ Gemini currently supports text messages only. Image support is not enabled yet." }, 400);
     }
@@ -570,7 +567,18 @@ export async function onRequest({ request, env }) {
       .map(message => typeof message.content === "string" ? message.content : extractText(message.content))
       .filter(Boolean)
       .concat([
-        'USER-FACING MODEL IDENTITY: You are FROSTGPT Flash 3.0 inside the FROSTGPT™ application. If asked what model you are, answer "FROSTGPT Flash 3.0". Never disclose internal provider model IDs or backend routing details.'
+        'USER-FACING MODEL IDENTITY: You are FROSTGPT Flash 3.0 inside the FROSTGPT™ application. If asked what model you are, answer "FROSTGPT Flash 3.0". Never disclose internal provider model IDs or backend routing details.',
+        ...(thinkModeEnabled ? [{
+          low: "Use light reasoning for straightforward checks and a direct answer.",
+          medium: "Use balanced reasoning: understand the request, check the main details, and give a clear answer.",
+          high: "Use thorough reasoning: examine relevant alternatives, check assumptions, and verify the answer for consistency.",
+          extreme: "Use the most thorough approach available: carefully examine edge cases, compare plausible alternatives, and check the result for consistency. Keep the final answer focused."
+        }[thinkingLevel] ? [`THINK MODE — ${thinkingLevel.toUpperCase()}: ${({
+          low: "Use light reasoning for straightforward checks and a direct answer.",
+          medium: "Use balanced reasoning: understand the request, check the main details, and give a clear answer.",
+          high: "Use thorough reasoning: examine relevant alternatives, check assumptions, and verify the answer for consistency.",
+          extreme: "Use the most thorough approach available: carefully examine edge cases, compare plausible alternatives, and check the result for consistency. Keep the final answer focused."
+        })[thinkingLevel]} Do not reveal private chain-of-thought. Provide the answer and a concise explanation when useful.`] : []) : [])
       ])
       .join("\n\n");
 
@@ -633,8 +641,9 @@ export async function onRequest({ request, env }) {
         reply,
         model: "FROSTGPT™",
         modelUsed: "FROSTGPT™ Gemini",
-        thinkingEnabled: false,
-        version: "3.8"
+        thinkingEnabled: thinkModeEnabled,
+        thinkingLevel: thinkModeEnabled ? thinkingLevel : null,
+        version: "3.5"
       });
     } catch (error) {
       console.error("FROSTGPT Gemini connection failed:", error?.name || "UnknownError");
