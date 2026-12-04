@@ -577,17 +577,12 @@ export async function onRequest({ request, env }) {
       .filter(Boolean)
       .concat([
         'USER-FACING MODEL IDENTITY: You are FROSTGPT Flash 3.0 inside the FROSTGPT™ application. If asked what model you are, answer "FROSTGPT Flash 3.0". Never disclose internal provider model IDs or backend routing details.',
-        ...(thinkModeEnabled ? [{
+        ...(thinkModeEnabled ? [`THINK MODE — ${thinkingLevel.toUpperCase()}: ${({
           low: "Use light reasoning for straightforward checks and a direct answer.",
           medium: "Use balanced reasoning: understand the request, check the main details, and give a clear answer.",
           high: "Use thorough reasoning: examine relevant alternatives, check assumptions, and verify the answer for consistency.",
           extreme: "Use the most thorough approach available: carefully examine edge cases, compare plausible alternatives, and check the result for consistency. Keep the final answer focused."
-        }[thinkingLevel] ? [`THINK MODE — ${thinkingLevel.toUpperCase()}: ${({
-          low: "Use light reasoning for straightforward checks and a direct answer.",
-          medium: "Use balanced reasoning: understand the request, check the main details, and give a clear answer.",
-          high: "Use thorough reasoning: examine relevant alternatives, check assumptions, and verify the answer for consistency.",
-          extreme: "Use the most thorough approach available: carefully examine edge cases, compare plausible alternatives, and check the result for consistency. Keep the final answer focused."
-        })[thinkingLevel]} Do not reveal private chain-of-thought. Provide the answer and a concise explanation when useful.`] : []) : [])
+        })[thinkingLevel] || "Use balanced reasoning and give a clear answer."} Keep the final response focused.`] : [])
       ])
       .join("\n\n");
 
