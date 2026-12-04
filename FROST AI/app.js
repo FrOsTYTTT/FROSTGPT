@@ -269,6 +269,26 @@ import {
     if (preVerificationScreen) preVerificationScreen.hidden = true;
     showTurnstileVerificationPage();
     await runTurnstileVerification();
+
+    // Keep a successful verification for this tab session. Navigating to
+    // Settings and back must not force another verification or sign the user out.
+    const verifiedUser = auth?.currentUser;
+    if (verifiedUser?.uid) {
+      try {
+        sessionStorage.setItem(`frostgpt_turnstile_verified_${verifiedUser.uid}`, "1");
+      } catch (error) {
+        console.warn("FROSTGPT: Could not save this tab's verification state.", error);
+      }
+    }
+  }
+
+  function hasVerifiedCurrentSession(user) {
+    if (!user?.uid) return false;
+    try {
+      return sessionStorage.getItem(`frostgpt_turnstile_verified_${user.uid}`) === "1";
+    } catch {
+      return false;
+    }
   }
 
   const appElement = $("app");
@@ -5631,6 +5651,15 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     if (authScreen) authScreen.style.display = "none";
     if (appElement) appElement.classList.add("visible");
 
+    // Settings sends users back with this flag. Open the Developer portal
+    // after the authenticated workspace is ready, then clean up the URL.
+    if (new URLSearchParams(window.location.search).get("openDeveloper") === "1") {
+      $("openDeveloperPortal")?.click();
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("openDeveloper");
+      window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
+
     updateAccountDisplay();
 
     if (accountPhoto) {
@@ -7575,6 +7604,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           // Sign-ins initiated by this page already complete Turnstile in
           // their own flow. Restored sessions must pass the same check too.
           if (providerVerificationPending || handledAuthUid === user.uid) return;
+          if (hasVerifiedCurrentSession(user)) {
+            await handleSignedInUser(user);
+            return;
+          }
           providerVerificationPending = true;
           try {
             await runSecurityVerificationFlow();
@@ -7594,6 +7627,11 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
             if (authStatus) authStatus.textContent = error?.message || "Complete Cloudflare verification to continue.";
           }
         } else {
+          if (handledAuthUid) {
+            try {
+              sessionStorage.removeItem(`frostgpt_turnstile_verified_${handledAuthUid}`);
+            } catch {}
+          }
           handledAuthUid = null;
           openSettingsAfterSignIn = false;
           showLogin();
