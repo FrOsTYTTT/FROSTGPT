@@ -5651,10 +5651,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     if (authScreen) authScreen.style.display = "none";
     if (appElement) appElement.classList.add("visible");
 
-    // Settings sends users back with this flag. Open the Developer portal
-    // after the authenticated workspace is ready, then clean up the URL.
+    // Settings sends users back with this flag. Open the actual Developer
+    // panel directly; the Settings-page button is not part of this document.
     if (new URLSearchParams(window.location.search).get("openDeveloper") === "1") {
-      $("openDeveloperPortal")?.click();
+      openDeveloperDashboard();
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete("openDeveloper");
       window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
@@ -7532,6 +7532,47 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
   settingPreferredLanguage?.addEventListener("change", () => { void saveAccountPreferences(true); });
   settingVoiceDescription?.addEventListener("change", () => { void saveAccountPreferences(); });
+
+  // ==========================================
+  // DEVELOPER DASHBOARD
+  // ==========================================
+  const developerPanel = $("developerPanel");
+  const developerHome = $("developerHome");
+  const developerKeysPage = $("developerKeysPage");
+  const developerDocsPage = $("developerDocsPage");
+
+  function openDeveloperDashboard() {
+    if (!developerPanel) return;
+    if (developerHome) developerHome.hidden = false;
+    if (developerKeysPage) developerKeysPage.hidden = true;
+    if (developerDocsPage) developerDocsPage.hidden = true;
+    developerPanel.hidden = false;
+    developerPanel.scrollIntoView?.({ block: "start" });
+  }
+
+  function closeDeveloperDashboard() {
+    if (developerPanel) developerPanel.hidden = true;
+  }
+
+  $("closeDeveloperPortal")?.addEventListener("click", closeDeveloperDashboard);
+  $("openDeveloperKeys")?.addEventListener("click", () => {
+    if (developerHome) developerHome.hidden = true;
+    if (developerDocsPage) developerDocsPage.hidden = true;
+    if (developerKeysPage) developerKeysPage.hidden = false;
+  });
+  $("openDeveloperDocs")?.addEventListener("click", () => {
+    if (developerHome) developerHome.hidden = true;
+    if (developerKeysPage) developerKeysPage.hidden = true;
+    if (developerDocsPage) developerDocsPage.hidden = false;
+  });
+  $("backFromDeveloperKeys")?.addEventListener("click", () => {
+    if (developerKeysPage) developerKeysPage.hidden = true;
+    if (developerHome) developerHome.hidden = false;
+  });
+  $("backFromDeveloperDocs")?.addEventListener("click", () => {
+    if (developerDocsPage) developerDocsPage.hidden = true;
+    if (developerHome) developerHome.hidden = false;
+  });
 
   // ==========================================
   // START FROSTGPT™
