@@ -7599,6 +7599,31 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         return;
       }
 
+      // A signed-in user arriving from Settings has explicitly requested the
+      // Developer Dashboard. Restore their account context and open it without
+      // routing them through the first-run language screens again.
+      if (!user.isAnonymous && new URLSearchParams(window.location.search).get("openDeveloper") === "1") {
+        let savedPreferences = null;
+        try {
+          const preferenceSnapshot = await getDoc(onboardingPreferencesRef(user.uid));
+          savedPreferences = preferenceSnapshot.exists() ? preferenceSnapshot.data() : null;
+        } catch (error) {
+          console.warn("FROSTGPT: Developer entry could not load saved language preferences.", error);
+        }
+        accountPreferences = {
+          language: typeof savedPreferences?.language === "string" ? savedPreferences.language : "en-US",
+          voiceDescription: typeof savedPreferences?.voiceDescription === "string" ? savedPreferences.voiceDescription.slice(0, 500) : ""
+        };
+        currentUser = user;
+        currentUserId = user.uid;
+        showApp(user);
+        loadVoicePreferences();
+        syncLanguageVoiceSettings();
+        await loadUserConversations(user.uid);
+        setStatus("Developer Dashboard opened.");
+        return;
+      }
+
       let languageSetupSkipped = false;
       try { languageSetupSkipped = localStorage.getItem("frostgpt_language_setup_skipped_" + user.uid) === "1"; } catch {}
       if (languageSetupSkipped) {
