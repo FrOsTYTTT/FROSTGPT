@@ -1675,7 +1675,12 @@ import {
     return isSettingsRoute;
   }
 
-  function openSettings() { window.location.assign("/settings.html"); }
+  function openSettings() {
+    // Mark this navigation so the standalone Settings page can return to this
+    // exact app session instead of reloading the authentication flow.
+    try { sessionStorage.setItem("frostgpt_settings_return_to_app", "1"); } catch {}
+    window.location.assign("/settings.html");
+  }
 
   function closeSettings() { window.location.assign("/"); }
 
