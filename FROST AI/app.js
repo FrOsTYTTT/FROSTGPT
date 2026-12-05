@@ -2516,9 +2516,9 @@ import {
   modeSelect.value = settings.flashProvider === "frostai" ? "server" : "flash";
   modeSelect.hidden = true;
 
-  // Temporary public Ubuntu API endpoint for online FROSTGPT Flash testing.
-  // Replace this Quick Tunnel URL when a stable named tunnel/domain is configured.
-  const CHAT_API = "https://significantly-instant-reload-lens.trycloudflare.com/api/chat";
+  // Private Tailscale HTTPS endpoint for the FROSTGPT Ubuntu server.
+  // This is reachable only from devices signed in to the same tailnet.
+  const CHAT_API = "https://sonic-pc.tail2ba9eb.ts.net/api/chat";
 
   const SERVER_HEALTH_URL = new URL("/", CHAT_API).toString();
   let serverHealthController = null;
