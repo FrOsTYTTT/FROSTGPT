@@ -1093,7 +1093,6 @@ import {
 
   const DEFAULT_SETTINGS = {
     theme: "dark",
-    showModelSelector: true,
     accent: "blue",
     customColor: "#3694ff",
     fontSize: "medium",
@@ -1198,9 +1197,6 @@ import {
     root.style.setProperty("--muted", lightTheme ? "#667085" : "#a0a0a0");
     root.style.setProperty("--border", lightTheme ? "#d8dee8" : "#3b3b3b");
     body.classList.toggle("no-animations", !settings.animations);
-
-    const modelPickerElement = document.querySelector(".model-picker");
-    if (modelPickerElement) modelPickerElement.hidden = !settings.showModelSelector;
 
     const customColorRow = $("customColorRow");
     if (customColorRow) {
@@ -1755,6 +1751,11 @@ import {
     });
   }
 
+  $("settingFlashProvider")?.addEventListener("change", event => {
+    modeSelect.value = event.target.value === "frostai" ? "server" : "flash";
+    modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
   // Custom rounded provider picker, matching the model switcher in the chat header.
   const providerSelect = $("settingFlashProvider");
   if (providerSelect) {
@@ -1985,7 +1986,6 @@ import {
 
   const checkboxBindings = {
     settingHistory: "chatHistory",
-    settingShowModelSelector: "showModelSelector",
     settingSounds: "sounds",
     settingAnimations: "animations"
   };
@@ -2511,72 +2511,12 @@ import {
   const modelPicker = document.createElement("div");
   modelPicker.className = "model-picker";
   modelPicker.innerHTML = `
-    <button class="model-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-      <span class="model-picker-label"></span><span class="model-picker-chevron" aria-hidden="true">▾</span>
-    </button>
-    <div class="model-picker-menu" role="listbox" aria-label="Choose AI model" hidden></div>
-  `;
-  const modelPickerButton = modelPicker.querySelector(".model-picker-trigger");
-  const modelPickerLabel = modelPicker.querySelector(".model-picker-label");
-  const modelPickerMenu = modelPicker.querySelector(".model-picker-menu");
-  modeSelect.parentNode.insertBefore(modelPicker, modeSelect);
-  modelPicker.appendChild(modeSelect);
+    <button class="model-picker-tr  // Settings controls the active model; keep a hidden select as the mode state.
+  const modeSelect = $("modeSelect");
+  modeSelect.value = settings.flashProvider === "frostai" ? "server" : "flash";
   modeSelect.hidden = true;
 
-  function syncModelPicker() {
-    const selected = modeSelect.selectedOptions[0];
-    if (selected) modelPickerLabel.textContent = selected.textContent;
-    modelPickerMenu.querySelectorAll("[data-model-value]").forEach(option => {
-      const active = option.dataset.modelValue === modeSelect.value;
-      option.classList.toggle("selected", active);
-      option.setAttribute("aria-selected", String(active));
-    });
-    modelPickerButton.disabled = modeSelect.disabled;
-  }
-
-  [...modeSelect.options].forEach(option => {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = "model-picker-option";
-    item.setAttribute("role", "option");
-    item.dataset.modelValue = option.value;
-    item.textContent = option.textContent;
-    item.addEventListener("click", () => {
-      modeSelect.value = option.value;
-      modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
-      modelPickerMenu.hidden = true;
-      modelPickerButton.setAttribute("aria-expanded", "false");
-      syncModelPicker();
-      modelPickerButton.focus();
-    });
-    modelPickerMenu.appendChild(item);
-  });
-
-  modelPickerButton.addEventListener("click", () => {
-    if (modelPickerButton.disabled) return;
-    modelPickerMenu.hidden = !modelPickerMenu.hidden;
-    modelPickerButton.setAttribute("aria-expanded", String(!modelPickerMenu.hidden));
-  });
-  document.addEventListener("click", event => {
-    if (!modelPicker.contains(event.target)) {
-      modelPickerMenu.hidden = true;
-      modelPickerButton.setAttribute("aria-expanded", "false");
-    }
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !modelPickerMenu.hidden) {
-      modelPickerMenu.hidden = true;
-      modelPickerButton.setAttribute("aria-expanded", "false");
-      modelPickerButton.focus();
-    }
-  });
-  modeSelect.addEventListener("change", syncModelPicker);
-  syncModelPicker();
-  applySettings();
-
-  // Temporary public Ubuntu API endpoint for online FROSTGPT Flash testing.
-  // Replace this Quick Tunnel URL when a stable named tunnel/domain is configured.
-  const CHAT_API = "https://significantly-instant-reload-lens.trycloudflare.com/api/chat";
+om/api/chat";
   const TRANSLATE_API = CHAT_API.replace(/\/api\/chat$/, "/api/translate");
   const IMAGE_API = "/api/image";
 
