@@ -14,20 +14,28 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     measurementId: "G-7EGCH66DG6"
   };
   const $ = id => document.getElementById(id);
-  // Return to the existing chat document instead of navigating to "/" again.
-  // This lets the browser restore the previous page (including its in-memory chat state).
+  // Return to the existing app document so Firebase authentication and the
+  // active chat are restored from the browser's page history, not re-created.
   const closeSettingsLink = $("closeSettings");
   closeSettingsLink?.addEventListener("click", event => {
-    const previous = document.referrer;
     let cameFromApp = false;
     try {
-      const referrer = new URL(previous);
+      const referrer = new URL(document.referrer);
       cameFromApp = referrer.origin === window.location.origin &&
-        (referrer.pathname === "/" || referrer.pathname === "/index.html");
+        referrer.pathname !== "/settings.html";
     } catch {}
-    if (cameFromApp && window.history.length > 1) {
+    let openedFromApp = false;
+    try {
+      openedFromApp = sessionStorage.getItem("frostgpt_settings_return_to_app") === "1";
+      sessionStorage.removeItem("frostgpt_settings_return_to_app");
+    } catch {}
+    if (window.history.length > 1 && (cameFromApp || openedFromApp)) {
       event.preventDefault();
       window.history.back();
+    } else {
+      // A direct visit to Settings has no app page to restore.
+      event.preventDefault();
+      window.location.replace("/");
     }
   });
 
