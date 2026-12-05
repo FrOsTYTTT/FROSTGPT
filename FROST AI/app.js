@@ -6484,16 +6484,24 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     attachments = [];
     updateAttachmentPreview();
 
-    setThinking(true);
-
     const currentRequest = ++requestId;
     const controller = new AbortController();
 
     activeController = controller;
 
-    const removeTyping = addTypingIndicator(assistantProvider);
+    // Keep UI setup inside the request's error boundary. A rendering error
+    // must not silently prevent the provider request from starting.
+    let removeTyping = () => {};
 
     try {
+      setThinking(true);
+      try {
+        removeTyping = addTypingIndicator(assistantProvider);
+      } catch (indicatorError) {
+        console.warn("FROSTGPT: Could not render the typing indicator; continuing with the provider request.", indicatorError);
+        setStatus("Sending your message to " + modeName() + "…");
+      }
+
       let reply;
 
       if (mode === "server") {
