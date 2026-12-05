@@ -949,6 +949,16 @@
       outline-offset:2px;
     }
 
+    #settingsPanel #serverConnectionStatus {
+      flex:1 1 100%;
+      margin:0;
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.45;
+    }
+    #settingsPanel #serverConnectionStatus[data-state="connected"] { color:#269b67; }
+    #settingsPanel #serverConnectionStatus[data-state="not-reached"] { color:#d46b6b; }
+
     /* Give both model-setting rows their own full-width control line.
        This prevents the Flash Provider control from overlapping the backup model. */
     .setting-row:has(> .provider-picker) {
