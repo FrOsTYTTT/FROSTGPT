@@ -14,29 +14,14 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     measurementId: "G-7EGCH66DG6"
   };
   const $ = id => document.getElementById(id);
-  // Return to the existing app document so Firebase authentication and the
-  // active chat are restored from the browser's page history, not re-created.
+  // Always return to the canonical app URL. Browser history can point to
+  // an authentication route or another page, so it is not a reliable return path.
+  // sessionStorage (including the successful Turnstile marker) survives this
+  // same-tab navigation, allowing Firebase to restore the existing sign-in.
   const closeSettingsLink = $("closeSettings");
   closeSettingsLink?.addEventListener("click", event => {
-    let cameFromApp = false;
-    try {
-      const referrer = new URL(document.referrer);
-      cameFromApp = referrer.origin === window.location.origin &&
-        referrer.pathname !== "/settings.html";
-    } catch {}
-    let openedFromApp = false;
-    try {
-      openedFromApp = sessionStorage.getItem("frostgpt_settings_return_to_app") === "1";
-      sessionStorage.removeItem("frostgpt_settings_return_to_app");
-    } catch {}
-    if (window.history.length > 1 && (cameFromApp || openedFromApp)) {
-      event.preventDefault();
-      window.history.back();
-    } else {
-      // A direct visit to Settings has no app page to restore.
-      event.preventDefault();
-      window.location.replace("/");
-    }
+    event.preventDefault();
+    window.location.replace("/");
   });
 
   // Resolve the real Firebase session. Firebase Auth persists its user in IndexedDB
@@ -335,6 +320,66 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
   applySettings(); saveSettings();
     });
   }
+
+  // Show real server reachability on the standalone Settings page.
+  // A successful root response confirms API availability, not model generation.
+  const serverStatus = $("serverConnectionStatus");
+  const providerControl = $("settingFlashProvider");
+  const SERVER_HEALTH_URL = "https://significantly-instant-reload-lens.trycloudflare.com/";
+  let healthController = null;
+
+  function setServerStatus(message, state) {
+    if (!serverStatus) return;
+    serverStatus.textContent = message;
+    serverStatus.dataset.state = state;
+    serverStatus.setAttribute("aria-label", message);
+  }
+
+  async function checkServerStatus() {
+    if (providerControl?.value !== "frostai") {
+      if (healthController) healthController.abort();
+      setServerStatus("Not checked — another provider is selected.", "idle");
+      return;
+    }
+    if (healthController) healthController.abort();
+    const controller = new AbortController();
+    healthController = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    setServerStatus("Checking FrOsTAI Servers…", "checking");
+    try {
+      const response = await fetch(SERVER_HEALTH_URL, {
+        method: "GET",
+        headers: { Accept: "application/json, text/plain" },
+        cache: "no-store",
+        signal: controller.signal
+      });
+      const body = await response.text();
+      let data = null;
+      try { data = JSON.parse(body); } catch {}
+      if (response.ok && (
+        String(data?.status || "").toLowerCase() === "online" ||
+        /FROSTGPT API online/i.test(body)
+      )) {
+        setServerStatus("Connected — the FROSTGPT server API responded. Model generation has not been tested.", "connected");
+      } else {
+        setServerStatus(response.ok
+          ? "A response arrived, but the server's online status could not be confirmed."
+          : "Server responded with HTTP " + response.status + "; connection is not confirmed.", "not-reached");
+      }
+    } catch (error) {
+      setServerStatus(error?.name === "AbortError"
+        ? "No server response within 8 seconds."
+        : "Server not reached. It may be offline or browser access may be blocked.", "not-reached");
+    } finally {
+      window.clearTimeout(timeout);
+      if (healthController === controller) healthController = null;
+    }
+  }
+
+  providerControl?.addEventListener("change", () => { void checkServerStatus(); });
+  if (providerControl?.value === "frostai") void checkServerStatus();
+  else setServerStatus("Select FrOsTAI Servers to check its connection.", "idle");
+
   // The standalone /settings page does not load app.js, so build its
   // provider/model dropdowns here instead of exposing native browser menus.
   function makeRoundedPicker(select, labelText) {
