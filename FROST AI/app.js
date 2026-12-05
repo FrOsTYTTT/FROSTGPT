@@ -1103,8 +1103,7 @@ import {
     animations: true,
     preferredBackupModel: "auto",
     flashProvider: "online",
-    thinkingLevel: "medium",
-    temperatureUnit: "fahrenheit"
+    thinkingLevel: "medium"
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -1226,8 +1225,7 @@ import {
       settingSounds: settings.sounds,
       settingAnimations: settings.animations,
       settingBackupModel: settings.preferredBackupModel,
-      settingFlashProvider: settings.flashProvider,
-      settingTemperatureUnit: settings.temperatureUnit
+      settingFlashProvider: settings.flashProvider
     };
 
     for (const [id, value] of Object.entries(controls)) {
@@ -1970,11 +1968,6 @@ import {
     sync();
   }
   ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit"].forEach(id => makeSettingsDropdown($(id)));
-
-  $("settingTemperatureUnit")?.addEventListener("change", event => {
-    const unit = event.target.value === "celsius" ? "celsius" : "fahrenheit";
-    updateSetting("temperatureUnit", unit);
-  });
 
   $("settingCustomColor")?.addEventListener("input", event => {
     settings.customColor = event.target.value;
