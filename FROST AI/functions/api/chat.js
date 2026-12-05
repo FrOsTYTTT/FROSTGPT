@@ -307,12 +307,6 @@ export async function onRequest({ request, env }) {
     }, 405);
   }
 
-  if (!env.AI) {
-    return json({
-      error: "The AI service is not configured."
-    }, 500);
-  }
-
   const contentLength = Number(
     request.headers.get("content-length") || 0
   );
@@ -653,6 +647,15 @@ export async function onRequest({ request, env }) {
       console.error("FROSTGPT Gemini connection failed:", error?.name || "UnknownError");
       return json({ error: "Could not connect to FROSTGPT™ Gemini. Please try again." }, 502);
     }
+  }
+
+  // Cloudflare Workers AI is required only for the Online provider.
+  // Gemini uses its own FROSTGPT_GEMINI secret and must not be blocked
+  // just because the separate Workers AI binding is unavailable.
+  if (!env.AI) {
+    return json({
+      error: "The Cloudflare AI service is not configured for the Online provider."
+    }, 500);
   }
 
   // Gemma 4 and Qwen 3.8 both support vision. Keep image requests
