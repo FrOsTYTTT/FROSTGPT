@@ -5711,7 +5711,6 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       messageInput.disabled = true;
       messageInput.placeholder = "FROSTGPT™ is thinking...";
       modeSelect.disabled = true;
-      modelPickerButton.disabled = true;
 
       if (attachButton) attachButton.disabled = true;
       if (imageButton) imageButton.disabled = true;
@@ -5724,7 +5723,6 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       messageInput.disabled = false;
       messageInput.placeholder = "Message FROSTGPT™...";
       modeSelect.disabled = false;
-      modelPickerButton.disabled = false;
 
       if (attachButton) attachButton.disabled = false;
       updateImageGenerationLimitUI();
