@@ -1212,7 +1212,6 @@ import {
   function syncSettingsControls() {
     const controls = {
       settingTheme: settings.theme,
-      settingShowModelSelector: settings.showModelSelector,
       settingAccent: settings.accent,
       settingCustomColor: settings.customColor,
       settingFontSize: settings.fontSize,
@@ -1752,8 +1751,14 @@ import {
   }
 
   $("settingFlashProvider")?.addEventListener("change", event => {
-    modeSelect.value = event.target.value === "frostai" ? "server" : "flash";
+    const useServer = event.target.value === "frostai";
+    modeSelect.value = useServer ? "server" : "flash";
     modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    if (useServer) {
+      void checkServerConnection();
+    } else {
+      setServerConnectionStatus("Server check inactive while another provider is selected.", "idle");
+    }
   });
 
   // Custom rounded provider picker, matching the model switcher in the chat header.
@@ -2507,15 +2512,84 @@ import {
 
   chatFullNewButton.addEventListener("click", () => continueConversation(getConversation()));
 
-  // Rounded custom model picker; the native select remains the source of truth.
-  const modelPicker = document.createElement("div");
-  modelPicker.className = "model-picker";
-  modelPicker.innerHTML = `
-    <button class="model-picker-tr  // Settings controls the active model; keep a hidden select as the mode state.
+  // Settings is the only visible place to choose the active AI provider.
   modeSelect.value = settings.flashProvider === "frostai" ? "server" : "flash";
   modeSelect.hidden = true;
 
-om/api/chat";
+  // Temporary public Ubuntu API endpoint for online FROSTGPT Flash testing.
+  // Replace this Quick Tunnel URL when a stable named tunnel/domain is configured.
+  const CHAT_API = "https://significantly-instant-reload-lens.trycloudflare.com/api/chat";
+
+  const SERVER_HEALTH_URL = new URL("/", CHAT_API).toString();
+  let serverHealthController = null;
+
+  function setServerConnectionStatus(message, state = "idle") {
+    const status = $("serverConnectionStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = state;
+  }
+
+  async function checkServerConnection() {
+    if (settings.flashProvider !== "frostai") {
+      setServerConnectionStatus("Server check inactive while another provider is selected.", "idle");
+      return false;
+    }
+
+    if (serverHealthController) serverHealthController.abort();
+    const controller = new AbortController();
+    serverHealthController = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+    setServerConnectionStatus("Checking FrOsTAI Servers…", "checking");
+
+    try {
+      const response = await fetch(SERVER_HEALTH_URL, {
+        method: "GET",
+        headers: { "Accept": "application/json, text/plain" },
+        cache: "no-store",
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      let healthData = null;
+      try { healthData = JSON.parse(responseText); } catch {}
+
+      const confirmedOnline = response.ok && (
+        String(healthData?.status || "").toLowerCase() === "online" ||
+        /FROSTGPT API online/i.test(responseText)
+      );
+
+      if (confirmedOnline) {
+        setServerConnectionStatus("Connected — the FROSTGPT server API responded successfully.", "connected");
+        return true;
+      }
+
+      setServerConnectionStatus(
+        response.ok
+          ? "A server response arrived, but its health status could not be confirmed."
+          : "Server responded with HTTP " + response.status + "; connection is not confirmed.",
+        "not-reached"
+      );
+      return false;
+    } catch (error) {
+      const timedOut = error?.name === "AbortError";
+      setServerConnectionStatus(
+        timedOut
+          ? "No server response within 8 seconds. The server may be offline or unreachable."
+          : "Could not verify the server. It may be offline, or browser network access may be blocked.",
+        "not-reached"
+      );
+      return false;
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (serverHealthController === controller) serverHealthController = null;
+    }
+  }
+
+  if (settings.flashProvider === "frostai") {
+    void checkServerConnection();
+  } else {
+    setServerConnectionStatus("Select FrOsTAI Servers to check its connection.", "idle");
+  }
   const TRANSLATE_API = CHAT_API.replace(/\/api\/chat$/, "/api/translate");
   const IMAGE_API = "/api/image";
 
