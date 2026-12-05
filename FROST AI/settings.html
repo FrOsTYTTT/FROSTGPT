@@ -126,6 +126,14 @@ html,body{height:100%;overflow:hidden}
 }
 
 
+#settingsPanel #serverConnectionStatus{
+  min-width:0;max-width:100%;padding:10px 12px;border:1px solid var(--border,#3b3b3b);
+  border-radius:12px;background:var(--surface-2,rgba(255,255,255,.04));
+  color:var(--muted,#a0a0a0);font-size:13px;line-height:1.45;overflow-wrap:anywhere
+}
+#settingsPanel #serverConnectionStatus[data-state="checking"]{color:#d6b45c}
+#settingsPanel #serverConnectionStatus[data-state="connected"]{color:#45c58a;border-color:rgba(69,197,138,.4)}
+#settingsPanel #serverConnectionStatus[data-state="not-reached"]{color:#ff8585;border-color:rgba(255,100,100,.4)}
 /* Full-page Settings layout: no floating card surface. */
 body{background:var(--background,#212121)!important;color:var(--text,#f4f4f4)}
 #settingsPanel{width:100%;box-sizing:border-box;padding:clamp(24px,4vw,56px) clamp(18px,4vw,48px) 64px!important}
@@ -368,6 +376,14 @@ body{background:var(--background,#212121)!important;color:var(--text,#f4f4f4)}
         </select>
       </div>
 
+      <div class="setting-row" id="serverConnectionRow">
+        <div class="setting-copy">
+          <strong>FrOsTAI Servers connection</strong>
+          <small>This checks whether the server API responds. It does not test AI answer generation.</small>
+        </div>
+        <div id="serverConnectionStatus" role="status" aria-live="polite" data-state="idle">Select FrOsTAI Servers to check its connection.</div>
+      </div>
+
       <div class="setting-row">
         <div class="setting-copy">
           <strong>Online AI Model</strong>
@@ -415,5 +431,5 @@ body{background:var(--background,#212121)!important;color:var(--text,#f4f4f4)}
 
     </div>
   </section>
-<script src="/i18n.js?v=20261130-1"></script><script src="/weather.js?v=20261130-1"></script><script type="module" src="/settings-page.js?v=20261204-session-return-fix-1"></script>
+<script src="/i18n.js?v=20261130-1"></script><script src="/weather.js?v=20261130-1"></script><script type="module" src="/settings-page.js?v=20261204-server-status-return-fix-2"></script>
 </body></html>
