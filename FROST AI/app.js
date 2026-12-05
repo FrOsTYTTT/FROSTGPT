@@ -2512,7 +2512,6 @@ import {
   modelPicker.className = "model-picker";
   modelPicker.innerHTML = `
     <button class="model-picker-tr  // Settings controls the active model; keep a hidden select as the mode state.
-  const modeSelect = $("modeSelect");
   modeSelect.value = settings.flashProvider === "frostai" ? "server" : "flash";
   modeSelect.hidden = true;
 
