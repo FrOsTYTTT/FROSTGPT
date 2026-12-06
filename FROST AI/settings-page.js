@@ -14,13 +14,22 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     measurementId: "G-7EGCH66DG6"
   };
   const $ = id => document.getElementById(id);
-  // Always return to the canonical app URL. Browser history can point to
-  // an authentication route or another page, so it is not a reliable return path.
-  // sessionStorage (including the successful Turnstile marker) survives this
-  // same-tab navigation, allowing Firebase to restore the existing sign-in.
+  // Return to the already-open chat document whenever Settings was opened
+  // from this site. Going back restores the existing page/session instead of
+  // navigating to "/" and rebuilding the app.
   const closeSettingsLink = $("closeSettings");
   closeSettingsLink?.addEventListener("click", event => {
     event.preventDefault();
+    try {
+      const previous = new URL(document.referrer);
+      if (previous.origin === window.location.origin &&
+          !/\\/settings(?:\\.html)?\\/?$/i.test(previous.pathname) &&
+          window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+    } catch {}
+    // Direct visits to /settings.html have no chat page to restore.
     window.location.replace("/");
   });
 
