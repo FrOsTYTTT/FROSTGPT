@@ -1411,8 +1411,15 @@ import {
       if (!response.ok || result.success !== true) throw new Error(result.error || "Could not save server model.");
       selectedServerModel = result.model === "flash5" ? "flash5" : "flash4";
       select.value = selectedServerModel;
+
+      // Flash 5.0 is a Server AI model, so selecting it must also select its provider.
+      if (selectedServerModel === "flash5" && settings.flashProvider !== "frostai") {
+        updateSetting("flashProvider", "frostai");
+        $("settingFlashProvider")?.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
       status.textContent = selectedServerModel === "flash5"
-        ? "✓ Saved · Flash 5.0 will be used for your Server AI chats."
+        ? "✓ Saved · Flash 5.0 selected. Provider switched to FROSTGPT Server AI."
         : "✓ Saved · Flash 4.0 will be used for your Server AI chats.";
       if (currentMode() === "server") setStatus(modeName());
     } catch (error) {
