@@ -1371,6 +1371,7 @@ import {
       status.textContent = selectedServerModel === "flash5"
         ? "Saved · Flash 5.0 is selected (experimental)."
         : "Saved · Flash 4.0 is selected.";
+      if (currentMode() === "server") setStatus(modeName());
     } catch (error) {
       select.disabled = false;
       select.value = selectedServerModel;
@@ -1408,6 +1409,7 @@ import {
       status.textContent = selectedServerModel === "flash5"
         ? "✓ Saved · Flash 5.0 will be used for your Server AI chats."
         : "✓ Saved · Flash 4.0 will be used for your Server AI chats.";
+      if (currentMode() === "server") setStatus(modeName());
     } catch (error) {
       select.value = selectedServerModel;
       status.textContent = error?.message || "Could not save your server model.";
@@ -4116,7 +4118,7 @@ import {
 
   function modeName() {
     return currentMode() === "server"
-      ? "FROSTGPT™ Server AI"
+      ? `FROSTGPT™ Server AI · ${selectedServerModel === "flash5" ? "Flash 5.0" : "Flash 4.0"}`
       : "FROSTGPT™ Flash 3.0";
   }
 
