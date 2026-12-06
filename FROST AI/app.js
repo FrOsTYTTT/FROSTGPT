@@ -1671,16 +1671,35 @@ import {
   }
 
   function openSettings() {
-    // Mark this navigation so the standalone Settings page can return to this
-    // exact app session instead of reloading the authentication flow.
-    try { sessionStorage.setItem("frostgpt_settings_return_to_app", "1"); } catch {}
-    window.location.assign("/settings.html");
+    if (window.location.pathname.replace(/\\/+$/, "") === "/settings") {
+      renderSettingsRoute();
+      return;
+    }
+
+    // Keep Settings inside the current app document. pushState changes the URL
+    // without reloading, so the active chat, Firebase session, and UI state stay
+    // exactly where they are while the user edits preferences.
+    settingsOpenedFromChat = true;
+    window.history.pushState({ frostgptSettings: true }, "", "/settings");
+    renderSettingsRoute();
   }
 
-  function closeSettings() { window.location.assign("/"); }
+  function closeSettings() {
+    // Every setting is saved as it changes; save once more before leaving as a
+    // safety net, then return to chat without a full-page navigation.
+    saveSettings();
+    if (settingsOpenedFromChat && window.history.state?.frostgptSettings) {
+      window.history.back();
+      return;
+    }
+
+    settingsOpenedFromChat = false;
+    window.history.replaceState({}, "", "/");
+    renderSettingsRoute();
+  }
 
   window.addEventListener("popstate", () => {
-    settingsOpenedFromChat = false;
+    settingsOpenedFromChat = window.location.pathname.replace(/\\/+$/, "") === "/settings";
     renderSettingsRoute();
   });
   if (window.location.pathname.replace(/\/+$/, "") === "/settings") {
