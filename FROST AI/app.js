@@ -1685,14 +1685,10 @@ import {
   }
 
   function closeSettings() {
-    // Every setting is saved as it changes; save once more before leaving as a
-    // safety net, then return to chat without a full-page navigation.
+    // Save first, then switch the route in the current document. Do not call
+    // history.back() or location navigation here: those can restore/reload a
+    // previous document instead of returning to the live chat UI.
     saveSettings();
-    if (settingsOpenedFromChat && window.history.state?.frostgptSettings) {
-      window.history.back();
-      return;
-    }
-
     settingsOpenedFromChat = false;
     window.history.replaceState({}, "", "/");
     renderSettingsRoute();
