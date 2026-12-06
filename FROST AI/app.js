@@ -1817,19 +1817,14 @@ import {
   }
 
   function closeSettings(event) {
-    // This is an in-app route. Prevent any default button behavior and return
-    // through the SPA history entry created by openSettings().
+    // Close Settings inside the current document. Do not use history.back():
+    // it can leave the app or trigger a document navigation on some entry paths.
     event?.preventDefault();
     event?.stopImmediatePropagation();
     saveSettings();
 
-    if (settingsOpenedFromChat) {
-      window.history.back();
-      return;
-    }
-
-    // When /settings is opened directly, there is no in-app entry to go back to.
-    window.history.replaceState({}, "", "/");
+    settingsOpenedFromChat = false;
+    window.history.replaceState({ frostgptSettings: false }, "", "/");
     renderSettingsRoute();
   }
 
@@ -2279,6 +2274,12 @@ import {
 
   async function performSafeAppReload() {
     if (appUpdateReloadStarted) return;
+    // Never interrupt Settings or its exit transition with a background reload.
+    if (window.location.pathname.replace(/\/+$/, "") === "/settings" ||
+        (settingsPanel && !settingsPanel.hidden)) {
+      appUpdateReloadPending = true;
+      return;
+    }
     if (isThinking) {
       appUpdateReloadPending = true;
       return;
@@ -2312,6 +2313,9 @@ import {
   }
 
   async function checkDeployedAppVersion() {
+    // Avoid triggering an automatic update while the user is in Settings.
+    if (window.location.pathname.replace(/\/+$/, "") === "/settings" ||
+        (settingsPanel && !settingsPanel.hidden)) return;
     try {
       const response = await fetch(`/?frostgpt-version-check=${Date.now()}`, {
         cache: "no-store",
