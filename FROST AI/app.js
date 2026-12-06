@@ -1294,6 +1294,130 @@ import {
   loadSettings();
 
   // ==========================================
+  // PER-USER SERVER MODEL SETTINGS
+  // ==========================================
+
+  let selectedServerModel = "flash4";
+  let serverModelSettingsSection = null;
+
+  function createServerModelSettings() {
+    if (serverModelSettingsSection) return;
+    const container = $("settingsGeneralPage");
+    if (!container) return;
+
+    const section = document.createElement("section");
+    section.id = "frostgptServerModelSettings";
+    section.style.cssText = "margin:18px 0;padding:16px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:14px;color:inherit;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "FROSTGPT Server Model";
+    heading.style.cssText = "margin:0 0 6px;font-size:16px;";
+
+    const description = document.createElement("p");
+    description.textContent = "Choose which model your signed-in account uses when FROSTGPT Server AI is selected. This preference is saved to your account and does not change other users' models. Flash 5.0 is experimental and may respond more slowly.";
+    description.style.cssText = "margin:0 0 12px;font-size:13px;opacity:.72;";
+
+    const label = document.createElement("label");
+    label.htmlFor = "settingServerModel";
+    label.textContent = "Server model";
+    label.style.cssText = "display:block;margin-bottom:7px;font-size:13px;";
+
+    const select = document.createElement("select");
+    select.id = "settingServerModel";
+    select.className = "setting-control";
+    select.style.cssText = "width:100%;max-width:360px;";
+    select.innerHTML = '<option value="flash4">FROSTGPT Flash 4.0</option><option value="flash5">FROSTGPT Flash 5.0 (Experimental)</option>';
+
+    const status = document.createElement("p");
+    status.id = "serverModelSavedStatus";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.style.cssText = "margin:10px 0 0;font-size:12px;opacity:.75;";
+    status.textContent = "Sign in to load your server model preference.";
+
+    select.disabled = true;
+    select.addEventListener("change", () => { void saveServerModelPreference(select.value); });
+
+    section.append(heading, description, label, select, status);
+    container.appendChild(section);
+    serverModelSettingsSection = section;
+    if (typeof enhanceSettingsDropdowns === "function") enhanceSettingsDropdowns(section);
+    void loadServerModelPreference();
+  }
+
+  async function loadServerModelPreference() {
+    const select = $("settingServerModel");
+    const status = $("serverModelSavedStatus");
+    if (!select || !status) return;
+    const user = auth?.currentUser;
+    if (!user || user.isAnonymous) {
+      select.disabled = true;
+      status.textContent = "Sign in with an account to choose a server model.";
+      return;
+    }
+    select.disabled = true;
+    status.textContent = "Loading your saved server model…";
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch("https://sonic-pc.tail2ba9eb.ts.net/api/server-model", {
+        headers: { "Accept": "application/json", "Authorization": `Bearer ${token}` },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load server model.");
+      selectedServerModel = result.model === "flash5" ? "flash5" : "flash4";
+      select.value = selectedServerModel;
+      select.disabled = false;
+      status.textContent = selectedServerModel === "flash5"
+        ? "Saved · Flash 5.0 is selected (experimental)."
+        : "Saved · Flash 4.0 is selected.";
+    } catch (error) {
+      select.disabled = false;
+      select.value = selectedServerModel;
+      status.textContent = error?.message || "Could not load your server model preference.";
+      console.error("FROSTGPT: Server model preference could not be loaded.", error);
+    }
+  }
+
+  async function saveServerModelPreference(model) {
+    const select = $("settingServerModel");
+    const status = $("serverModelSavedStatus");
+    const user = auth?.currentUser;
+    if (!select || !status || !user || user.isAnonymous) {
+      if (status) status.textContent = "Sign in with an account to save this preference.";
+      return;
+    }
+    if (model !== "flash4" && model !== "flash5") return;
+    select.disabled = true;
+    status.textContent = "Saving your server model…";
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch("https://sonic-pc.tail2ba9eb.ts.net/api/server-model", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ model })
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) throw new Error(result.error || "Could not save server model.");
+      selectedServerModel = result.model === "flash5" ? "flash5" : "flash4";
+      select.value = selectedServerModel;
+      status.textContent = selectedServerModel === "flash5"
+        ? "✓ Saved · Flash 5.0 will be used for your Server AI chats."
+        : "✓ Saved · Flash 4.0 will be used for your Server AI chats.";
+    } catch (error) {
+      select.value = selectedServerModel;
+      status.textContent = error?.message || "Could not save your server model.";
+      console.error("FROSTGPT: Server model preference could not be saved.", error);
+    } finally {
+      select.disabled = false;
+    }
+  }
+
+  // ==========================================
   // NICKNAME SETTINGS UI
   // ==========================================
 
@@ -1663,6 +1787,7 @@ import {
     document.body.classList.toggle("settings-route-active", isSettingsRoute);
     if (isSettingsRoute) {
       createNicknameSettings();
+      createServerModelSettings();
       createUserMemorySettings();
       createNewChatFeatureTestSetting();
       syncSettingsControls();
@@ -5721,6 +5846,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     authGateMode = false;
     restoreGuestAuthenticationScreen();
     updateImageGenerationLimitUI();
+    if (serverModelSettingsSection) void loadServerModelPreference();
 
     // Load this account's saved voice preferences.
     loadVoicePreferences();
