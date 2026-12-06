@@ -14,22 +14,23 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     measurementId: "G-7EGCH66DG6"
   };
   const $ = id => document.getElementById(id);
-  // Return to the already-open chat document whenever Settings was opened
-  // from this site. Going back restores the existing page/session instead of
-  // navigating to "/" and rebuilding the app.
+  // Return to the existing chat document when Settings was opened from it.
+  // Direct visits to /settings.html fall back to the chat route.
   const closeSettingsLink = $("closeSettings");
   closeSettingsLink?.addEventListener("click", event => {
     event.preventDefault();
+    let cameFromChat = false;
     try {
       const previous = new URL(document.referrer);
-      if (previous.origin === window.location.origin &&
-          !/\\/settings(?:\\.html)?\\/?$/i.test(previous.pathname) &&
-          window.history.length > 1) {
-        window.history.back();
-        return;
-      }
+      const previousWasSettings = /\\/settings(?:\\.html)?\\/?$/i.test(previous.pathname);
+      cameFromChat = previous.origin === window.location.origin &&
+        !previousWasSettings &&
+        window.history.length > 1;
     } catch {}
-    // Direct visits to /settings.html have no chat page to restore.
+    if (cameFromChat) {
+      window.history.back();
+      return;
+    }
     window.location.replace("/");
   });
 
