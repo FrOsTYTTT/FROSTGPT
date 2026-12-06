@@ -5018,7 +5018,7 @@ import {
 
       const details = document.createElement("div");
       details.className = "thinking-details";
-      details.textContent = "Processing your message and preparing a response. This is a progress indicator, not a display of private internal reasoning.";
+      details.textContent = message.thinkingStatus || "Connecting to the FROSTGPT server and preparing generation progress…";
 
       thinkingPanel.append(summary, details);
       content.appendChild(thinkingPanel);
@@ -5379,15 +5379,17 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     conversation.display.push(indicator);
     const row = renderMessage(indicator);
 
-    return () => {
+    const remove = () => {
       row.remove();
-
       const index = conversation.display.indexOf(indicator);
-
-      if (index !== -1) {
-        conversation.display.splice(index, 1);
-      }
+      if (index !== -1) conversation.display.splice(index, 1);
     };
+    remove.update = status => {
+      indicator.thinkingStatus = status;
+      const details = row.querySelector(".thinking-details");
+      if (details) details.textContent = status;
+    };
+    return remove;
   }
 
   // ==========================================
@@ -5867,6 +5869,85 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     return response;
   }
 
+  // Stream genuine progress events from the Ubuntu Server AI endpoint.
+  async function postServerStream(payload, signal, onProgress) {
+    if (!auth?.currentUser) throw new Error("Please sign in again before sending a message.");
+    const url = CHAT_API.replace(/\\/api\\/chat$/, "/api/chat/stream");
+
+    const send = async forceRefresh => {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Your sign-in session ended. Please sign in again.");
+      const idToken = await user.getIdToken(forceRefresh);
+      return fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "text/event-stream",
+          "Authorization": `Bearer ${idToken}`
+        },
+        signal,
+        body: JSON.stringify(payload)
+      });
+    };
+
+    let response = await send(false);
+    if (response.status === 401 && !signal?.aborted) response = await send(true);
+    if (!response.ok) {
+      const body = await response.text();
+      let error = {};
+      try { error = JSON.parse(body); } catch {}
+      throw new Error(error.error || `Server AI request failed (HTTP ${response.status}).`);
+    }
+    if (!response.body) throw new Error("This browser cannot read live Server AI progress.");
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let result = null;
+
+    const handleEvent = block => {
+      let eventName = "message";
+      let dataText = "";
+      for (const line of block.split(/\\r?\\n/)) {
+        if (line.startsWith("event:")) eventName = line.slice(6).trim();
+        else if (line.startsWith("data:")) dataText += line.slice(5).trim();
+      }
+      if (!dataText) return;
+      let data;
+      try { data = JSON.parse(dataText); } catch { return; }
+      if (eventName === "progress") {
+        const count = Number(data.generated_tokens) || 0;
+        onProgress?.(data.stage === "starting"
+          ? "Connected to FROSTGPT Server AI · loading the model…"
+          : `FROSTGPT Server AI is generating · ${count} tokens produced so far`);
+      } else if (eventName === "done") {
+        result = data;
+      } else if (eventName === "error") {
+        throw new Error(data.error || "FROSTGPT Server AI encountered an error.");
+      }
+    };
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const blocks = buffer.split(/\\r?\\n\\r?\\n/);
+        buffer = blocks.pop() || "";
+        for (const block of blocks) handleEvent(block);
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) handleEvent(buffer);
+    } finally {
+      reader.releaseLock();
+    }
+
+    if (!result || typeof result.reply !== "string" || !result.reply.trim()) {
+      throw new Error("FROSTGPT Server AI ended without a completed reply.");
+    }
+    return result;
+  }
+
   // Compact memory from this account's still-saved chats. Deleted chats are excluded.
   function buildSavedHistoryMemory(activeId) {
     if (!settings.chatHistory || !currentUserId) return "";
@@ -5911,7 +5992,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       .trim();
   }
 
-  async function callFlashAI(conversation, signal, provider = settings.flashProvider, voiceCallTurn = voiceCallActive) {
+  async function callFlashAI(conversation, signal, provider = settings.flashProvider, voiceCallTurn = voiceCallActive, onProgress = null) {
     // Resolve the provider once per request so voice-call turns use the
     // provider selected when that spoken message was submitted.
     const selectedProvider = ["online", "frostai", "gemini"].includes(provider)
@@ -6009,14 +6090,9 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     }
     if (!prompt.trim()) throw new Error("Please enter a text message.");
 
-    const response = await postWithFreshAuth(CHAT_API, {
+    const data = await postServerStream({
       message: prompt.slice(-4000)
-    }, signal);
-    const data = await parseResponse(response);
-
-    if (typeof data.reply !== "string" || !data.reply.trim()) {
-      throw new Error("FROSTGPT Server AI returned no reply.");
-    }
+    }, signal, onProgress);
     return data;
   }
 
@@ -6542,7 +6618,13 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       let reply;
 
       if (mode === "server") {
-        const result = await callFlashAI(conversation, controller.signal, "frostai", isVoiceCallTurn);
+        const result = await callFlashAI(
+          conversation,
+          controller.signal,
+          "frostai",
+          isVoiceCallTurn,
+          status => removeTyping.update?.(status)
+        );
         pendingVideoAudioContext = "";
         reply = result.reply;
         if (result.action === "delete_conversation") {
