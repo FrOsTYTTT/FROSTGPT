@@ -1993,7 +1993,29 @@ import {
     select.addEventListener("change", sync);
     sync();
   }
-  ["settingTheme","settingAccent","settingFontSize","settingEnter","settingPreferredLanguage","settingWeatherMode","settingTemperatureUnit"].forEach(id => makeSettingsDropdown($(id)));
+  // Enhance every Settings select, including controls added after startup.
+  // Provider and model selects already have dedicated custom pickers.
+  function enhanceSettingsDropdowns(root = settingsPanel) {
+    if (!root) return;
+    const selects = [];
+    if (root.matches?.("select")) selects.push(root);
+    root.querySelectorAll?.("#settingsPanel select, select.setting-control").forEach(select => selects.push(select));
+    [...new Set(selects)].forEach(select => {
+      if (select.closest(".provider-picker, .backup-model-picker")) return;
+      makeSettingsDropdown(select);
+    });
+  }
+  enhanceSettingsDropdowns();
+  if (settingsPanel && "MutationObserver" in window) {
+    const settingsDropdownObserver = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) enhanceSettingsDropdowns(node);
+        }
+      }
+    });
+    settingsDropdownObserver.observe(settingsPanel, { childList: true, subtree: true });
+  }
 
   $("settingCustomColor")?.addEventListener("input", event => {
     settings.customColor = event.target.value;
