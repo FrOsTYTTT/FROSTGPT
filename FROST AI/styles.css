@@ -2902,19 +2902,30 @@ select,
   .thinking-level-menu { animation: none; }
 }
 
-/* Scrollable chat history with an invisible scrollbar. */
+/* Keep the history heading fixed and scroll the actual chat lists. */
 #chatsTabPanel,
 #pinnedTabPanel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#historyList,
+#pinnedMessagesList {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-#chatsTabPanel::-webkit-scrollbar,
-#pinnedTabPanel::-webkit-scrollbar {
+#historyList::-webkit-scrollbar,
+#pinnedMessagesList::-webkit-scrollbar {
   width: 0;
   height: 0;
+  display: none;
 }
