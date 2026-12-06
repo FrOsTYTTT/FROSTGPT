@@ -5872,7 +5872,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   // Stream genuine progress events from the Ubuntu Server AI endpoint.
   async function postServerStream(payload, signal, onProgress) {
     if (!auth?.currentUser) throw new Error("Please sign in again before sending a message.");
-    const url = CHAT_API.replace(/\\/api\\/chat$/, "/api/chat/stream");
+    const url = CHAT_API.replace(/\/api\/chat$/, "/api/chat/stream");
 
     const send = async forceRefresh => {
       const user = auth.currentUser;
@@ -5908,7 +5908,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     const handleEvent = block => {
       let eventName = "message";
       let dataText = "";
-      for (const line of block.split(/\\r?\\n/)) {
+      for (const line of block.split(/\r?\n/)) {
         if (line.startsWith("event:")) eventName = line.slice(6).trim();
         else if (line.startsWith("data:")) dataText += line.slice(5).trim();
       }
@@ -5932,7 +5932,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         const { value, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-        const blocks = buffer.split(/\\r?\\n\\r?\\n/);
+        const blocks = buffer.split(/\r?\n\r?\n/);
         buffer = blocks.pop() || "";
         for (const block of blocks) handleEvent(block);
       }
