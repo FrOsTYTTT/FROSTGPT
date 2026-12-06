@@ -4071,6 +4071,7 @@ import {
       mode: message.mode || "flash",
       provider: message.provider || null,
       contextContent: safeContextContent(message.contextContent),
+      workedDurationMs: Number.isFinite(message.workedDurationMs) ? Math.max(0, Math.round(message.workedDurationMs)) : null,
       createdAt: message.createdAt || Date.now()
     };
   }
@@ -4171,6 +4172,7 @@ import {
           mode: data.mode || "flash",
           provider: data.provider || null,
           contextContent: data.contextContent ?? null,
+            workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
           createdAt: data.createdAt || Date.now()
         };
       });
@@ -4178,7 +4180,7 @@ import {
       const pending = previousMessages.filter(message => message.id && !remoteIds.has(message.id));
       const merged = [...remoteMessages, ...pending].sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
       const changed = merged.length !== previousMessages.length || merged.some((message, index) =>
-        !previousMessages[index] || previousMessages[index].id !== message.id || previousMessages[index].text !== message.text
+        !previousMessages[index] || previousMessages[index].id !== message.id || previousMessages[index].text !== message.text || previousMessages[index].workedDurationMs !== message.workedDurationMs
       );
       if (!changed) return;
 
@@ -5172,6 +5174,22 @@ import {
         content.appendChild(downloadPrompt);
       }
 
+      // Show elapsed generation time only for the FROSTGPT Server AI provider.
+      if (
+        message.role === "assistant" &&
+        message.mode === "server" &&
+        message.provider === "frostai" &&
+        Number.isFinite(message.workedDurationMs)
+      ) {
+        const durationSeconds = message.workedDurationMs / 1000;
+        const durationLabel = document.createElement("div");
+        durationLabel.className = "assistant-worked-duration";
+        durationLabel.textContent = "Worked for " +
+          (durationSeconds < 10 ? durationSeconds.toFixed(1) : Math.round(durationSeconds)) + "s";
+        durationLabel.style.cssText = "margin-top:8px;font-size:12px;line-height:1.4;opacity:.62;";
+        content.appendChild(durationLabel);
+      }
+
       // Keep the subtle finishing line beneath every completed assistant reply.
       if (message.role === "assistant") {
         const responseLine = document.createElement("div");
@@ -5351,6 +5369,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       mode: options.mode || currentMode(),
       provider: options.provider || null,
       contextContent: options.contextContent ?? null,
+      workedDurationMs: Number.isFinite(options.workedDurationMs) ? Math.max(0, Math.round(options.workedDurationMs)) : null,
       createdAt: Date.now()
     };
 
@@ -5459,6 +5478,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
             mode: data.mode || "flash",
             provider: data.provider || null,
             contextContent: data.contextContent ?? null,
+            workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
             createdAt: data.createdAt || Date.now()
           };
 
@@ -6616,6 +6636,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       }
 
       let reply;
+      const requestStartedAt = mode === "server" ? performance.now() : null;
+      let workedDurationMs = null;
 
       if (mode === "server") {
         const result = await callFlashAI(
@@ -6641,6 +6663,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           await deleteConversation(conversation.id, { safety: true });
           return;
         }
+      }
+
+      if (mode === "server" && requestStartedAt !== null) {
+        workedDurationMs = Math.max(0, Math.round(performance.now() - requestStartedAt));
       }
 
       if (currentRequest !== requestId) return;
@@ -6669,7 +6695,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       addMessage("assistant", displayReply, {
         mode,
         provider: assistantProvider,
-        contextContent: modelReply
+        contextContent: modelReply,
+        workedDurationMs
       });
 
       // Show the assistant response in the call panel after it is in the chat.
