@@ -1787,6 +1787,7 @@ import {
   const settingsPanel = $("settingsPanel");
 
   let settingsOpenedFromChat = false;
+  let settingsExitProtectionUntil = 0;
 
   function renderSettingsRoute() {
     const isSettingsRoute = window.location.pathname.replace(/\/+$/, "") === "/settings";
@@ -1824,6 +1825,7 @@ import {
     saveSettings();
 
     settingsOpenedFromChat = false;
+    settingsExitProtectionUntil = Date.now() + 120000;
     window.history.replaceState({ frostgptSettings: false }, "", "/");
     renderSettingsRoute();
   }
@@ -2275,7 +2277,8 @@ import {
   async function performSafeAppReload() {
     if (appUpdateReloadStarted) return;
     // Never interrupt Settings or its exit transition with a background reload.
-    if (window.location.pathname.replace(/\/+$/, "") === "/settings" ||
+    if (Date.now() < settingsExitProtectionUntil ||
+        window.location.pathname.replace(/\/+$/, "") === "/settings" ||
         (settingsPanel && !settingsPanel.hidden)) {
       appUpdateReloadPending = true;
       return;
@@ -2314,7 +2317,8 @@ import {
 
   async function checkDeployedAppVersion() {
     // Avoid triggering an automatic update while the user is in Settings.
-    if (window.location.pathname.replace(/\/+$/, "") === "/settings" ||
+    if (Date.now() < settingsExitProtectionUntil ||
+        window.location.pathname.replace(/\/+$/, "") === "/settings" ||
         (settingsPanel && !settingsPanel.hidden)) return;
     try {
       const response = await fetch(`/?frostgpt-version-check=${Date.now()}`, {
