@@ -1348,15 +1348,14 @@ import {
   async function loadServerModelPreference() {
     const select = $("settingServerModel");
     const status = $("serverModelSavedStatus");
-    if (!select || !status) return;
     const user = auth?.currentUser;
     if (!user || user.isAnonymous) {
-      select.disabled = true;
-      status.textContent = "Sign in with an account to choose a server model.";
+      if (select) select.disabled = true;
+      if (status) status.textContent = "Sign in with an account to choose a server model.";
       return;
     }
-    select.disabled = true;
-    status.textContent = "Loading your saved server model…";
+    if (select) select.disabled = true;
+    if (status) status.textContent = "Loading your saved server model…";
     try {
       const token = await user.getIdToken();
       const response = await fetch("https://sonic-pc.tail2ba9eb.ts.net/api/server-model", {
@@ -1366,16 +1365,22 @@ import {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load server model.");
       selectedServerModel = result.model === "flash5" ? "flash5" : "flash4";
-      select.value = selectedServerModel;
-      select.disabled = false;
-      status.textContent = selectedServerModel === "flash5"
-        ? "Saved · Flash 5.0 is selected (experimental)."
-        : "Saved · Flash 4.0 is selected.";
+      if (select) {
+        select.value = selectedServerModel;
+        select.disabled = false;
+      }
+      if (status) {
+        status.textContent = selectedServerModel === "flash5"
+          ? "Saved · Flash 5.0 is selected (experimental)."
+          : "Saved · Flash 4.0 is selected.";
+      }
       if (currentMode() === "server") setStatus(modeName());
     } catch (error) {
-      select.disabled = false;
-      select.value = selectedServerModel;
-      status.textContent = error?.message || "Could not load your server model preference.";
+      if (select) {
+        select.disabled = false;
+        select.value = selectedServerModel;
+      }
+      if (status) status.textContent = error?.message || "Could not load your server model preference.";
       console.error("FROSTGPT: Server model preference could not be loaded.", error);
     }
   }
@@ -5848,7 +5853,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     authGateMode = false;
     restoreGuestAuthenticationScreen();
     updateImageGenerationLimitUI();
-    if (serverModelSettingsSection) void loadServerModelPreference();
+    void loadServerModelPreference();
 
     // Load this account's saved voice preferences.
     loadVoicePreferences();
@@ -6066,7 +6071,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       if (eventName === "progress") {
         const count = Number(data.generated_tokens) || 0;
         onProgress?.(data.stage === "starting"
-          ? "Connected to FROSTGPT Server AI · loading the model…"
+          ? (data.message || "Connected to FROSTGPT Server AI · loading the model…")
           : `FROSTGPT Server AI is generating · ${count} tokens produced so far`);
       } else if (eventName === "done") {
         result = data;
