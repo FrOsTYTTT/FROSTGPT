@@ -22,7 +22,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     let cameFromChat = false;
     try {
       const previous = new URL(document.referrer);
-      const previousWasSettings = /\\/settings(?:\\.html)?\\/?$/i.test(previous.pathname);
+      const previousWasSettings = /\/settings(?:\.html)?\/?$/i.test(previous.pathname);
       cameFromChat = previous.origin === window.location.origin &&
         !previousWasSettings &&
         window.history.length > 1;
