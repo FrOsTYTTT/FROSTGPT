@@ -1816,12 +1816,19 @@ import {
     renderSettingsRoute();
   }
 
-  function closeSettings() {
-    // Save first, then switch the route in the current document. Do not call
-    // history.back() or location navigation here: those can restore/reload a
-    // previous document instead of returning to the live chat UI.
+  function closeSettings(event) {
+    // This is an in-app route. Prevent any default button behavior and return
+    // through the SPA history entry created by openSettings().
+    event?.preventDefault();
+    event?.stopImmediatePropagation();
     saveSettings();
-    settingsOpenedFromChat = false;
+
+    if (settingsOpenedFromChat) {
+      window.history.back();
+      return;
+    }
+
+    // When /settings is opened directly, there is no in-app entry to go back to.
     window.history.replaceState({}, "", "/");
     renderSettingsRoute();
   }
