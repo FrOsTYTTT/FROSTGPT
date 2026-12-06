@@ -1671,7 +1671,7 @@ import {
   }
 
   function openSettings() {
-    if (window.location.pathname.replace(/\\/+$/, "") === "/settings") {
+    if (window.location.pathname.replace(/\/+$/, "") === "/settings") {
       renderSettingsRoute();
       return;
     }
@@ -1699,7 +1699,7 @@ import {
   }
 
   window.addEventListener("popstate", () => {
-    settingsOpenedFromChat = window.location.pathname.replace(/\\/+$/, "") === "/settings";
+    settingsOpenedFromChat = window.location.pathname.replace(/\/+$/, "") === "/settings";
     renderSettingsRoute();
   });
   if (window.location.pathname.replace(/\/+$/, "") === "/settings") {
