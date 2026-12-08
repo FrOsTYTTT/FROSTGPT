@@ -6666,7 +6666,11 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     }
 
     const conversation = ensureConversation();
-    const mode = currentMode();
+    // Flash 5.0 is a server-only model. Enforce the route here as well as in
+    // Settings so a stale/hidden mode selector can never send it to Flash 3.0.
+    const mode = selectedServerModel === "flash5" || settings.flashProvider === "frostai"
+      ? "server"
+      : currentMode();
     if (mode === "server" && thinkModeEnabled) {
       thinkModeEnabled = false;
       updateComposerActionButton();
