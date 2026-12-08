@@ -1365,6 +1365,14 @@ import {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not load server model.");
       selectedServerModel = result.model === "flash5" ? "flash5" : "flash4";
+
+      // Restore the provider alongside the saved server model after page reload.
+      // Flash 5.0 is a Server AI model and must not fall back to Flash 3.0.
+      if (selectedServerModel === "flash5" && settings.flashProvider !== "frostai") {
+        updateSetting("flashProvider", "frostai");
+        $("settingFlashProvider")?.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
       if (select) {
         select.value = selectedServerModel;
         select.disabled = false;
