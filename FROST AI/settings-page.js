@@ -335,7 +335,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
   // A successful root response confirms API availability, not model generation.
   const serverStatus = $("serverConnectionStatus");
   const providerControl = $("settingFlashProvider");
-  const SERVER_HEALTH_URL = "https://significantly-instant-reload-lens.trycloudflare.com/";
+  const SERVER_HEALTH_URL = "https://sonic-pc.tail2ba9eb.ts.net/";
   let healthController = null;
 
   function setServerStatus(message, state) {
