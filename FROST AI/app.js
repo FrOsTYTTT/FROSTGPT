@@ -4828,6 +4828,62 @@ import {
         continue;
       }
 
+      // Render Markdown tables as accessible native HTML tables.
+      if (
+        line.includes("|") &&
+        index + 1 < lines.length &&
+        /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[index + 1])
+      ) {
+        const parseTableCells = row => {
+          let value = row.trim();
+          if (value.startsWith("|")) value = value.slice(1);
+          if (value.endsWith("|")) value = value.slice(0, -1);
+          return value.split(/(?<!\\)\|/).map(cell => cell.replace(/\\\|/g, "|").trim());
+        };
+
+        const headers = parseTableCells(line);
+        const separators = parseTableCells(lines[index + 1]);
+        if (headers.length > 0 && headers.length === separators.length) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "markdown-table-wrap";
+          wrapper.setAttribute("role", "region");
+          wrapper.setAttribute("aria-label", "Table");
+          wrapper.tabIndex = 0;
+
+          const table = document.createElement("table");
+          table.className = "markdown-table";
+          const thead = document.createElement("thead");
+          const headerRow = document.createElement("tr");
+          headers.forEach(label => {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            appendInline(label, cell);
+            headerRow.appendChild(cell);
+          });
+          thead.appendChild(headerRow);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          index += 2;
+          while (index < lines.length && lines[index].trim() && lines[index].includes("|")) {
+            const values = parseTableCells(lines[index]);
+            if (values.length !== headers.length) break;
+            const row = document.createElement("tr");
+            values.forEach(value => {
+              const cell = document.createElement("td");
+              appendInline(value, cell);
+              row.appendChild(cell);
+            });
+            tbody.appendChild(row);
+            index++;
+          }
+          table.appendChild(tbody);
+          wrapper.appendChild(table);
+          fragment.appendChild(wrapper);
+          continue;
+        }
+      }
+
       if (line.trim().startsWith(">")) {
         const quote = document.createElement("blockquote");
 
