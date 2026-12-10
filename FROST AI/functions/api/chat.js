@@ -819,7 +819,7 @@ export async function onRequest({ request, env }) {
         messages.push({
           role: "assistant",
           content: nativeCalls.length
-            ? (typeof result?.response === "string" ? result.response : JSON.stringify(nativeCalls))
+            ? JSON.stringify({ name: nativeCalls[0].name, arguments: nativeCalls[0].arguments || {} })
             : replyText
         });
 
