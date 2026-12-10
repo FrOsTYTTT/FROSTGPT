@@ -8102,6 +8102,26 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
     });
   }
 
+  // Website Builder bridge: reuse the currently selected FROSTGPT provider.
+  // Server AI uses its existing SSE progress stream; Online/Gemini use /api/chat.
+  window.FROSTGPTWebsiteBuilderGenerate = async (prompt, options = {}) => {
+    const provider = currentMode() === "server" || selectedServerModel === "flash5"
+      ? "frostai"
+      : settings.flashProvider;
+    const conversation = {
+      id: "website-builder-" + Date.now(),
+      flash: [{ role: "user", content: String(prompt || "") }],
+      continuationFlash: []
+    };
+    return callFlashAI(
+      conversation,
+      options.signal,
+      provider,
+      false,
+      options.onProgress
+    );
+  };
+
   console.log("❄ FROSTGPT™ is ready.");
   console.log("Firebase ready:", firebaseReady);
   console.log("Firestore ready:", !!db);
