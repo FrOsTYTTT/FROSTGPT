@@ -2,7 +2,7 @@
   "use strict";
 
   const iconEntries = [
-    ["sparkles","AI & Technology"],["bot","AI & Technology"],["brain","AI & Technology"],["cpu","AI & Technology"],["code","AI & Technology"],["terminal","AI & Technology"],["cloud","AI & Technology"],["database","AI & Technology"],["shield-check","AI & Technology"],["openai-logo-bold","AI & Technology"],
+    ["sparkles","AI & Technology"],["bot","AI & Technology"],["brain","AI & Technology"],["cpu","AI & Technology"],["code","AI & Technology"],["terminal","AI & Technology"],["cloud","AI & Technology"],["database","AI & Technology"],["shield-check","AI & Technology"],["openai-logo-bold","AI & Technology"],["gemini","AI & Technology"],
     ["house","Interface"],["settings","Interface"],["user","Interface"],["users","Interface"],["search","Interface"],["menu","Interface"],["plus","Interface"],["check","Interface"],["x","Interface"],["chevron-right","Interface"],["arrow-left","Interface"],["bell","Interface"],["calendar","Interface"],["message-circle","Interface"],["copy","Interface"],["download","Interface"],["upload","Interface"],["image","Interface"],["file","Interface"],["folder","Interface"],
     ["youtube","Media & Social"],["instagram","Media & Social"],["github","Media & Social"],["discord","Media & Social"],["twitter","Media & Social"],["video","Media & Social"],["mic","Media & Social"],["music","Media & Social"],["camera","Media & Social"],
     ["gamepad-2","Gaming"],["trophy","Gaming"],["joystick","Gaming"],["swords","Gaming"],["puzzle","Gaming"],["rocket","Gaming"],
@@ -27,6 +27,7 @@
   // Generic interface concepts continue to use Lucide's purpose-built SVGs.
   const brandSlugs = Object.freeze({
     "openai-logo-bold": "openai",
+    gemini: "googlegemini",
     youtube: "youtube",
     instagram: "instagram",
     github: "github",
