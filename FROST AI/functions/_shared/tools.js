@@ -189,7 +189,8 @@ async function sendGmailEmail(args, context) {
   const profileResponse = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", { headers });
   if (!profileResponse.ok) throw new Error("Gmail authorization expired or was denied. Reconnect Gmail and try again.");
   const profile = await profileResponse.json().catch(() => ({}));
-  if (String(profile.emailAddress || "").toLowerCase() !== String(context.identity.email).toLowerCase()) {
+  const linkedGoogleEmail = context.identity.googleEmail || context.identity.email;
+  if (String(profile.emailAddress || "").toLowerCase() !== String(linkedGoogleEmail).toLowerCase()) {
     throw new Error("The connected Gmail account does not match the signed-in FROSTGPT account.");
   }
   const encodedSubject = encodeBase64(subject);
@@ -293,6 +294,14 @@ export async function executeRegisteredTool(name, args = {}, context = {}) {
       pluginName: plugin.name,
       title: `Approve sending data to ${plugin.name}?`,
       body: "This will send the tool arguments to the custom HTTPS webhook you configured.",
+      webhookHost: (() => {
+        try {
+          const url = new URL(plugin.webhookUrl);
+          return url.origin + url.pathname;
+        } catch {
+          return "Configured HTTPS webhook";
+        }
+      })(),
       arguments: isPlainObject(args) ? args : {}
     };
     if (context.approved !== true) {
