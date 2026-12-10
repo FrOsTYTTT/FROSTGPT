@@ -13,7 +13,8 @@ const TOOL_REGISTRY = {
       },
       required: ["query"],
       additionalProperties: false
-    }
+    },
+    execute: async (args, context) => runWebSearch(args, context.env)
   },
   screen_share_get_context: {
     pluginId: "screen-sharing",
@@ -23,6 +24,14 @@ const TOOL_REGISTRY = {
       type: "object",
       properties: {},
       additionalProperties: false
+    },
+    execute: async (_args, context) => {
+      if (!context.screenSharingActive) throw new Error("Screen Sharing is not active. Ask the user to start sharing from the Plugins panel first.");
+      return {
+        sharingActive: true,
+        recentFrameCount: Number(context.screenFrameCount) || 0,
+        note: "The user's selected screen frames are attached to the current chat turn as image inputs. Inspect those image inputs directly; this tool does not start or change screen capture."
+      };
     }
   },
   gmail_send_email: {
@@ -38,6 +47,29 @@ const TOOL_REGISTRY = {
       },
       required: ["to", "subject", "body"],
       additionalProperties: false
+    },
+    execute: async (args, context) => {
+      const approval = {
+        toolName: "gmail_send_email",
+        pluginName: "Gmail",
+        title: "Approve sending this email?",
+        to: String(args.to || "").slice(0, 254),
+        subject: String(args.subject || "").slice(0, 250),
+        body: String(args.body || "").slice(0, 12000)
+      };
+      if (context.approved !== true) {
+        return {
+          requiresApproval: true,
+          pendingApproval: approval,
+          result: {
+            approval_required: true,
+            to: approval.to,
+            subject: approval.subject,
+            note: "The email has not been sent. Wait for the user's explicit approval."
+          }
+        };
+      }
+      return sendGmailEmail(args, context);
     }
   }
 };
@@ -153,7 +185,8 @@ export function getAvailableTools({ activePlugins = [], customPlugins = [], gmai
     tools.push({
       name,
       description: `Custom webhook plugin "${plugin.name}". ${plugin.description} This action sends the supplied arguments to the owner's HTTPS webhook and requires user approval before execution.`,
-      parameters: plugin.parameters
+      parameters: plugin.parameters,
+      execute: async (args, context) => runCustomWebhook(plugin, validateToolArguments(plugin.parameters, args))
     });
   }
   return tools.slice(0, 24);
@@ -253,35 +286,13 @@ async function runCustomWebhook(plugin, args) {
 
 export async function executeRegisteredTool(name, args = {}, context = {}) {
   const baseTool = TOOL_REGISTRY[name];
-  if (baseTool) args = validateToolArguments(baseTool.parameters, args);
-  if (name === "web_search") {
-    return { ok: true, pluginName: "Web Search", result: await runWebSearch(args, context.env) };
-  }
-  if (name === "screen_share_get_context") {
-    if (!context.screenSharingActive) throw new Error("Screen Sharing is not active. Ask the user to start sharing from the Plugins panel first.");
-    return {
-      ok: true,
-      pluginName: "Screen Sharing",
-      result: {
-        sharingActive: true,
-        recentFrameCount: Number(context.screenFrameCount) || 0,
-        note: "The user's selected screen frames are attached to the current chat turn as image inputs. Inspect those image inputs directly; this tool does not start or change screen capture."
-      }
-    };
-  }
-  if (name === "gmail_send_email") {
-    const approval = {
-      toolName: name,
-      pluginName: "Gmail",
-      title: "Approve sending this email?",
-      to: String(args?.to || "").slice(0, 254),
-      subject: String(args?.subject || "").slice(0, 250),
-      body: String(args?.body || "").slice(0, 12000)
-    };
-    if (context.approved !== true) {
-      return { ok: true, pluginName: "Gmail", requiresApproval: true, pendingApproval: approval, result: { approval_required: true, to: approval.to, subject: approval.subject, note: "The email has not been sent. Wait for the user's explicit approval." } };
+  if (baseTool) {
+    const validatedArgs = validateToolArguments(baseTool.parameters, args);
+    const outcome = await baseTool.execute(validatedArgs, context);
+    if (outcome?.requiresApproval) {
+      return { ok: true, pluginName: baseTool.pluginName, ...outcome };
     }
-    return { ok: true, pluginName: "Gmail", result: await sendGmailEmail(args, context) };
+    return { ok: true, pluginName: baseTool.pluginName, result: outcome };
   }
   if (name.startsWith("custom_")) {
     const id = name.slice("custom_".length);
@@ -305,9 +316,39 @@ export async function executeRegisteredTool(name, args = {}, context = {}) {
       arguments: isPlainObject(args) ? args : {}
     };
     if (context.approved !== true) {
-      return { ok: true, pluginName: plugin.name, requiresApproval: true, pendingApproval: approval, result: { approval_required: true, note: "The webhook has not been called. Wait for the user's explicit approval." } };
+      return { ok: true, pluginName: plugin.name, requiresApproval: true, pendingApproval: approval, result: { approval_required: true, note: "The webhook has not been called. Wait for the user's explicit approval  if (name.startsWith("custom_")) {
+    const id = name.slice("custom_".length);
+    const plugin = (Array.isArray(context.customPlugins) ? context.customPlugins : [])
+      .map(cleanCustomPlugin).find(item => item?.id === id);
+    if (!plugin) throw new Error("This custom plugin is no longer available. Recreate it in Plugins.");
+    const validatedArgs = validateToolArguments(plugin.parameters, args);
+    const approval = {
+      toolName: name,
+      pluginName: plugin.name,
+      title: "Approve sending data to " + plugin.name + "?",
+      body: "This will send the tool arguments to the custom HTTPS webhook you configured.",
+      webhookHost: (() => {
+        try {
+          const url = new URL(plugin.webhookUrl);
+          return url.origin + url.pathname;
+        } catch {
+          return "Configured HTTPS webhook";
+        }
+      })(),
+      arguments: validatedArgs
+    };
+    if (context.approved !== true) {
+      return {
+        ok: true,
+        pluginName: plugin.name,
+        requiresApproval: true,
+        pendingApproval: approval,
+        result: { approval_required: true, note: "The webhook has not been called. Wait for the user's explicit approval." }
+      };
     }
-    return { ok: true, pluginName: plugin.name, result: await runCustomWebhook(plugin, args) };
+    const generatedTool = getAvailableTools({ customPlugins: [plugin] }).find(tool => tool.name === name);
+    if (!generatedTool?.execute) throw new Error("The custom plugin does not have an execute handler.");
+    return { ok: true, pluginName: plugin.name, result: await generatedTool.execute(validatedArgs, context) };
   }
   throw new Error("The requested tool is not available in the active plugin registry.");
 }
