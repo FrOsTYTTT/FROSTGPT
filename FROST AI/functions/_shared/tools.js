@@ -1,7 +1,7 @@
 const MAX_TOOL_STEPS = 3;
 const MAX_WEBHOOK_RESPONSE = 12_000;
 
-const TOOL_REGISTRY = {
+export const TOOL_REGISTRY = {
   web_search: {
     pluginId: "web-search",
     pluginName: "Web Search",
