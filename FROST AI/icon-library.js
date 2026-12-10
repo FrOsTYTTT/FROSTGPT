@@ -23,7 +23,35 @@
   const originalImages = new Map();
   let selected = null;
 
+  // Brand entries use their real SVG brand marks from Simple Icons.
+  // Generic interface concepts continue to use Lucide's purpose-built SVGs.
+  const brandSlugs = Object.freeze({
+    "openai-logo-bold": "openai",
+    youtube: "youtube",
+    instagram: "instagram",
+    github: "github",
+    discord: "discord",
+    twitter: "x"
+  });
+  function brandIconUrl(name) {
+    const slug=brandSlugs[name];
+    return slug ? "https://cdn.simpleicons.org/"+encodeURIComponent(slug) : null;
+  }
   function lucideName(name) { return aliases[name] || name; }
+  function makeIconElement(name, className) {
+    const brandUrl=brandIconUrl(name);
+    if(brandUrl) {
+      const img=document.createElement("img");
+      img.src=brandUrl;
+      img.alt=name+" official brand icon";
+      img.loading="lazy";
+      img.decoding="async";
+      img.referrerPolicy="no-referrer";
+      if(className) img.className=className;
+      return img;
+    }
+    return makeIcon(name,className);
+  }
   function makeIcon(name, className) {
     const holder=document.createElement("span");
     holder.className="frost-personal-icon-holder";
@@ -54,6 +82,8 @@
     return result;
   }
   function iconDataUrl(name) {
+    const officialBrandUrl=brandIconUrl(name);
+    if(officialBrandUrl) return officialBrandUrl;
     const svg=makeIcon(name);
     svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
     svg.setAttribute("width","128");svg.setAttribute("height","128");
@@ -114,7 +144,7 @@
       card.className="icon-library-item"+(selected===name?" is-selected":"");
       const preview=document.createElement("div");
       preview.className="icon-library-preview";
-      preview.append(makeIcon(name));
+      preview.append(makeIconElement(name));
       const label=document.createElement("strong");label.textContent=name;
       const sub=document.createElement("small");sub.textContent=group;
       const use=document.createElement("button");use.type="button";use.className="icon-library-use";
