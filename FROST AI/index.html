@@ -1104,6 +1104,21 @@
         byId("createPluginStatus").textContent = 'The schema must be an object with type "object" and a properties object.';
         return;
       }
+      const schemaEntries = Object.entries(parameters.properties);
+      const schemaTypes = new Set(["string", "number", "integer", "boolean"]);
+      if (schemaEntries.length > 20 || schemaEntries.some(([key, schema]) =>
+        !/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(key) ||
+        !schema || typeof schema !== "object" || !schemaTypes.has(schema.type)
+      )) {
+        byId("createPluginStatus").textContent = "Each tool input must use a valid field name and a string, number, integer, or boolean type (up to 20 fields).";
+        return;
+      }
+      if (parameters.required !== undefined && (!Array.isArray(parameters.required) || parameters.required.some(key => !Object.prototype.hasOwnProperty.call(parameters.properties, key)))) {
+        byId("createPluginStatus").textContent = "The required list may only contain field names declared in properties.";
+        return;
+      }
+      parameters.required = Array.isArray(parameters.required) ? [...new Set(parameters.required)] : [];
+      parameters.additionalProperties = false;
       const list = readList(customKey);
       if (list.length >= 20) { byId("createPluginStatus").textContent = "You can create up to 20 custom plugins."; return; }
       const id = (window.crypto?.randomUUID?.() || ("plugin_" + Date.now() + "_" + Math.random().toString(36).slice(2,8))).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,36);
