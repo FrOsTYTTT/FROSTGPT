@@ -10,7 +10,7 @@
   ];
   const STORAGE_KEY = "frostgpt_personal_icon_v1";
   const aliases = {
-    "openai-logo-bold":"brain", youtube:"play", instagram:"camera",
+    youtube:"play", instagram:"camera",
     github:"code", discord:"message-circle", twitter:"at-sign",
     joystick:"gamepad-2", "help-circle":"circle-help"
   };
@@ -35,7 +35,7 @@
   });
   function brandIconUrl(name) {
     const slug=brandSlugs[name];
-    return slug ? "https://cdn.simpleicons.org/"+encodeURIComponent(slug) : null;
+    return slug ? (name === "openai-logo-bold" ? "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/openai.svg" : "https://cdn.simpleicons.org/"+encodeURIComponent(slug)) : null;
   }
   function lucideName(name) { return aliases[name] || name; }
   function makeIconElement(name, className) {
