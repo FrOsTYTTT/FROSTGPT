@@ -20,7 +20,6 @@
   const status=$("iconLibraryStatus"), resetButton=$("resetIconSelection");
   if(!overlay||!grid||!search||!category) return;
 
-  const originalNodes = new Map();
   const originalImages = new Map();
   let selected = null;
 
@@ -63,54 +62,35 @@
     const serialized=new XMLSerializer().serializeToString(svg);
     return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(serialized);
   }
-  function saveOriginal(node) {
-    if(!originalNodes.has(node)) originalNodes.set(node,{html:node.innerHTML,ariaLabel:node.getAttribute("aria-label")});
-  }
-  function replaceContents(node,name) {
-    saveOriginal(node);
-    node.replaceChildren(makeIcon(name));
-    node.classList.add("frost-personal-icon-applied");
-    node.setAttribute("aria-label",name+" icon");
-  }
   function applyToInterface(name) {
-    document.querySelectorAll(".icon-button").forEach(node=>replaceContents(node,name));
-    document.querySelectorAll(".composer-button svg").forEach(svg=>{
-      const parent=svg.parentElement;
-      if(parent) {
-        saveOriginal(parent);
-        const replacement=makeIcon(name);
-        replacement.classList.add("frost-personal-icon-applied");
-        svg.replaceWith(replacement);
-      }
-    });
-    document.querySelectorAll(".developer-action-icon,.screen-plugin-icon,.plugins-nav-button span[aria-hidden='true'],.worldwide-page-link span[aria-hidden='true'],#accountArea span[aria-hidden='true']").forEach(node=>replaceContents(node,name));
-    document.querySelectorAll("#openSettings,.header-support-link,.new-chat,.refresh-chats").forEach(node=>{
-      const original=originalNodes.get(node);
-      const label=(original?original.html:node.innerHTML).replace(/<[^>]*>/g,"").trim().replace(/^[^A-Za-z0-9]+/,"").trim();
-      if(!original) originalNodes.set(node,{html:node.innerHTML,ariaLabel:node.getAttribute("aria-label")});
-      node.replaceChildren(makeIcon(name),document.createTextNode(label));
-    });
-    document.querySelectorAll(".brand img,.personality-header-button img").forEach(img=>{
-      if(!originalImages.has(img)) originalImages.set(img,img.getAttribute("src")||"/icon.svg");
-      img.src=iconDataUrl(name);
-    });
     const iconHref=iconDataUrl(name);
+
+    // Only replace the actual FROSTGPT brand mark image, never functional,
+    // provider, plugin, navigation, or other unrelated interface icons.
+    document.querySelectorAll("img").forEach(img=>{
+      const source=img.getAttribute("src")||"";
+      const isFrostBrandImage=source==="/icon.svg"||img.dataset.frostBrandIcon==="true";
+      if(!isFrostBrandImage) return;
+      if(!originalImages.has(img)) {
+        originalImages.set(img,source||"/icon.svg");
+        img.dataset.frostBrandIcon="true";
+      }
+      img.src=iconHref;
+    });
+
+    // Browser tab and installed-web-app touch icon for this browser session.
     document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(link=>{
       if(!link.dataset.frostOriginalHref) link.dataset.frostOriginalHref=link.getAttribute("href")||"/icon.svg";
       link.href=iconHref;
     });
   }
   function restoreDefaults() {
-    originalNodes.forEach((original,node)=>{
-      if(node.isConnected) {
-        node.innerHTML=original.html;
-        if(original.ariaLabel===null) node.removeAttribute("aria-label");
-        else node.setAttribute("aria-label",original.ariaLabel);
-        node.classList.remove("frost-personal-icon-applied");
+    originalImages.forEach((src,img)=>{
+      if(img.isConnected) {
+        img.setAttribute("src",src);
+        delete img.dataset.frostBrandIcon;
       }
-      originalNodes.delete(node);
     });
-    originalImages.forEach((src,img)=>{if(img.isConnected) img.src=src;});
     originalImages.clear();
     document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(link=>{
       link.href=link.dataset.frostOriginalHref||"/icon.svg";
