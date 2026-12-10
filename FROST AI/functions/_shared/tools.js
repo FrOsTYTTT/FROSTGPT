@@ -130,6 +130,13 @@ function encodeBase64Url(value) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
+function encodeBase64(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
 function safeEmail(value) {
   const email = String(value || "").trim();
   return email.length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) && !/[\r\n]/.test(email);
@@ -149,8 +156,8 @@ async function sendGmailEmail(args, context) {
   if (String(profile.emailAddress || "").toLowerCase() !== String(context.identity.email).toLowerCase()) {
     throw new Error("The connected Gmail account does not match the signed-in FROSTGPT account.");
   }
-  const encodedSubject = encodeBase64Url(subject);
-  const encodedBody = encodeBase64Url(body);
+  const encodedSubject = encodeBase64(subject);
+  const encodedBody = encodeBase64(body);
   const mime = [
     `To: ${to}`,
     `Subject: =?UTF-8?B?${encodedSubject}=?=`,
