@@ -6156,9 +6156,9 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       try { data = JSON.parse(dataText); } catch { return; }
       if (eventName === "progress") {
         const count = Number(data.generated_tokens) || 0;
-        onProgress?.(data.stage === "starting"
-          ? (data.message || "Connected to FROSTGPT Server AI · loading the model…")
-          : `FROSTGPT Server AI is generating · ${count} tokens produced so far`);
+        onProgress?.(data.message || (data.stage === "starting"
+          ? "Connected to FROSTGPT Server AI · loading the model…"
+          : `FROSTGPT Server AI is generating · ${count} tokens produced so far`));
       } else if (eventName === "done") {
         result = data;
       } else if (eventName === "error") {
