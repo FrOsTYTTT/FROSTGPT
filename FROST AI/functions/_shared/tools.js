@@ -294,33 +294,13 @@ export async function executeRegisteredTool(name, args = {}, context = {}) {
     }
     return { ok: true, pluginName: baseTool.pluginName, result: outcome };
   }
+
   if (name.startsWith("custom_")) {
     const id = name.slice("custom_".length);
     const plugin = (Array.isArray(context.customPlugins) ? context.customPlugins : [])
       .map(cleanCustomPlugin).find(item => item?.id === id);
     if (!plugin) throw new Error("This custom plugin is no longer available. Recreate it in Plugins.");
-    args = validateToolArguments(plugin.parameters, args);
-    const approval = {
-      toolName: name,
-      pluginName: plugin.name,
-      title: `Approve sending data to ${plugin.name}?`,
-      body: "This will send the tool arguments to the custom HTTPS webhook you configured.",
-      webhookHost: (() => {
-        try {
-          const url = new URL(plugin.webhookUrl);
-          return url.origin + url.pathname;
-        } catch {
-          return "Configured HTTPS webhook";
-        }
-      })(),
-      arguments: isPlainObject(args) ? args : {}
-    };
-    if (context.approved !== true) {
-      return { ok: true, pluginName: plugin.name, requiresApproval: true, pendingApproval: approval, result: { approval_required: true, note: "The webhook has not been called. Wait for the user's explicit approval  if (name.startsWith("custom_")) {
-    const id = name.slice("custom_".length);
-    const plugin = (Array.isArray(context.customPlugins) ? context.customPlugins : [])
-      .map(cleanCustomPlugin).find(item => item?.id === id);
-    if (!plugin) throw new Error("This custom plugin is no longer available. Recreate it in Plugins.");
+
     const validatedArgs = validateToolArguments(plugin.parameters, args);
     const approval = {
       toolName: name,
@@ -337,19 +317,29 @@ export async function executeRegisteredTool(name, args = {}, context = {}) {
       })(),
       arguments: validatedArgs
     };
+
     if (context.approved !== true) {
       return {
         ok: true,
         pluginName: plugin.name,
         requiresApproval: true,
         pendingApproval: approval,
-        result: { approval_required: true, note: "The webhook has not been called. Wait for the user's explicit approval." }
+        result: {
+          approval_required: true,
+          note: "The webhook has not been called. Wait for the user's explicit approval."
+        }
       };
     }
+
     const generatedTool = getAvailableTools({ customPlugins: [plugin] }).find(tool => tool.name === name);
     if (!generatedTool?.execute) throw new Error("The custom plugin does not have an execute handler.");
-    return { ok: true, pluginName: plugin.name, result: await generatedTool.execute(validatedArgs, context) };
+    return {
+      ok: true,
+      pluginName: plugin.name,
+      result: await generatedTool.execute(validatedArgs, context)
+    };
   }
+
   throw new Error("The requested tool is not available in the active plugin registry.");
 }
 
