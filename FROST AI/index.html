@@ -330,7 +330,7 @@
   <div class="app" id="app">
     <aside id="sidebar">
       <div class="sidebar-top">
-        <div class="brand"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="26" height="26"> FROSTGPT™</div>
+        <button class="brand icon-library-open" id="openIconLibrary" type="button" aria-label="Open FROSTGPT icon library"><img src="/icon.svg" alt="" aria-hidden="true" width="26" height="26"> FROSTGPT™</button>
         <button class="personality-header-button" id="openPersonalityHeader" type="button" title="Customize FROSTGPT personality" aria-label="Customize FROSTGPT personality"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="20" height="20"></button>
         <button class="icon-button" id="collapseSidebar" type="button" aria-label="Collapse sidebar">☰</button>
       </div>
@@ -1106,7 +1106,23 @@
   })();
   </script>
 
-  <script src="/i18n.js?v=20261130-1"></script>
+
+  <section id="iconLibrary" class="icon-library-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="iconLibraryTitle">
+    <div class="icon-library-panel">
+      <header class="icon-library-header">
+        <div><span class="icon-library-eyebrow">FROSTGPT™ BUILT-IN TOOL</span><h2 id="iconLibraryTitle">Icon Library</h2><p>Browse, preview, and copy icons for your interface.</p></div>
+        <button id="closeIconLibrary" type="button" aria-label="Close icon library">×</button>
+      </header>
+      <div class="icon-library-controls">
+        <input id="iconLibrarySearch" type="search" placeholder="Search icons..." aria-label="Search icons">
+        <select id="iconLibraryCategory" aria-label="Icon category"><option value="all">All categories</option><option value="AI">AI & Technology</option><option value="UI">Interface</option><option value="media">Media & Social</option><option value="gaming">Gaming</option><option value="general">General</option></select>
+      </div>
+      <div id="iconLibraryGrid" class="icon-library-grid" aria-live="polite"></div>
+      <div id="iconLibraryEmpty" class="icon-library-empty" hidden>No icons match your search.</div>
+      <footer class="icon-library-footer"><span id="iconLibraryCount">Loading icons…</span><span>Icons are searchable and ready to reuse in supported FROSTGPT UI output.</span></footer>
+    </div>
+  </section>
+\n  <link rel="stylesheet" href="/icon-library.css?v=1">\n  <script src="/icon-library.js?v=1"></script>\n  <script src="/i18n.js?v=20261130-1"></script>
   <script src="/weather.js?v=20261130-1"></script>
   <script src="/chat.js?v=20261126-1"></script>
   <script type="module" src="/app.js?v=20261206-settings-back-navigation-fix-1"></script>
