@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  TOOL_REGISTRY,
   getAvailableTools,
   parseJsonToolCall,
   isSafeWebhookURL,
@@ -21,6 +22,13 @@ const customPlugin = {
     required: ["topic"]
   }
 };
+
+test("built-in plugin registry entries expose schemas and execute handlers", () => {
+  for (const name of ["web_search", "screen_share_get_context", "gmail_send_email"]) {
+    assert.equal(TOOL_REGISTRY[name].parameters.type, "object");
+    assert.equal(typeof TOOL_REGISTRY[name].execute, "function");
+  }
+});
 
 test("tool registry exposes only installed and available built-in plugins", () => {
   const tools = getAvailableTools({
@@ -86,4 +94,12 @@ test("Gmail and custom webhook actions return an approval request before executi
   assert.equal(custom.requiresApproval, true);
   assert.deepEqual(custom.pendingApproval.arguments, { topic: "fractions" });
   assert.equal(custom.result.approval_required, true);
+  await assert.rejects(
+    () => executeRegisteredTool("custom_study-helper", { unexpected: "value" }, { customPlugins: [customPlugin], approved: false }),
+    /Unexpected tool argument/
+  );
+  await assert.rejects(
+    () => executeRegisteredTool("web_search", {}, { env: {} }),
+    /Missing required tool argument/
+  );
 });
