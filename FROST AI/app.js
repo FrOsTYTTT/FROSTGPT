@@ -4280,6 +4280,7 @@ import {
         to: String(pending.to || "").slice(0, 254),
         subject: String(pending.subject || "").slice(0, 250),
         body: String(pending.body || "").slice(0, 12000),
+        webhookHost: String(pending.webhookHost || "").slice(0, 1200),
         arguments: pending.arguments && typeof pending.arguments === "object" && !Array.isArray(pending.arguments) ? pending.arguments : {},
         status: ["approved", "cancelled"].includes(pending.status) ? pending.status : "pending",
         statusMessage: String(pending.statusMessage || "").slice(0, 240)
@@ -5422,7 +5423,7 @@ import {
           detail.className = "tool-approval-detail";
           detail.textContent = pending.toolName === "gmail_send_email"
             ? "To: " + (pending.to || "") + " · Subject: " + (pending.subject || "")
-            : (pending.body || "This plugin will send the requested arguments to its configured HTTPS webhook.");
+            : (pending.webhookHost ? "Destination: " + pending.webhookHost : (pending.body || "This plugin will send the requested arguments to its configured HTTPS webhook."));
           const payloadPreview = document.createElement("pre");
           payloadPreview.className = "tool-approval-preview";
           payloadPreview.textContent = pending.toolName === "gmail_send_email"
@@ -5478,7 +5479,7 @@ import {
                 approved: true,
                 activePlugins: state.installed || [],
                 customPlugin,
-                gmailAccessToken: gmailToken || ""
+                gmailAccessToken: pending.toolName === "gmail_send_email" ? (gmailToken || "") : ""
               }, new AbortController().signal);
               const result = await parseResponse(response);
               pending.status = "approved";
