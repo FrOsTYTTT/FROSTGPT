@@ -102,7 +102,7 @@
     try { localStorage.setItem(STORAGE_KEY,name); }
     catch(error) { status.textContent="Could not save this choice in this browser."; }
     applyToInterface(name);
-    status.textContent="Applied "+name+" to your browser tab and supported interface icons.";
+    status.textContent="Applied "+name+" to FROSTGPT™ brand icons and your browser tab.";
     render();
   }
   function render() {
