@@ -9,6 +9,7 @@
   const tabButtons = [...document.querySelectorAll("[data-builder-tab]")];
   const editors = { html: htmlEditor, css: cssEditor, js: jsEditor };
   let activeController = null;
+  let previewTimer = null;
 
   function setStatus(message, kind) {
     if (!status) return;
@@ -167,7 +168,11 @@
   $("websiteBuilderDownload")?.addEventListener("click", downloadHtml);
   $("websiteBuilderOpenTab")?.addEventListener("click", openInNewTab);
   tabButtons.forEach(button => button.addEventListener("click", () => selectTab(button.dataset.builderTab)));
-  Object.values(editors).forEach(editor => editor?.addEventListener("input", () => setStatus("Code changed. Refresh the preview to see your edits.", "info")));
+  Object.values(editors).forEach(editor => editor?.addEventListener("input", () => {
+    setStatus("Updating live preview…", "info");
+    window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(refreshPreview, 350);
+  }));
   document.addEventListener("keydown", event => { if (event.key === "Escape" && panel && !panel.hidden) closeBuilder(); });
   panel?.addEventListener("click", event => { if (event.target === panel) closeBuilder(); });
   selectTab("html");
