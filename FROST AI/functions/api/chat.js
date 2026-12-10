@@ -704,9 +704,13 @@ export async function onRequest({ request, env }) {
           toolSteps++;
           let outcome;
           try {
-            outcome = await executeRegisteredTool(call.name, call.arguments || {}, toolContext);
-            if (outcome.requiresApproval && outcome.pendingApproval) pendingApprovals.push(outcome.pendingApproval);
-            else if (outcome.ok && outcome.pluginName) usedPlugins.push(outcome.pluginName);
+            if (!toolNames.includes(call.name)) {
+              outcome = { ok: false, error: "This tool is not active for the current conversation." };
+            } else {
+              outcome = await executeRegisteredTool(call.name, call.arguments || {}, toolContext);
+              if (outcome.requiresApproval && outcome.pendingApproval) pendingApprovals.push(outcome.pendingApproval);
+              else if (outcome.ok && outcome.pluginName) usedPlugins.push(outcome.pluginName);
+            }
           } catch (error) {
             outcome = { ok: false, error: String(error?.message || "The plugin action failed.").slice(0, 320) };
           }
