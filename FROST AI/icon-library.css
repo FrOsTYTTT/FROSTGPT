@@ -13,3 +13,6 @@
 .frost-personal-icon-applied{width:1.15em;height:1.15em;display:inline-block;vertical-align:middle;flex:0 0 auto}
 .icon-button .frost-personal-icon-applied{width:20px;height:20px}
 .brand img{object-fit:contain}
+
+/* Official brand SVGs keep their native logo artwork in the picker. */
+.icon-library-preview img{width:30px;height:30px;display:block;object-fit:contain}
