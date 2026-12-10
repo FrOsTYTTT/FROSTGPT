@@ -53,9 +53,23 @@
     svg.append(path);
     return svg;
   }
+  const GEMINI_MARK_PATH = "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81";
+  function makeGeminiIcon(className, fill="currentColor") {
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");
+    svg.setAttribute("role","img");
+    svg.setAttribute("aria-label","Google Gemini");
+    svg.setAttribute("fill",fill);
+    if(className) svg.setAttribute("class",className);
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+    path.setAttribute("d",GEMINI_MARK_PATH);
+    svg.append(path);
+    return svg;
+  }
   function lucideName(name) { return aliases[name] || name; }
   function makeIconElement(name, className) {
     if(name==="openai-logo-bold") return makeOpenAIIcon(className);
+    if(name==="gemini") return makeGeminiIcon(className);
     const brandUrl=brandIconUrl(name);
     if(brandUrl) {
       const img=document.createElement("img");
@@ -98,8 +112,11 @@
     return result;
   }
   function iconDataUrl(name) {
-    if(name==="openai-logo-bold") {
-      const svg=makeOpenAIIcon(null,"#ffffff");
+    // Use visible brand colors in the app and avoid external requests for these marks.
+    if(name==="openai-logo-bold" || name==="gemini") {
+      const svg=name==="openai-logo-bold"
+        ? makeOpenAIIcon(null,"#10A37F")
+        : makeGeminiIcon(null,"#8E75B2");
       svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
       svg.setAttribute("width","128");svg.setAttribute("height","128");
       return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
