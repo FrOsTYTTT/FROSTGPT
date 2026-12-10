@@ -6543,16 +6543,44 @@ async function callFlashAI(conversation, signal, provider = settings.flashProvid
     const backgroundContext = [isSimpleGreeting && selectedProvider !== "frostai" ? "" : projectContext, languagePreferenceContext, weatherContext, savedChatMemory].filter(Boolean).join("\n");
     const serverTools = [];
     if (selectedProvider === "frostai") {
-      if (activePlugins.includes("web-search")) serverTools.push({ name: "web_search", description: "Search the live web for relevant current facts." });
-      if (activePlugins.includes("gmail") && gmailConnected) serverTools.push({ name: "gmail_send_email", description: "Prepare an email; sending always pauses for user approval." });
+      if (activePlugins.includes("web-search")) {
+        serverTools.push({
+          name: "web_search",
+          description: "Search the live web for relevant current facts.",
+          parameters: { type: "object", properties: { query: { type: "string", description: "The search query." } }, required: ["query"] }
+        });
+      }
+      if (activePlugins.includes("gmail") && gmailConnected) {
+        serverTools.push({
+          name: "gmail_send_email",
+          description: "Prepare an email; sending always pauses for user approval.",
+          parameters: {
+            type: "object",
+            properties: {
+              to: { type: "string", description: "One recipient email address." },
+              subject: { type: "string", description: "The subject." },
+              body: { type: "string", description: "The complete message body." }
+            },
+            required: ["to", "subject", "body"]
+          }
+        });
+      }
       customPlugins.filter(plugin => plugin?.enabled !== false).forEach(plugin => {
-        if (plugin?.id && plugin?.name) serverTools.push({ name: "custom_" + plugin.id, description: plugin.name + ": " + String(plugin.description || "").slice(0, 180) + " (requires user approval)" });
+        if (plugin?.id && plugin?.name) {
+          serverTools.push({
+            name: "custom_" + plugin.id,
+            description: plugin.name + ": " + String(plugin.description || "").slice(0, 180) + " (requires user approval)",
+            parameters: plugin.parameters || { type: "object", properties: {}, additionalProperties: false }
+          });
+        }
       });
     }
     const serverToolNames = serverTools.map(tool => tool.name);
     const serverToolInstruction = serverTools.length
-      ? "ACTIVE FROSTGPT PLUGINS: " + serverTools.map(tool => tool.name + " — " + tool.description).join("\n") +
-        "\nWhen a listed tool will help, output exactly one tool request on its own line: FROSTGPT_TOOL_CALL: {\\"name\\":\\"web_search\\",\\"arguments\\":{\\"query\\":\\"your query\\"}}. Use the correct available tool name and arguments. Wait for the result before answering. Gmail and custom webhook actions require approval; never claim they ran before approval."
+      ? [
+          "ACTIVE FROSTGPT PLUGINS: " + serverTools.map(tool => tool.name + " — " + tool.description + " Input schema: " + JSON.stringify(tool.parameters)).join("\n"),
+          'When a listed tool will help, output exactly one tool request on its own line: FROSTGPT_TOOL_CALL: {"name":"web_search","arguments":{"query":"your query"}}. Replace the example with the correct available tool name and valid arguments. Wait for the result before answering. Gmail and custom webhook actions require approval; never claim they ran before approval.'
+        ].join("\n")
       : "";
 
     const voiceCallInstruction = isVoiceCallTurn
