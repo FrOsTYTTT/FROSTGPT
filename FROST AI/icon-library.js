@@ -83,8 +83,14 @@
         svg.replaceWith(replacement);
       }
     });
-    document.querySelectorAll(".developer-action-icon,.screen-plugin-icon").forEach(node=>replaceContents(node,name));
-    document.querySelectorAll(".brand img").forEach(img=>{
+    document.querySelectorAll(".developer-action-icon,.screen-plugin-icon,.plugins-nav-button span[aria-hidden='true'],.worldwide-page-link span[aria-hidden='true'],#accountArea span[aria-hidden='true']").forEach(node=>replaceContents(node,name));
+    document.querySelectorAll("#openSettings,.header-support-link,.new-chat,.refresh-chats").forEach(node=>{
+      const original=originalNodes.get(node);
+      const label=(original?original.html:node.innerHTML).replace(/<[^>]*>/g,"").trim().replace(/^[^A-Za-z0-9]+/,"").trim();
+      if(!original) originalNodes.set(node,{html:node.innerHTML,ariaLabel:node.getAttribute("aria-label")});
+      node.replaceChildren(makeIcon(name),document.createTextNode(label));
+    });
+    document.querySelectorAll(".brand img,.personality-header-button img").forEach(img=>{
       if(!originalImages.has(img)) originalImages.set(img,img.getAttribute("src")||"/icon.svg");
       img.src=iconDataUrl(name);
     });
