@@ -339,6 +339,7 @@
       <button class="refresh-chats" id="refreshChats" type="button" title="Live sync is enabled" aria-label="Refresh chats">↻ Refresh chats</button>
       <button class="plugins-nav-button" id="openPlugins" type="button"><span aria-hidden="true">🧩</span> Plugins</button>
       <a class="plugins-nav-button worldwide-page-link" href="/worldwidechat"><span aria-hidden="true">🌎</span> Worldwide Chat</a>
+      <button class="website-builder-nav-button" id="openWebsiteBuilder" type="button"><span aria-hidden="true">⌘</span> Website Builder</button>
       <input id="searchChats" type="search" placeholder="Search chats...">
 
       <div class="sidebar-tabs" role="tablist" aria-label="Chat navigation">
@@ -749,6 +750,57 @@
     </div>
   </section>
 
+  <section id="websiteBuilderPanel" hidden role="dialog" aria-modal="true" aria-labelledby="websiteBuilderTitle">
+    <div class="website-builder-shell">
+      <header class="website-builder-header">
+        <div class="website-builder-brand"><img src="/icon.svg" alt="" aria-hidden="true"> <span>FROSTGPT™ <span aria-hidden="true">/</span> Website Builder</span></div>
+        <div class="website-builder-header-actions">
+          <button class="website-builder-button" id="websiteBuilderCopy" type="button">Copy Code</button>
+          <button class="website-builder-button" id="websiteBuilderDownload" type="button">Download .html</button>
+          <button class="website-builder-button" id="websiteBuilderOpenTab" type="button">Open in New Tab</button>
+          <button class="website-builder-button" id="closeWebsiteBuilder" type="button">← Back to chat</button>
+        </div>
+      </header>
+      <main class="website-builder-main">
+        <div class="website-builder-intro">
+          <h1 id="websiteBuilderTitle">Build a website with FROSTGPT</h1>
+          <p>Describe your idea. FROSTGPT generates HTML, CSS, and JavaScript with a live sandboxed preview.</p>
+        </div>
+        <div class="website-builder-prompt-row">
+          <textarea id="websiteBuilderPrompt" rows="2" maxlength="4000" placeholder="Describe the website you want to create..."></textarea>
+          <button class="website-builder-button primary" id="websiteBuilderGenerate" type="button">Generate website</button>
+        </div>
+        <div id="websiteBuilderStatus" role="status" aria-live="polite">Choose a prompt to get started.</div>
+        <div class="website-builder-workspace">
+          <section class="website-builder-pane" aria-label="Website source code">
+            <div class="website-builder-pane-header">
+              <span class="website-builder-pane-title">Code</span>
+              <div class="website-builder-tabs" role="tablist" aria-label="Code language">
+                <button class="website-builder-tab active" type="button" role="tab" aria-selected="true" data-builder-tab="html">HTML</button>
+                <button class="website-builder-tab" type="button" role="tab" aria-selected="false" data-builder-tab="css">CSS</button>
+                <button class="website-builder-tab" type="button" role="tab" aria-selected="false" data-builder-tab="js">JavaScript</button>
+              </div>
+            </div>
+            <div class="website-builder-editors">
+              <textarea class="website-builder-editor" id="websiteBuilderHtml" aria-label="HTML code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+              <textarea class="website-builder-editor" id="websiteBuilderCss" aria-label="CSS code" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
+              <textarea class="website-builder-editor" id="websiteBuilderJs" aria-label="JavaScript code" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
+            </div>
+          </section>
+          <section class="website-builder-pane" aria-label="Live website preview">
+            <div class="website-builder-pane-header">
+              <span class="website-builder-pane-title">Live Preview</span>
+              <button class="website-builder-button" id="websiteBuilderRefresh" type="button">↻ Refresh preview</button>
+            </div>
+            <div class="website-builder-preview-wrap">
+              <iframe id="websiteBuilderPreview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </section>
+
   <section id="personalityPanel" hidden role="dialog" aria-modal="true" aria-labelledby="personalityTitle">
     <div class="personality-card">
       <div class="settings-header"><h2 id="personalityTitle"><img src="/icon.svg" alt="FROSTGPT logo" aria-hidden="true" width="22" height="22"> FROSTGPT™ Personality</h2><button id="closePersonality" class="settings-close" type="button" aria-label="Close personality editor">✕</button></div>
@@ -1123,6 +1175,7 @@
     </div>
   </section>
 
+  <link rel="stylesheet" href="/website-builder.css?v=1">
   <link rel="stylesheet" href="/icon-library.css?v=3">
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="/icon-library.js?v=3" defer></script>
@@ -1130,5 +1183,6 @@
   <script src="/weather.js?v=20261130-1"></script>
   <script src="/chat.js?v=20261126-1"></script>
   <script type="module" src="/app.js?v=20261206-settings-back-navigation-fix-1"></script>
+  <script src="/website-builder.js?v=1" defer></script>
 </body>
 </html>
