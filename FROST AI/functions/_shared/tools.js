@@ -246,7 +246,8 @@ export async function executeRegisteredTool(name, args = {}, context = {}) {
       toolName: name,
       pluginName: plugin.name,
       title: `Approve sending data to ${plugin.name}?`,
-      body: "This will send the tool arguments to the custom HTTPS webhook you configured."
+      body: "This will send the tool arguments to the custom HTTPS webhook you configured.",
+      arguments: isPlainObject(args) ? args : {}
     };
     if (context.approved !== true) {
       return { ok: true, pluginName: plugin.name, requiresApproval: true, pendingApproval: approval, result: { approval_required: true, note: "The webhook has not been called. Wait for the user's explicit approval." } };
