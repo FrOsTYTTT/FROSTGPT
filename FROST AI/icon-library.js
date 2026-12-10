@@ -157,4 +157,15 @@
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initialize,{once:true});
   else initialize();
+
+  // Keep newly rendered FROSTGPT brand marks personalized as screens load.
+  const brandImageObserver=new MutationObserver(records=>{
+    if(!selected) return;
+    const addedBrandImage=records.some(record=>Array.from(record.addedNodes).some(node=>{
+      if(node.nodeType!==1) return false;
+      return (node.matches?.('img[src="/icon.svg"]'))||!!node.querySelector?.('img[src="/icon.svg"]');
+    }));
+    if(addedBrandImage) applyToInterface(selected);
+  });
+  brandImageObserver.observe(document.documentElement,{childList:true,subtree:true});
 })();
