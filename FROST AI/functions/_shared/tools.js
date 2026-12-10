@@ -77,6 +77,40 @@ function cleanCustomPlugin(value) {
   };
 }
 
+function validateToolArguments(schema, value) {
+  if (!isPlainObject(value)) throw new Error("Tool arguments must be a JSON object.");
+  const properties = isPlainObject(schema?.properties) ? schema.properties : {};
+  const allowed = new Set(Object.keys(properties));
+  if (schema?.additionalProperties !== true) {
+    for (const key of Object.keys(value)) {
+      if (!allowed.has(key)) throw new Error("Unexpected tool argument: " + key);
+    }
+  }
+  for (const key of Array.isArray(schema?.required) ? schema.required : []) {
+    if (!Object.hasOwn(value, key)) throw new Error("Missing required tool argument: " + key);
+  }
+  const result = {};
+  for (const [key, item] of Object.entries(value)) {
+    const property = properties[key];
+    if (!property) continue;
+    if (property.type === "string") {
+      if (typeof item !== "string" || item.length > 12000) throw new Error("Invalid string argument: " + key);
+      result[key] = item;
+    } else if (property.type === "number" || property.type === "integer") {
+      if (typeof item !== "number" || !Number.isFinite(item) || (property.type === "integer" && !Number.isInteger(item))) {
+        throw new Error("Invalid numeric argument: " + key);
+      }
+      result[key] = item;
+    } else if (property.type === "boolean") {
+      if (typeof item !== "boolean") throw new Error("Invalid boolean argument: " + key);
+      result[key] = item;
+    } else {
+      throw new Error("Unsupported schema type for argument: " + key);
+    }
+  }
+  return result;
+}
+
 export function isSafeWebhookURL(raw) {
   try {
     const url = new URL(String(raw || ""));
@@ -84,6 +118,8 @@ export function isSafeWebhookURL(raw) {
     if (url.port && url.port !== "443") return false;
     const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
+    if (host.includes(":") || /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(host)) return false;
+    if (host.endsWith(".test") || host.endsWith(".invalid")) return false;
     if (host === "metadata.google.internal" || host === "metadata.google" || host.endsWith(".svc") || host.endsWith(".cluster.local")) return false;
     if (/^(?:0|10|127|169\.254|192\.168)\./.test(host)) return false;
     const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -215,6 +251,8 @@ async function runCustomWebhook(plugin, args) {
 }
 
 export async function executeRegisteredTool(name, args = {}, context = {}) {
+  const baseTool = TOOL_REGISTRY[name];
+  if (baseTool) args = validateToolArguments(baseTool.parameters, args);
   if (name === "web_search") {
     return { ok: true, pluginName: "Web Search", result: await runWebSearch(args, context.env) };
   }
@@ -249,6 +287,7 @@ export async function executeRegisteredTool(name, args = {}, context = {}) {
     const plugin = (Array.isArray(context.customPlugins) ? context.customPlugins : [])
       .map(cleanCustomPlugin).find(item => item?.id === id);
     if (!plugin) throw new Error("This custom plugin is no longer available. Recreate it in Plugins.");
+    args = validateToolArguments(plugin.parameters, args);
     const approval = {
       toolName: name,
       pluginName: plugin.name,
