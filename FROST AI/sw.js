@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "frostgpt-v42-developer-dashboard-fix";
+const CACHE_NAME = "frostgpt-v43-website-builder";
 
 const APP_FILES = [
   "/",
@@ -8,7 +8,9 @@ const APP_FILES = [
   "/manifest.json",
   "/styles.css?v=20261202-thinking-menu-1",
   "/icon.svg",
-  "/gemini-avatar.svg"
+  "/gemini-avatar.svg",
+  "/website-builder.js?v=1",
+  "/website-builder.css?v=1"
 ];
 
 self.addEventListener("install", (event) => {
