@@ -903,11 +903,17 @@
     const setInstalled = (id, value) => { const list = readList(installedKey).filter(item => item !== id); if (value) list.push(id); writeList(installedKey, list); renderPlugins(); };
     function renderPlugins() {
       const screenInstalled = installed("screen-sharing");
-      const gmailInstalled = installed("gmail");\n      const webSearchInstalled = installed("web-search");\n      const gmailEmail = window.frostgptGetGmailIdentity?.() || "";\n      const gmailConnected = !!window.frostgptGetGmailAccessToken?.();
+      const gmailInstalled = installed("gmail");
+      const webSearchInstalled = installed("web-search");
+      const gmailEmail = window.frostgptGetGmailIdentity?.() || "";
+      const gmailConnected = !!window.frostgptGetGmailAccessToken?.();
       byId("screenPluginStatus").textContent = screenInstalled ? (isInstalledPWA() ? "Installed · Ready in this PWA" : "Installed · Open the installed FROSTGPT™ app to use screen sharing") : "Not installed";
-      byId("gmailPluginStatus").textContent = !gmailInstalled ? "Not installed" : (gmailConnected ? "Installed · Connected as " + gmailEmail : "Installed · Account not connected");\n      byId("webSearchPluginStatus").textContent = webSearchInstalled ? "Installed · Available to chat" : "Not installed";
+      byId("gmailPluginStatus").textContent = !gmailInstalled ? "Not installed" : (gmailConnected ? "Installed · Connected as " + gmailEmail : "Installed · Account not connected");
+      byId("webSearchPluginStatus").textContent = webSearchInstalled ? "Installed · Available to chat" : "Not installed";
       byId("installScreenPlugin").textContent = screenInstalled ? "Uninstall" : "Install";
-      byId("installGmailPlugin").textContent = gmailInstalled ? "Uninstall" : "Install";\n      byId("installWebSearchPlugin").textContent = webSearchInstalled ? "Uninstall" : "Install";\n      byId("connectGmailPlugin").textContent = gmailConnected ? "Reconnect Gmail" : "Connect Gmail";
+      byId("installGmailPlugin").textContent = gmailInstalled ? "Uninstall" : "Install";
+      byId("installWebSearchPlugin").textContent = webSearchInstalled ? "Uninstall" : "Install";
+      byId("connectGmailPlugin").textContent = gmailConnected ? "Reconnect Gmail" : "Connect Gmail";
       byId("startScreenShare").disabled = !screenInstalled || !isInstalledPWA() || !navigator.mediaDevices?.getDisplayMedia || !!activeScreenStream;
       byId("connectGmailPlugin").disabled = !gmailInstalled;
       const custom = readList(customKey);
@@ -917,7 +923,9 @@
       custom.forEach((item,index) => {
         const card = document.createElement("article"); card.className = "custom-plugin-card";
         const copy = document.createElement("div"); const title = document.createElement("strong"); title.textContent = item.name;
-        const description = document.createElement("p"); description.textContent = item.description;\n        const endpoint = document.createElement("small");\n        try { endpoint.textContent = new URL(item.webhookUrl).hostname + " · approval required"; } catch { endpoint.textContent = "Invalid webhook URL"; }
+        const description = document.createElement("p"); description.textContent = item.description;
+        const endpoint = document.createElement("small");
+        try { endpoint.textContent = new URL(item.webhookUrl).hostname + " · approval required"; } catch { endpoint.textContent = "Invalid webhook URL"; }
         copy.append(title,description,endpoint);
         const remove = document.createElement("button"); remove.type = "button"; remove.className = "plugin-secondary-button"; remove.textContent = "Remove";
         remove.addEventListener("click", () => { const next = readList(customKey); next.splice(index,1); writeList(customKey,next); renderPlugins(); });
@@ -930,7 +938,8 @@
     byId("closePlugins")?.addEventListener("click", () => { panel.hidden = true; byId("openPlugins")?.focus(); });
     panel?.addEventListener("click", event => { if (event.target === panel) panel.hidden = true; });
     byId("installScreenPlugin")?.addEventListener("click", () => setInstalled("screen-sharing", !installed("screen-sharing")));
-    byId("installGmailPlugin")?.addEventListener("click", () => { setInstalled("gmail", !installed("gmail")); byId("gmailConnectNotice").hidden = true; });\n    byId("installWebSearchPlugin")?.addEventListener("click", () => setInstalled("web-search", !installed("web-search")));
+    byId("installGmailPlugin")?.addEventListener("click", () => { setInstalled("gmail", !installed("gmail")); byId("gmailConnectNotice").hidden = true; });
+    byId("installWebSearchPlugin")?.addEventListener("click", () => setInstalled("web-search", !installed("web-search")));
     byId("connectGmailPlugin")?.addEventListener("click", async () => {
       const button = byId("connectGmailPlugin");
       const notice = byId("gmailConnectNotice");
