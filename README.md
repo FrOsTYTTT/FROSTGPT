@@ -53,6 +53,19 @@ The Firebase web configuration is client-side configuration, not a substitute fo
 
 The chat endpoint accepts up to 80 messages per request. The browser sends the newest 80 messages while retaining the full conversation in the UI/history.
 
+## Agentic Plugins
+
+The Plugins panel provides executable AI tools rather than UI-only listings.
+
+- **Web Search** uses the server-side Brave Search API. Add the Pages secret `BRAVE_SEARCH_API_KEY`; never place the key in browser code.
+- **Gmail** requests the narrow Google OAuth `gmail.send` scope only after the user selects Connect Gmail. The AI prepares a message, and the user must approve the exact recipient, subject, and body before a send request is made.
+- **Screen Sharing** uses the existing browser screen-capture flow. The user must explicitly start sharing; sampled frames are attached to the next chat/voice turn. The plugin does not start capture automatically.
+- **Custom Plugins** send JSON arguments to the HTTPS webhook configured by the user. Calls are previewed and require approval before the webhook receives a request. Use a public HTTPS endpoint and validate requests on your own webhook server.
+
+The chat endpoint builds the active tool list from the user's installed plugin state, passes function schemas to Gemini or Workers AI, and executes returned calls with a three-step limit. A `FROSTGPT_TOOL_CALL:` JSON marker is supported for the FrOsTAI Server AI text-only path.
+
+The authenticated `POST /api/tools/execute` endpoint handles tool dispatch and approval-gated calls. Gmail access tokens are held in browser memory and are not saved in chat history or the plugin configuration.
+
 ## Local verification
 
 Before publishing changes:

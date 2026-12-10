@@ -2954,3 +2954,108 @@ select,
   height: 0;
   display: none;
 }
+
+
+/* Agentic plugin activity and explicit action approvals. */
+.assistant-tool-activity{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  margin-top:10px;
+}
+.assistant-tool-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:25px;
+  padding:4px 10px;
+  border:1px solid rgba(103,160,255,.22);
+  border-radius:999px;
+  background:rgba(70,125,220,.11);
+  color:var(--text,#edf2fb);
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:.01em;
+}
+.assistant-tool-pill::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--accent,#3694ff);
+  box-shadow:0 0 9px rgba(65,145,255,.42);
+}
+.tool-approval-card{
+  display:grid;
+  gap:9px;
+  width:min(100%,560px);
+  margin-top:13px;
+  padding:15px;
+  border:1px solid rgba(255,190,90,.24);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(255,190,90,.055),rgba(255,255,255,.018)),var(--surface,#171a21);
+  color:var(--text,#edf2fb);
+  box-shadow:0 10px 28px rgba(0,0,0,.12);
+}
+.tool-approval-title{
+  font-size:13px;
+  font-weight:750;
+  line-height:1.45;
+}
+.tool-approval-detail,.tool-approval-status{
+  margin:0;
+  color:var(--muted,#a5adbb);
+  font-size:12px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.tool-approval-preview{
+  max-height:190px;
+  overflow:auto;
+  margin:0;
+  padding:10px 11px;
+  border:1px solid var(--border,rgba(255,255,255,.1));
+  border-radius:10px;
+  background:rgba(0,0,0,.2);
+  color:var(--text,#edf2fb);
+  font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.tool-approval-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:2px;
+}
+.tool-approval-actions button{
+  min-height:35px;
+  padding:8px 14px;
+  border:1px solid var(--border,rgba(255,255,255,.12));
+  border-radius:9px;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:filter .15s ease,opacity .15s ease,transform .15s ease;
+}
+.tool-approval-approve{
+  border-color:rgba(85,170,130,.32)!important;
+  background:rgba(50,145,103,.18);
+  color:#a8edca;
+}
+.tool-approval-cancel{
+  background:var(--surface-hover,rgba(255,255,255,.055));
+  color:var(--text,#edf2fb);
+}
+.tool-approval-actions button:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px)}
+.tool-approval-actions button:disabled{opacity:.48;cursor:not-allowed}
+.tool-approval-status{color:var(--muted,#a5adbb)}
+.search-plugin-icon{color:var(--text,#edf2fb)}
+.custom-plugin-card small{display:block;margin-top:7px;color:var(--muted,#9aa5b5);font-size:11px;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .tool-approval-card{padding:13px;border-radius:13px}
+  .tool-approval-actions button{flex:1 1 auto}
+}

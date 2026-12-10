@@ -77,6 +77,9 @@ export async function verifyFirebaseIdentity(request) {
     return {
       uid: user.localId,
       email: typeof user.email === "string" ? user.email : "",
+      googleEmail: Array.isArray(user.providerUserInfo)
+        ? (user.providerUserInfo.find(provider => provider?.providerId === "google.com")?.email || "")
+        : "",
       emailVerified: user.emailVerified === true,
       providers: Array.isArray(user.providerUserInfo)
         ? user.providerUserInfo.map(provider => provider?.providerId).filter(Boolean)
