@@ -130,7 +130,7 @@
     }
   }
   function getFullCode() {
-    return "<!-- HTML -->\n" + htmlEditor.value + "\n\n/* CSS */\n" + cssEditor.value + "\n\n// JavaScript\n" + jsEditor.value;
+    return buildDocument();
   }
   async function copyCode() {
     const value = getFullCode();
