@@ -64,7 +64,7 @@
     return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(serialized);
   }
   function saveOriginal(node) {
-    if(!originalNodes.has(node)) originalNodes.set(node,node.cloneNode(true));
+    if(!originalNodes.has(node)) originalNodes.set(node,{html:node.innerHTML,ariaLabel:node.getAttribute("aria-label")});
   }
   function replaceContents(node,name) {
     saveOriginal(node);
@@ -95,11 +95,14 @@
     });
   }
   function restoreDefaults() {
-    originalNodes.forEach((clone,node)=>{
+    originalNodes.forEach((original,node)=>{
       if(node.isConnected) {
-        node.replaceWith(clone);
-        originalNodes.delete(node);
+        node.innerHTML=original.html;
+        if(original.ariaLabel===null) node.removeAttribute("aria-label");
+        else node.setAttribute("aria-label",original.ariaLabel);
+        node.classList.remove("frost-personal-icon-applied");
       }
+      originalNodes.delete(node);
     });
     originalImages.forEach((src,img)=>{if(img.isConnected) img.src=src;});
     originalImages.clear();
