@@ -4272,6 +4272,18 @@ import {
       provider: message.provider || null,
       contextContent: safeContextContent(message.contextContent),
       workedDurationMs: Number.isFinite(message.workedDurationMs) ? Math.max(0, Math.round(message.workedDurationMs)) : null,
+      usedPlugins: Array.isArray(message.usedPlugins) ? [...new Set(message.usedPlugins.map(value => String(value).slice(0, 60)))].slice(0, 6) : [],
+      pendingApprovals: Array.isArray(message.pendingApprovals) ? message.pendingApprovals.slice(0, 3).map(pending => ({
+        toolName: String(pending.toolName || "").slice(0, 80),
+        pluginName: String(pending.pluginName || "").slice(0, 60),
+        title: String(pending.title || "").slice(0, 160),
+        to: String(pending.to || "").slice(0, 254),
+        subject: String(pending.subject || "").slice(0, 250),
+        body: String(pending.body || "").slice(0, 12000),
+        arguments: pending.arguments && typeof pending.arguments === "object" && !Array.isArray(pending.arguments) ? pending.arguments : {},
+        status: ["approved", "cancelled"].includes(pending.status) ? pending.status : "pending",
+        statusMessage: String(pending.statusMessage || "").slice(0, 240)
+      })) : [],
       createdAt: message.createdAt || Date.now()
     };
   }
@@ -4373,6 +4385,8 @@ import {
           provider: data.provider || null,
           contextContent: data.contextContent ?? null,
             workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
+          usedPlugins: Array.isArray(data.usedPlugins) ? data.usedPlugins : [],
+          pendingApprovals: Array.isArray(data.pendingApprovals) ? data.pendingApprovals : [],
           createdAt: data.createdAt || Date.now()
         };
       });
@@ -4380,7 +4394,7 @@ import {
       const pending = previousMessages.filter(message => message.id && !remoteIds.has(message.id));
       const merged = [...remoteMessages, ...pending].sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
       const changed = merged.length !== previousMessages.length || merged.some((message, index) =>
-        !previousMessages[index] || previousMessages[index].id !== message.id || previousMessages[index].text !== message.text || previousMessages[index].workedDurationMs !== message.workedDurationMs
+        !previousMessages[index] || previousMessages[index].id !== message.id || previousMessages[index].text !== message.text || previousMessages[index].workedDurationMs !== message.workedDurationMs || JSON.stringify(previousMessages[index].usedPlugins || []) !== JSON.stringify(message.usedPlugins || []) || JSON.stringify(previousMessages[index].pendingApprovals || []) !== JSON.stringify(message.pendingApprovals || [])
       );
       if (!changed) return;
 
@@ -5409,6 +5423,11 @@ import {
           detail.textContent = pending.toolName === "gmail_send_email"
             ? "To: " + (pending.to || "") + " · Subject: " + (pending.subject || "")
             : (pending.body || "This plugin will send the requested arguments to its configured HTTPS webhook.");
+          const payloadPreview = document.createElement("pre");
+          payloadPreview.className = "tool-approval-preview";
+          payloadPreview.textContent = pending.toolName === "gmail_send_email"
+            ? String(pending.body || "")
+            : JSON.stringify(pending.arguments || {}, null, 2);
           const status = document.createElement("p");
           status.className = "tool-approval-status";
           const actions = document.createElement("div");
@@ -5480,7 +5499,8 @@ import {
             }
           });
           actions.append(approve, cancel);
-          card.append(heading, detail, status, actions);
+          if (payloadPreview.textContent) card.append(heading, detail, payloadPreview, status, actions);
+          else card.append(heading, detail, status, actions);
           content.appendChild(card);
         });
       }
@@ -5839,6 +5859,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
             provider: data.provider || null,
             contextContent: data.contextContent ?? null,
             workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
+            usedPlugins: Array.isArray(data.usedPlugins) ? data.usedPlugins : [],
+            pendingApprovals: Array.isArray(data.pendingApprovals) ? data.pendingApprovals : [],
             createdAt: data.createdAt || Date.now()
           };
 
