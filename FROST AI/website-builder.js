@@ -153,8 +153,9 @@
   }
   function openInNewTab() {
     const url = URL.createObjectURL(new Blob([buildDocument()], { type: "text/html;charset=utf-8" }));
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    const opened = window.open(url, "_blank");
     if (!opened) { URL.revokeObjectURL(url); setStatus("Your browser blocked the new tab. Allow pop-ups and try again.", "error"); return; }
+    try { opened.opener = null; } catch {}
     setStatus("Opened your website in a new tab.", "success");
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
