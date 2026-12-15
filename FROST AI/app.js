@@ -6944,9 +6944,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
                   ? "Reviewing retrieved sources"
                   : event.stage === "generating"
                     ? "Generating a response with " + (event.model || "the selected server model")
-                    : Number(event.generated_tokens) > 0
-                      ? "Generating response · " + Number(event.generated_tokens) + " tokens"
-                      : "";
+                    : "";
               if (activity && responseActivities[responseActivities.length - 1] !== activity) responseActivities.push(activity);
             }
           }
