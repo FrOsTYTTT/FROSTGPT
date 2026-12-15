@@ -6910,6 +6910,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       }
 
       let reply;
+      let responseSources = [];
       const requestStartedAt = mode === "server" ? performance.now() : null;
       let workedDurationMs = null;
 
@@ -6923,6 +6924,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         );
         pendingVideoAudioContext = "";
         reply = result.reply;
+        responseSources = Array.isArray(result.sources) ? result.sources : [];
         if (result.action === "delete_conversation") {
           removeTyping();
           await deleteConversation(conversation.id, { safety: true });
@@ -6971,7 +6973,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         provider: assistantProvider,
         contextContent: modelReply,
         workedDurationMs,
-        sources: Array.isArray(result.sources) ? result.sources : []
+        sources: responseSources
       });
 
       // Show the assistant response in the call panel after it is in the chat.
