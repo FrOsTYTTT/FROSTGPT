@@ -4234,6 +4234,7 @@ import {
       provider: message.provider || null,
       contextContent: safeContextContent(message.contextContent),
       workedDurationMs: Number.isFinite(message.workedDurationMs) ? Math.max(0, Math.round(message.workedDurationMs)) : null,
+      sources: Array.isArray(message.sources) ? message.sources.slice(0, 8).map(source => ({ title: String(source.title || "").slice(0, 200), url: String(source.url || "").slice(0, 2000), snippet: String(source.snippet || "").slice(0, 650) })) : [],
       createdAt: message.createdAt || Date.now()
     };
   }
@@ -4334,7 +4335,8 @@ import {
           mode: data.mode || "flash",
           provider: data.provider || null,
           contextContent: data.contextContent ?? null,
-            workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
+          workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
+          sources: Array.isArray(data.sources) ? data.sources.slice(0, 8) : [],
           createdAt: data.createdAt || Date.now()
         };
       });
@@ -5400,12 +5402,60 @@ import {
         Number.isFinite(message.workedDurationMs)
       ) {
         const durationSeconds = message.workedDurationMs / 1000;
-        const durationLabel = document.createElement("div");
+        const sourceList = Array.isArray(message.sources) ? message.sources.slice(0, 8) : [];
+        const sourceWrap = document.createElement("div");
+        sourceWrap.className = "assistant-worked-wrap";
+        sourceWrap.style.cssText = "margin-top:8px;font-size:12px;line-height:1.4;";
+        const durationLabel = document.createElement("button");
+        durationLabel.type = "button";
         durationLabel.className = "assistant-worked-duration";
         durationLabel.textContent = "Worked for " +
           (durationSeconds < 10 ? durationSeconds.toFixed(1) : Math.round(durationSeconds)) + "s";
-        durationLabel.style.cssText = "margin-top:8px;font-size:12px;line-height:1.4;opacity:.62;";
-        content.appendChild(durationLabel);
+        durationLabel.setAttribute("aria-expanded", "false");
+        durationLabel.style.cssText = "padding:0;border:0;background:transparent;color:inherit;font:inherit;opacity:.68;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;";
+        const sourcesPanel = document.createElement("div");
+        sourcesPanel.className = "assistant-sources-used";
+        sourcesPanel.hidden = true;
+        sourcesPanel.style.cssText = "margin-top:8px;padding:12px;border:1px solid var(--border-color,rgba(255,255,255,.14));border-radius:12px;background:var(--secondary-bg,rgba(127,127,127,.07));";
+        const sourcesHeading = document.createElement("div");
+        sourcesHeading.textContent = "Sources Used";
+        sourcesHeading.style.cssText = "font-weight:600;margin-bottom:8px;";
+        sourcesPanel.appendChild(sourcesHeading);
+        if (!sourceList.length) {
+          const empty = document.createElement("div");
+          empty.textContent = "No web sources were used for this response.";
+          empty.style.opacity = ".72";
+          sourcesPanel.appendChild(empty);
+        } else {
+          sourceList.forEach((source, index) => {
+            let parsedUrl;
+            try { parsedUrl = new URL(source.url); } catch { return; }
+            if (!["http:", "https:"].includes(parsedUrl.protocol)) return;
+            const item = document.createElement("div");
+            item.style.cssText = index ? "margin-top:10px;padding-top:10px;border-top:1px solid var(--border-color,rgba(255,255,255,.1));" : "";
+            const link = document.createElement("a");
+            link.href = parsedUrl.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = String(source.title || parsedUrl.hostname).slice(0, 200);
+            link.style.cssText = "color:var(--link-color,inherit);font-weight:600;";
+            item.appendChild(link);
+            if (source.snippet) {
+              const snippet = document.createElement("div");
+              snippet.textContent = String(source.snippet).slice(0, 650);
+              snippet.style.cssText = "margin-top:4px;opacity:.72;";
+              item.appendChild(snippet);
+            }
+            sourcesPanel.appendChild(item);
+          });
+        }
+        durationLabel.addEventListener("click", () => {
+          const open = sourcesPanel.hidden;
+          sourcesPanel.hidden = !open;
+          durationLabel.setAttribute("aria-expanded", String(open));
+        });
+        sourceWrap.append(durationLabel, sourcesPanel);
+        content.appendChild(sourceWrap);
       }
 
       // Keep the subtle finishing line beneath every completed assistant reply.
@@ -5588,6 +5638,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       provider: options.provider || null,
       contextContent: options.contextContent ?? null,
       workedDurationMs: Number.isFinite(options.workedDurationMs) ? Math.max(0, Math.round(options.workedDurationMs)) : null,
+      sources: Array.isArray(options.sources) ? options.sources.slice(0, 8) : [],
       createdAt: Date.now()
     };
 
@@ -6919,7 +6970,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         mode,
         provider: assistantProvider,
         contextContent: modelReply,
-        workedDurationMs
+        workedDurationMs,
+        sources: Array.isArray(result.sources) ? result.sources : []
       });
 
       // Show the assistant response in the call panel after it is in the chat.
