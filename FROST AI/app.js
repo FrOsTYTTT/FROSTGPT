@@ -4235,6 +4235,7 @@ import {
       contextContent: safeContextContent(message.contextContent),
       workedDurationMs: Number.isFinite(message.workedDurationMs) ? Math.max(0, Math.round(message.workedDurationMs)) : null,
       sources: Array.isArray(message.sources) ? message.sources.slice(0, 8).map(source => ({ title: String(source.title || "").slice(0, 200), url: String(source.url || "").slice(0, 2000), snippet: String(source.snippet || "").slice(0, 650) })) : [],
+      activities: Array.isArray(message.activities) ? message.activities.slice(0, 20) : [],
       createdAt: message.createdAt || Date.now()
     };
   }
@@ -4337,6 +4338,7 @@ import {
           contextContent: data.contextContent ?? null,
           workedDurationMs: Number.isFinite(data.workedDurationMs) ? data.workedDurationMs : null,
           sources: Array.isArray(data.sources) ? data.sources.slice(0, 8) : [],
+          activities: Array.isArray(data.activities) ? data.activities.slice(0, 20) : [],
           createdAt: data.createdAt || Date.now()
         };
       });
@@ -5403,30 +5405,37 @@ import {
       ) {
         const durationSeconds = message.workedDurationMs / 1000;
         const sourceList = Array.isArray(message.sources) ? message.sources.slice(0, 8) : [];
+        const activityList = Array.isArray(message.activities) ? message.activities.slice(0, 20) : [];
         const sourceWrap = document.createElement("div");
         sourceWrap.className = "assistant-worked-wrap";
         sourceWrap.style.cssText = "margin-top:8px;font-size:12px;line-height:1.4;";
         const durationLabel = document.createElement("button");
         durationLabel.type = "button";
         durationLabel.className = "assistant-worked-duration";
-        durationLabel.textContent = "Worked for " +
-          (durationSeconds < 10 ? durationSeconds.toFixed(1) : Math.round(durationSeconds)) + "s";
+        durationLabel.textContent = "Worked ›";
         durationLabel.setAttribute("aria-expanded", "false");
         durationLabel.style.cssText = "padding:0;border:0;background:transparent;color:inherit;font:inherit;opacity:.68;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;";
         const sourcesPanel = document.createElement("div");
         sourcesPanel.className = "assistant-sources-used";
         sourcesPanel.hidden = true;
         sourcesPanel.style.cssText = "margin-top:8px;padding:12px;border:1px solid var(--border-color,rgba(255,255,255,.14));border-radius:12px;background:var(--secondary-bg,rgba(127,127,127,.07));";
-        const sourcesHeading = document.createElement("div");
-        sourcesHeading.textContent = "Sources Used";
-        sourcesHeading.style.cssText = "font-weight:600;margin-bottom:8px;";
-        sourcesPanel.appendChild(sourcesHeading);
-        if (!sourceList.length) {
-          const empty = document.createElement("div");
-          empty.textContent = "No web sources were used for this response.";
-          empty.style.opacity = ".72";
-          sourcesPanel.appendChild(empty);
-        } else {
+        if (activityList.length) {
+          const activityHeading = document.createElement("div");
+          activityHeading.textContent = "Activity";
+          activityHeading.style.cssText = "font-weight:600;margin-bottom:8px;";
+          sourcesPanel.appendChild(activityHeading);
+          activityList.forEach((activity, index) => {
+            const row = document.createElement("div");
+            row.textContent = "✓ " + String(activity).slice(0, 180);
+            row.style.cssText = index ? "margin-top:7px;" : "";
+            sourcesPanel.appendChild(row);
+          });
+        }
+        if (sourceList.length) {
+          const sourcesHeading = document.createElement("div");
+          sourcesHeading.textContent = "Sources Used";
+          sourcesHeading.style.cssText = "font-weight:600;margin-top:" + (activityList.length ? "14px" : "0") + ";margin-bottom:8px;";
+          sourcesPanel.appendChild(sourcesHeading);
           sourceList.forEach((source, index) => {
             let parsedUrl;
             try { parsedUrl = new URL(source.url); } catch { return; }
@@ -5448,6 +5457,12 @@ import {
             }
             sourcesPanel.appendChild(item);
           });
+        }
+        if (!activityList.length && !sourceList.length) {
+          const empty = document.createElement("div");
+          empty.textContent = "No tracked tool activity or web sources were recorded for this response.";
+          empty.style.opacity = ".72";
+          sourcesPanel.appendChild(empty);
         }
         durationLabel.addEventListener("click", () => {
           const open = sourcesPanel.hidden;
@@ -5639,6 +5654,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       contextContent: options.contextContent ?? null,
       workedDurationMs: Number.isFinite(options.workedDurationMs) ? Math.max(0, Math.round(options.workedDurationMs)) : null,
       sources: Array.isArray(options.sources) ? options.sources.slice(0, 8) : [],
+      activities: Array.isArray(options.activities) ? options.activities.slice(0, 20) : [],
       createdAt: Date.now()
     };
 
@@ -6206,10 +6222,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
       let data;
       try { data = JSON.parse(dataText); } catch { return; }
       if (eventName === "progress") {
-        const count = Number(data.generated_tokens) || 0;
-        onProgress?.(data.message || (data.stage === "starting"
-          ? "Connected to FROSTGPT Server AI · loading the model…"
-          : `FROSTGPT Server AI is generating · ${count} tokens produced so far`));
+        onProgress?.(data);
       } else if (eventName === "done") {
         result = data;
       } else if (eventName === "error") {
@@ -6911,6 +6924,7 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
 
       let reply;
       let responseSources = [];
+      const responseActivities = [];
       const requestStartedAt = mode === "server" ? performance.now() : null;
       let workedDurationMs = null;
 
@@ -6920,7 +6934,22 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
           controller.signal,
           "frostai",
           isVoiceCallTurn,
-          status => removeTyping.update?.(status)
+          event => {
+            const status = typeof event === "string" ? event : event?.message;
+            if (status) removeTyping.update?.(status);
+            if (event && typeof event === "object") {
+              const activity = event.stage === "searching"
+                ? "Searching the web"
+                : event.stage === "reading"
+                  ? "Reviewing retrieved sources"
+                  : event.stage === "generating"
+                    ? "Generating a response with " + (event.model || "the selected server model")
+                    : Number(event.generated_tokens) > 0
+                      ? "Generating response · " + Number(event.generated_tokens) + " tokens"
+                      : "";
+              if (activity && responseActivities[responseActivities.length - 1] !== activity) responseActivities.push(activity);
+            }
+          }
         );
         pendingVideoAudioContext = "";
         reply = result.reply;
@@ -6973,7 +7002,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         provider: assistantProvider,
         contextContent: modelReply,
         workedDurationMs,
-        sources: responseSources
+        sources: responseSources,
+        activities: responseActivities
       });
 
       // Show the assistant response in the call panel after it is in the chat.
