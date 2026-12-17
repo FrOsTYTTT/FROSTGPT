@@ -36,3 +36,11 @@ body.website-builder-open{overflow:hidden}
 .website-builder-nav-button:hover{border-color:var(--accent);background:var(--surface-hover)}
 @media(max-width:850px){.website-builder-workspace{grid-template-columns:1fr}.website-builder-pane{min-height:360px}.website-builder-editor{min-height:320px}.website-builder-preview-wrap,#websiteBuilderPreview{min-height:360px}}
 @media(max-width:560px){.website-builder-header{align-items:flex-start;flex-direction:column}.website-builder-header-actions{width:100%}.website-builder-header-actions .website-builder-button{flex:1}.website-builder-prompt-row{flex-direction:column}#websiteBuilderGenerate{min-height:44px;width:100%}.website-builder-main{padding:12px}.website-builder-pane-header{align-items:flex-start;flex-direction:column}.website-builder-tabs{width:100%}.website-builder-tab{flex:1}.website-builder-workspace{gap:10px}}
+/* Builder usability upgrades: device previews and readable diagnostics. */
+.website-builder-preview-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.website-builder-viewport-label{font-size:11px;color:var(--muted);font-weight:650}
+.website-builder-viewport{min-height:36px;padding:6px 28px 6px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.website-builder-preview-wrap{justify-content:center;align-items:flex-start;overflow:auto;padding:12px;background:repeating-linear-gradient(45deg,rgba(128,128,128,.055) 0 8px,transparent 8px 16px),var(--surface)}
+#websiteBuilderPreview{flex:0 0 auto;max-width:100%;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 5px 24px rgba(0,0,0,.12);transition:width .18s ease}
+.website-builder-console{max-height:110px;min-height:34px;overflow:auto;margin:0;padding:9px 12px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface) 82%,#000 18%);color:var(--muted);font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:850px){.website-builder-preview-tools{width:100%}.website-builder-preview-tools .website-builder-button{margin-left:auto}}
