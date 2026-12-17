@@ -142,7 +142,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
   const PREFS_KEY = "frostgpt_account_preferences_v1";
   const PERSONALITY_KEY = "frostgpt_personality_v1";
   const defaults = {
-    theme:"dark",showModelSelector:true,accent:"blue",customColor:"#3694ff",
+    theme:"dark",interfaceStyle:"frostgpt",showModelSelector:true,accent:"blue",customColor:"#3694ff",
     fontSize:"medium",enterKey:"send",chatHistory:true,sounds:false,
     animations:true,preferredBackupModel:"auto",flashProvider:"online"
   };
@@ -157,6 +157,9 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     const root=document.documentElement;
     const color=settings.accent==="custom"&&validColor(settings.customColor)?settings.customColor:(accents[settings.accent]||accents.blue);
     const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia?.("(prefers-color-scheme: light)").matches);
+    const interfaceStyle=["frostgpt","gemini","chatgpt"].includes(settings.interfaceStyle)?settings.interfaceStyle:"frostgpt";
+    document.body.classList.remove("ui-style-frostgpt","ui-style-gemini","ui-style-chatgpt");
+    document.body.classList.add("ui-style-"+interfaceStyle);
     root.style.setProperty("--accent",color);
     root.style.setProperty("--chat-font-size",({small:"14px",medium:"17px",large:"20px"})[settings.fontSize]||"17px");
     root.style.setProperty("--background",light?"#f4f6f9":"#212121");
@@ -319,7 +322,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     if ("speechSynthesis" in window) window.speechSynthesis.addEventListener("voiceschanged", populateSettingsVoices);
   }
 
-  const map={settingTheme:"theme",settingAccent:"accent",settingCustomColor:"customColor",settingFontSize:"fontSize",settingEnter:"enterKey",settingHistory:"chatHistory",settingSounds:"sounds",settingAnimations:"animations",settingShowModelSelector:"showModelSelector",settingBackupModel:"preferredBackupModel",settingFlashProvider:"flashProvider"};
+  const map={settingTheme:"theme",settingInterfaceStyle:"interfaceStyle",settingAccent:"accent",settingCustomColor:"customColor",settingFontSize:"fontSize",settingEnter:"enterKey",settingHistory:"chatHistory",settingSounds:"sounds",settingAnimations:"animations",settingShowModelSelector:"showModelSelector",settingBackupModel:"preferredBackupModel",settingFlashProvider:"flashProvider"};
   for(const [id,key] of Object.entries(map)){
     const el=$(id); if(!el) continue;
     if(el.type==="checkbox") el.checked=!!settings[key]; else if(settings[key]!=null) el.value=settings[key];
