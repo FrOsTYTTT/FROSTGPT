@@ -3112,20 +3112,18 @@ body.ui-style-chatgpt select { border-radius:var(--ui-control-radius); }
 
 
 
-/* Landing-page authentication actions: compact paired buttons anchored at the bottom. */
+/* Landing-page authentication actions: compact paired buttons in their normal content position. */
 #authScreen .auth-primary-actions {
-  position:fixed;
-  z-index:20;
-  left:50%;
-  bottom:clamp(22px,5vh,48px);
-  transform:translateX(-50%);
+  position:static;
+  z-index:auto;
   display:flex;
   flex-direction:row;
   align-items:center;
   justify-content:center;
   gap:8px;
   width:auto;
-  margin:0;
+  margin:24px auto 0;
+  transform:none;
 }
 #authScreen .auth-primary-button,
 #authScreen .auth-secondary-button {
@@ -3162,12 +3160,14 @@ body.ui-style-chatgpt select { border-radius:var(--ui-control-radius); }
 #authScreen .auth-choice-footnote { margin-bottom:22px!important; }
 @media(max-width:560px) {
   #authScreen .auth-primary-actions {
-    position:fixed;
-    left:50%;
-    bottom:max(20px,env(safe-area-inset-bottom));
+    position:static;
+    left:auto;
+    bottom:auto;
     width:auto;
     max-width:calc(100vw - 32px);
     grid-template-columns:none;
+    transform:none;
+    margin:24px auto 0;
     gap:8px;
   }
   #authScreen .auth-primary-button,
