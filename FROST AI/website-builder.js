@@ -10,6 +10,8 @@
   const editors = { html: htmlEditor, css: cssEditor, js: jsEditor };
   let activeController = null;
   let previewTimer = null;
+  const viewport = $("websiteBuilderViewport");
+  const consolePanel = $("websiteBuilderConsole");
 
   function setStatus(message, kind) {
     if (!status) return;
@@ -42,47 +44,69 @@
   }
   function buildDocument() {
     const html = htmlEditor?.value || "";
-    const css = (cssEditor?.value || "").replace(/<\/style/gi, "<\\/style");
-    const js = (jsEditor?.value || "").replace(/<\/script/gi, "<\\/script");
+    const css = (cssEditor?.value || "").replace(/<\\/style/gi, "<\\\\/style");
+    const js = (jsEditor?.value || "").replace(/<\\/script/gi, "<\\\\/script");
+    const diagnostics = "<script>(function(){function report(kind,message,line){parent.postMessage({type:'frost-builder-console',kind:kind,message:String(message||''),line:line||0},'*')}window.addEventListener('error',function(e){report('error',e.message,e.lineno)});window.addEventListener('unhandledrejection',function(e){report('error',e.reason&&e.reason.message||e.reason,0)});console.error=function(){report('error',Array.from(arguments).join(' '),0)};console.warn=function(){report('warning',Array.from(arguments).join(' '),0)}})();<\\/script>";
     return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
-      "<style>" + css + "</style></head><body>" + html +
-      "<script>" + js + "<\/script></body></html>";
+      "<style>" + css + "</style></head><body>" + html + diagnostics +
+      "<script>" + js + "<\\/script></body></html>";
   }
   function refreshPreview() {
     if (!preview) return;
     preview.srcdoc = buildDocument();
+    if (consolePanel) consolePanel.textContent = "No preview errors reported.";
     setStatus("Preview updated.", "success");
   }
+  function setViewport(mode) {
+    if (!preview) return;
+    const widths = { desktop: "100%", tablet: "768px", mobile: "390px" };
+    preview.style.width = widths[mode] || "100%";
+    preview.dataset.viewport = mode || "desktop";
+  }
   function extractCode(reply) {
-    let raw = String(reply || "").trim();
+    const original = String(reply || "").trim();
+    if (!original) throw new Error("The AI returned an empty response. Try generating again.");
     const fence = String.fromCharCode(96).repeat(3);
-    if (raw.startsWith(fence)) {
-      raw = raw.replace(/^[^\n]*\n/, "").replace(/\n[^\n]*$/, "");
+    let raw = original.replace(/^\\uFEFF/, "").trim();
+    const jsonFence = raw.match(/^\\u0060\\u0060\\u0060(?:json)?\\s*([\\s\\S]*?)\\s*\\u0060\\u0060\\u0060$/i);
+    if (jsonFence) raw = jsonFence[1].trim();
+    const first = raw.indexOf("{"), last = raw.lastIndexOf("}");
+    if (first >= 0 && last > first) {
+      try {
+        const parsed = JSON.parse(raw.slice(first, last + 1));
+        if (parsed && typeof parsed === "object") {
+          const code = { html: String(parsed.html || ""), css: String(parsed.css || ""), js: String(parsed.js || parsed.javascript || "") };
+          if (code.html || code.css || code.js) return splitInlineAssets(code);
+        }
+      } catch {}
     }
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        return { html: String(parsed.html || ""), css: String(parsed.css || ""), js: String(parsed.js || parsed.javascript || "") };
-      }
-    } catch {}
     const output = { html: "", css: "", js: "" };
-    const fencePattern = new RegExp(fence + "(html|css|javascript|js)\\s*([\\s\\S]*?)" + fence, "gi");
+    const fencePattern = new RegExp(fence + "\\s*(html|css|javascript|js)\\s*\\n?([\\s\\S]*?)" + fence, "gi");
     let match;
-    while ((match = fencePattern.exec(String(reply || "")))) {
+    while ((match = fencePattern.exec(original))) {
       const key = match[1].toLowerCase();
       output[key === "javascript" ? "js" : key] = match[2].trim();
     }
-    if (output.html || output.css || output.js) return output;
-    const markerPattern = /(?:^|\n)\s*(HTML|CSS|JAVASCRIPT|JS)\s*:\s*\n/gi;
-    const markers = [];
-    while ((match = markerPattern.exec(raw))) markers.push({ key: match[1].toLowerCase(), start: markerPattern.lastIndex, header: match.index });
-    for (let i = 0; i < markers.length; i++) {
-      const item = markers[i], end = i + 1 < markers.length ? markers[i + 1].header : raw.length;
-      output[item.key === "javascript" ? "js" : item.key] = raw.slice(item.start, end).trim();
+    if (output.html || output.css || output.js) return splitInlineAssets(output);
+    const sectionPattern = /(?:^|\\n)\\s*(?:#{1,3}\\s*)?(HTML|CSS|JAVASCRIPT|JS)(?:\\s+CODE)?\\s*:?\\s*\\n/gi;
+    const sections = [];
+    while ((match = sectionPattern.exec(original))) sections.push({ key: match[1].toLowerCase(), start: sectionPattern.lastIndex, header: match.index });
+    for (let i = 0; i < sections.length; i++) {
+      const item = sections[i], next = sections[i + 1];
+      const chunk = original.slice(item.start, next ? next.header : original.length).trim();
+      const fenced = chunk.match(/^\\u0060\\u0060\\u0060(?:[a-z0-9_-]+)?\\s*\\n?([\\s\\S]*?)\\s*\\u0060\\u0060\\u0060$/i);
+      output[item.key === "javascript" ? "js" : item.key] = (fenced ? fenced[1] : chunk).trim();
     }
-    if (output.html || output.css || output.js) return output;
-    throw new Error("The AI reply did not contain separate HTML, CSS, and JavaScript. Try generating again.");
+    if (output.html || output.css || output.js) return splitInlineAssets(output);
+    throw new Error("FROSTGPT couldn't identify the website code sections. Try again, or ask it to return HTML, CSS, and JavaScript separately.");
+  }
+  function splitInlineAssets(code) {
+    let html = code.html || "", css = code.css || "", js = code.js || "";
+    if (!css) html = html.replace(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi, (_, value) => { css += (css ? "\\n" : "") + value.trim(); return ""; });
+    if (!js) html = html.replace(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi, (_, value) => { js += (js ? "\\n" : "") + value.trim(); return ""; });
+    html = html.replace(/^\\s*<!doctype[^>]*>/i, "").replace(/<\\/?(?:html|head|body)\\b[^>]*>/gi, "").trim();
+    return { html, css, js };
   }
   async function generateWebsite() {
     const request = promptInput?.value.trim();
@@ -160,6 +184,17 @@
     setStatus("Opened your website in a new tab.", "success");
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
+  window.addEventListener("message", event => {
+    if (!preview || event.source !== preview.contentWindow || event.data?.type !== "frost-builder-console") return;
+    const kind = event.data.kind === "warning" ? "Warning" : "Error";
+    const detail = (event.data.message || "Unknown preview issue").slice(0, 500);
+    if (consolePanel) {
+      const previous = consolePanel.textContent === "No preview errors reported." ? "" : consolePanel.textContent + "\\n";
+      consolePanel.textContent = (previous + kind + (event.data.line ? " (line " + event.data.line + ")" : "") + ": " + detail).slice(-3000);
+    }
+    if (event.data.kind !== "warning") setStatus("Preview reported a JavaScript error. Check the diagnostics panel.", "error");
+  });
+  viewport?.addEventListener("change", () => setViewport(viewport.value));
   openButton?.addEventListener("click", openBuilder);
   closeButton?.addEventListener("click", closeBuilder);
   generateButton?.addEventListener("click", generateWebsite);
@@ -176,4 +211,5 @@
   document.addEventListener("keydown", event => { if (event.key === "Escape" && panel && !panel.hidden) closeBuilder(); });
   panel?.addEventListener("click", event => { if (event.target === panel) closeBuilder(); });
   selectTab("html");
+  setViewport(viewport?.value || "desktop");
 })();
