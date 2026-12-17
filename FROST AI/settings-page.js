@@ -142,7 +142,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
   const PREFS_KEY = "frostgpt_account_preferences_v1";
   const PERSONALITY_KEY = "frostgpt_personality_v1";
   const defaults = {
-    theme:"dark",interfaceStyle:"frostgpt",showModelSelector:true,accent:"blue",customColor:"#3694ff",
+    theme:"dark",interfaceStyle:"chatgpt",showModelSelector:true,accent:"blue",customColor:"#3694ff",
     fontSize:"medium",enterKey:"send",chatHistory:true,sounds:false,
     animations:true,preferredBackupModel:"auto",flashProvider:"online"
   };
@@ -157,7 +157,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     const root=document.documentElement;
     const color=settings.accent==="custom"&&validColor(settings.customColor)?settings.customColor:(accents[settings.accent]||accents.blue);
     const light=settings.theme==="light"||(settings.theme==="system"&&window.matchMedia?.("(prefers-color-scheme: light)").matches);
-    const interfaceStyle=["frostgpt","gemini","chatgpt"].includes(settings.interfaceStyle)?settings.interfaceStyle:"frostgpt";
+    const interfaceStyle=["gemini","chatgpt"].includes(settings.interfaceStyle)?settings.interfaceStyle:"chatgpt";
     document.body.classList.remove("ui-style-frostgpt","ui-style-gemini","ui-style-chatgpt");
     document.body.classList.add("ui-style-"+interfaceStyle);
     root.style.setProperty("--accent",color);
