@@ -1216,6 +1216,7 @@ import {
   function syncSettingsControls() {
     const controls = {
       settingTheme: settings.theme,
+      settingInterfaceStyle: settings.interfaceStyle,
       settingAccent: settings.accent,
       settingCustomColor: settings.customColor,
       settingFontSize: settings.fontSize,
@@ -1907,6 +1908,7 @@ import {
 
   const settingBindings = {
     settingTheme: "theme",
+    settingInterfaceStyle: "interfaceStyle",
     settingAccent: "accent",
     settingFontSize: "fontSize",
     settingEnter: "enterKey",
