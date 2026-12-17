@@ -813,11 +813,18 @@
           <section class="website-builder-pane" aria-label="Live website preview">
             <div class="website-builder-pane-header">
               <span class="website-builder-pane-title">Live Preview</span>
-              <button class="website-builder-button" id="websiteBuilderRefresh" type="button">↻ Refresh preview</button>
+              <div class="website-builder-preview-tools">
+                <label class="website-builder-viewport-label" for="websiteBuilderViewport">Device</label>
+                <select class="website-builder-viewport" id="websiteBuilderViewport" aria-label="Preview device size">
+                  <option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Mobile</option>
+                </select>
+                <button class="website-builder-button" id="websiteBuilderRefresh" type="button">↻ Refresh</button>
+              </div>
             </div>
             <div class="website-builder-preview-wrap">
               <iframe id="websiteBuilderPreview" title="Generated website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
             </div>
+            <pre id="websiteBuilderConsole" class="website-builder-console" aria-live="polite">No preview errors reported.</pre>
           </section>
         </div>
       </main>
