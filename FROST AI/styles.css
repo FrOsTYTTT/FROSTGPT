@@ -2954,3 +2954,93 @@ select,
   height: 0;
   display: none;
 }
+
+
+/* FROSTGPT™ refreshed welcome and authentication experience */
+#authScreen {
+  min-height:100svh;
+  height:auto;
+  justify-content:flex-start;
+  gap:clamp(22px,5vh,54px);
+  padding:24px clamp(18px,5vw,76px) 38px;
+  color:#101820;
+  background:
+    radial-gradient(ellipse at 9% 15%,rgba(111,177,255,.52),transparent 43%),
+    radial-gradient(ellipse at 92% 8%,rgba(208,239,112,.58),transparent 42%),
+    linear-gradient(125deg,#d9eaff 0%,#eff7f4 55%,#f0f6d5 100%);
+}
+#authScreen::before,#authScreen::after { display:none; }
+#authScreen .auth-topbar {
+  position:relative;inset:auto;left:auto;right:auto;top:auto;
+  width:100%;min-height:54px;pointer-events:auto;
+}
+#authScreen .auth-topbar-brand,
+#authScreen .support-mail-link { color:#101820; }
+#authScreen .auth-topbar-brand { font-family:Georgia,serif;font-size:25px;letter-spacing:-.04em; }
+#authScreen .auth-topbar-brand img { display:none; }
+#authScreen .support-mail-link {
+  border:0;background:transparent;color:#17212a;backdrop-filter:none;
+}
+#authScreen .support-mail-link:hover { background:rgba(255,255,255,.38); }
+#authScreen .email-auth-open-button,
+#authScreen .try-out-button {
+  min-height:48px;padding:0 23px;border:0;border-radius:999px;
+  background:#101010;color:#fff;font-weight:700;
+}
+#authScreen .try-out-note { color:#35414a; }
+#authScreen .auth-capabilities,
+#authScreen .auth-team-credit-background { display:none; }
+#authScreen .auth-card {
+  width:min(100%,760px);max-width:760px;margin:clamp(28px,7vh,82px) auto 0;
+  padding:0 20px 24px;border:0;border-radius:0;background:transparent;
+  box-shadow:none;color:#101820;text-align:center;
+}
+#authScreen .auth-logo { margin-bottom:16px; }
+#authScreen .auth-logo-image { width:54px;height:54px;border-radius:16px; }
+#authScreen .auth-logo-word { color:#101820; }
+#authScreen .auth-card h1 {
+  max-width:900px;margin:0 auto 18px;font-size:clamp(42px,6.2vw,76px);
+  line-height:1.04;letter-spacing:-.065em;font-weight:750;
+}
+#authScreen .auth-card > p {
+  max-width:720px;margin:0 auto 15px;color:#25313a;
+  font-size:clamp(16px,2vw,22px);line-height:1.5;
+}
+#authScreen #authExtra { font-size:14px;opacity:.76; }
+#authScreen .auth-provider-button {
+  max-width:440px;min-height:48px;margin:9px auto 0;border:1px solid rgba(18,30,40,.16);
+  border-radius:999px;background:rgba(255,255,255,.72);color:#111820;
+  box-shadow:0 5px 18px rgba(26,50,70,.07);backdrop-filter:blur(14px);
+}
+#authScreen .auth-provider-button:hover { background:#fff;transform:translateY(-1px); }
+#authScreen #authStatus { color:#17212a; }
+@media(max-width:700px) {
+  #authScreen { padding:16px 16px 28px;gap:18px;overflow-y:auto; }
+  #authScreen .auth-topbar { align-items:flex-start; }
+  #authScreen .auth-topbar-actions { justify-content:flex-end;gap:7px;flex-wrap:wrap; }
+  #authScreen .support-mail-link { display:none; }
+  #authScreen .email-auth-open-button,#authScreen .try-out-button { min-height:42px;padding:0 15px;font-size:12px; }
+  #authScreen .auth-card { margin:22px auto 0;padding:0 4px 18px; }
+  #authScreen .auth-card h1 { font-size:clamp(38px,10vw,54px); }
+}
+
+/* Workspace interface presets. These change the app shell, not the authentication brand. */
+body.ui-style-frostgpt { --ui-panel-radius:16px; --ui-control-radius:13px; --ui-sidebar-tone:var(--sidebar); }
+body.ui-style-gemini { --ui-panel-radius:24px; --ui-control-radius:18px; --ui-sidebar-tone:color-mix(in srgb,var(--sidebar) 88%,#8aa8ff 12%); }
+body.ui-style-chatgpt { --ui-panel-radius:12px; --ui-control-radius:10px; --ui-sidebar-tone:color-mix(in srgb,var(--sidebar) 94%,#ffffff 6%); }
+body.ui-style-gemini #app,
+body.ui-style-gemini .sidebar,
+body.ui-style-gemini .chat-container { letter-spacing:.005em; }
+body.ui-style-gemini .message,
+body.ui-style-gemini .chat-message,
+body.ui-style-gemini .settings-card { border-radius:var(--ui-panel-radius); }
+body.ui-style-gemini button,
+body.ui-style-gemini input,
+body.ui-style-gemini textarea,
+body.ui-style-gemini select { border-radius:var(--ui-control-radius); }
+body.ui-style-chatgpt .message,
+body.ui-style-chatgpt .chat-message { border-radius:var(--ui-panel-radius); }
+body.ui-style-chatgpt button,
+body.ui-style-chatgpt input,
+body.ui-style-chatgpt textarea,
+body.ui-style-chatgpt select { border-radius:var(--ui-control-radius); }
