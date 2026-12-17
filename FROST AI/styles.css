@@ -3044,3 +3044,68 @@ body.ui-style-chatgpt button,
 body.ui-style-chatgpt input,
 body.ui-style-chatgpt textarea,
 body.ui-style-chatgpt select { border-radius:var(--ui-control-radius); }
+
+
+/* Clear, two-step FROSTGPT authentication choices */
+#authScreen .auth-card {
+  width:min(100%,760px);
+  max-width:760px;
+  margin:clamp(24px,7vh,76px) auto 0;
+  padding:0 clamp(8px,3vw,28px) 24px;
+}
+#authScreen .auth-choice-view { width:min(100%,470px);margin:0 auto; }
+#authScreen .auth-choice-view[hidden] { display:none!important; }
+#authScreen .auth-choice-view h1 {
+  margin:0 auto 14px;
+  max-width:720px;
+  color:#101820;
+  font-size:clamp(38px,5.6vw,66px);
+  line-height:1.04;
+  letter-spacing:-.06em;
+  font-weight:760;
+}
+#authScreen .auth-choice-view p {
+  margin:0 auto 26px;
+  max-width:580px;
+  color:#25313a;
+  font-size:clamp(15px,1.8vw,20px);
+  line-height:1.5;
+}
+#authScreen .auth-primary-actions { display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,430px);margin:0 auto; }
+#authScreen .auth-primary-button,
+#authScreen .auth-secondary-button {
+  min-height:54px;padding:12px 22px;border-radius:999px;
+  font:inherit;font-size:15px;font-weight:750;cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#authScreen .auth-primary-button { border:1px solid #111;background:#111;color:#fff;box-shadow:0 8px 22px rgba(20,35,45,.14); }
+#authScreen .auth-secondary-button { border:1px solid rgba(16,24,32,.22);background:rgba(255,255,255,.58);color:#111820; }
+#authScreen .auth-primary-button:hover,#authScreen .auth-secondary-button:hover { transform:translateY(-2px); }
+#authScreen .auth-choice-footnote { margin-top:24px!important;font-size:12px!important;color:#52606a!important; }
+#authScreen .auth-choice-view .auth-provider-button {
+  display:flex;align-items:center;justify-content:center;gap:11px;
+  width:100%;min-height:52px;margin:10px 0 0;padding:12px 18px;
+  border:1px solid rgba(16,30,42,.16);border-radius:999px;
+  background:rgba(255,255,255,.72);color:#111820;
+  font-size:14px;font-weight:700;box-shadow:0 5px 18px rgba(26,50,70,.07);
+  backdrop-filter:blur(14px);
+}
+#authScreen .auth-choice-view .auth-provider-button:hover { background:#fff;transform:translateY(-1px); }
+#authScreen .auth-choice-view .auth-provider-button svg { width:20px;height:20px; }
+#authScreen .auth-choice-view .auth-google-choice { background:#fff;color:#111820;border-color:#dadce0; }
+#authScreen .auth-choice-divider { display:flex;align-items:center;gap:12px;margin:18px 0 8px;color:#52606a;font-size:12px; }
+#authScreen .auth-choice-divider::before,#authScreen .auth-choice-divider::after { content:"";height:1px;flex:1;background:rgba(16,30,42,.18); }
+#authScreen .auth-choice-back {
+  display:block;min-height:42px;margin:18px auto 0;padding:8px 18px;
+  border:0;border-radius:999px;background:transparent;color:#26343d;
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+}
+#authScreen .auth-choice-back:hover { background:rgba(255,255,255,.48); }
+#authScreen #authStatus { color:#9b2424; }
+#authScreen #authExtra { display:none!important; }
+@media(max-width:560px) {
+  #authScreen .auth-card { margin:22px auto 0;padding:0 2px 18px; }
+  #authScreen .auth-choice-view h1 { font-size:clamp(36px,10vw,48px); }
+  #authScreen .auth-primary-actions { grid-template-columns:1fr;max-width:360px; }
+  #authScreen .auth-primary-button,#authScreen .auth-secondary-button { min-height:50px; }
+}
