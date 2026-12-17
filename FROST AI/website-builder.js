@@ -44,13 +44,13 @@
   }
   function buildDocument() {
     const html = htmlEditor?.value || "";
-    const css = (cssEditor?.value || "").replace(/<\\/style/gi, "<\\\\/style");
-    const js = (jsEditor?.value || "").replace(/<\\/script/gi, "<\\\\/script");
-    const diagnostics = "<script>(function(){function report(kind,message,line){parent.postMessage({type:'frost-builder-console',kind:kind,message:String(message||''),line:line||0},'*')}window.addEventListener('error',function(e){report('error',e.message,e.lineno)});window.addEventListener('unhandledrejection',function(e){report('error',e.reason&&e.reason.message||e.reason,0)});console.error=function(){report('error',Array.from(arguments).join(' '),0)};console.warn=function(){report('warning',Array.from(arguments).join(' '),0)}})();<\\/script>";
+    const css = (cssEditor?.value || "").replace(/<\/style/gi, "<\\/style");
+    const js = (jsEditor?.value || "").replace(/<\/script/gi, "<\\/script");
+    const diagnostics = "<script>(function(){function report(kind,message,line){parent.postMessage({type:'frost-builder-console',kind:kind,message:String(message||''),line:line||0},'*')}window.addEventListener('error',function(e){report('error',e.message,e.lineno)});window.addEventListener('unhandledrejection',function(e){report('error',e.reason&&e.reason.message||e.reason,0)});console.error=function(){report('error',Array.from(arguments).join(' '),0)};console.warn=function(){report('warning',Array.from(arguments).join(' '),0)}})();<\/script>";
     return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
       "<style>" + css + "</style></head><body>" + html + diagnostics +
-      "<script>" + js + "<\\/script></body></html>";
+      "<script>" + js + "<\/script></body></html>";
   }
   function refreshPreview() {
     if (!preview) return;
@@ -68,9 +68,10 @@
     const original = String(reply || "").trim();
     if (!original) throw new Error("The AI returned an empty response. Try generating again.");
     const fence = String.fromCharCode(96).repeat(3);
-    let raw = original.replace(/^\\uFEFF/, "").trim();
-    const jsonFence = raw.match(/^\\u0060\\u0060\\u0060(?:json)?\\s*([\\s\\S]*?)\\s*\\u0060\\u0060\\u0060$/i);
-    if (jsonFence) raw = jsonFence[1].trim();
+    let raw = original.replace(/^\uFEFF/, "").trim();
+    const jsonFence = new RegExp("^" + fence + "(?:json)?\\s*([\\s\\S]*?)\\s*" + fence + "$", "i");
+    const wrapped = raw.match(jsonFence);
+    if (wrapped) raw = wrapped[1].trim();
     const first = raw.indexOf("{"), last = raw.lastIndexOf("}");
     if (first >= 0 && last > first) {
       try {
@@ -89,13 +90,13 @@
       output[key === "javascript" ? "js" : key] = match[2].trim();
     }
     if (output.html || output.css || output.js) return splitInlineAssets(output);
-    const sectionPattern = /(?:^|\\n)\\s*(?:#{1,3}\\s*)?(HTML|CSS|JAVASCRIPT|JS)(?:\\s+CODE)?\\s*:?\\s*\\n/gi;
+    const sectionPattern = /(?:^|\n)\s*(?:#{1,3}\s*)?(HTML|CSS|JAVASCRIPT|JS)(?:\s+CODE)?\s*:?\s*\n/gi;
     const sections = [];
     while ((match = sectionPattern.exec(original))) sections.push({ key: match[1].toLowerCase(), start: sectionPattern.lastIndex, header: match.index });
     for (let i = 0; i < sections.length; i++) {
       const item = sections[i], next = sections[i + 1];
       const chunk = original.slice(item.start, next ? next.header : original.length).trim();
-      const fenced = chunk.match(/^\\u0060\\u0060\\u0060(?:[a-z0-9_-]+)?\\s*\\n?([\\s\\S]*?)\\s*\\u0060\\u0060\\u0060$/i);
+      const fenced = chunk.match(new RegExp("^" + fence + "\\s*(?:[a-z0-9_-]+)?\\s*\\n?([\\s\\S]*?)\\s*" + fence + "$", "i"));
       output[item.key === "javascript" ? "js" : item.key] = (fenced ? fenced[1] : chunk).trim();
     }
     if (output.html || output.css || output.js) return splitInlineAssets(output);
@@ -103,9 +104,9 @@
   }
   function splitInlineAssets(code) {
     let html = code.html || "", css = code.css || "", js = code.js || "";
-    if (!css) html = html.replace(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi, (_, value) => { css += (css ? "\\n" : "") + value.trim(); return ""; });
-    if (!js) html = html.replace(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi, (_, value) => { js += (js ? "\\n" : "") + value.trim(); return ""; });
-    html = html.replace(/^\\s*<!doctype[^>]*>/i, "").replace(/<\\/?(?:html|head|body)\\b[^>]*>/gi, "").trim();
+    if (!css) html = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, value) => { css += (css ? "\n" : "") + value.trim(); return ""; });
+    if (!js) html = html.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (_, value) => { js += (js ? "\n" : "") + value.trim(); return ""; });
+    html = html.replace(/^\s*<!doctype[^>]*>/i, "").replace(/<\/?(?:html|head|body)\b[^>]*>/gi, "").trim();
     return { html, css, js };
   }
   async function generateWebsite() {
