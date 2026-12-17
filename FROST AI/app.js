@@ -108,6 +108,7 @@ import {
 
 
   const googleSignInButton = $("googleSignInButton");
+  const googleSignupButton = $("googleSignupButton");
   const appleSignInButton = $("appleSignInButton");
   const githubSignInButton = $("githubSignInButton");
 
@@ -122,7 +123,7 @@ import {
   let turnstileVerificationInProgress = false;
 
   function setProviderButtonsEnabled(enabled) {
-    [googleSignInButton, appleSignInButton, githubSignInButton].forEach(button => {
+    [googleSignInButton, googleSignupButton, appleSignInButton, githubSignInButton].forEach(button => {
       if (button) button.disabled = !enabled;
     });
   }
@@ -411,6 +412,16 @@ import {
 
   // Bind authentication controls directly. This avoids relying on a global
   // capture listener, which can swallow clicks before the auth controls run.
+  function showAuthChoice(view) {
+    const views = { landing: $("authLandingChoices"), signup: $("authSignupChoices"), login: $("authLoginChoices") };
+    for (const [name, panel] of Object.entries(views)) if (panel) panel.hidden = name !== view;
+    if (authStatus) authStatus.textContent = "";
+  }
+  $("authShowSignupButton")?.addEventListener("click", () => showAuthChoice("signup"));
+  $("authShowLoginButton")?.addEventListener("click", () => showAuthChoice("login"));
+  $("authSignupBackButton")?.addEventListener("click", () => showAuthChoice("landing"));
+  $("authLoginBackButton")?.addEventListener("click", () => showAuthChoice("landing"));
+
   $("phoneAuthOpenButton")?.addEventListener("click", event => {
     event.preventDefault();
     openPhoneAuthenticationPage();
@@ -425,7 +436,11 @@ import {
   });
   $("emailAuthOpenButton")?.addEventListener("click", event => {
     event.preventDefault();
-    openEmailAuthenticationPage();
+    openEmailAuthenticationPage("create");
+  });
+  $("emailLoginOpenButton")?.addEventListener("click", event => {
+    event.preventDefault();
+    openEmailAuthenticationPage("signin");
   });
   $("emailAuthBackButton")?.addEventListener("click", event => {
     event.preventDefault();
@@ -438,6 +453,10 @@ import {
   tryOutButton?.addEventListener("click", event => {
     event.preventDefault();
     void startGuestSession(tryOutButton);
+  });
+  googleSignupButton?.addEventListener("click", event => {
+    event.preventDefault();
+    if (!googleSignupButton.disabled) void signInWithProvider(googleProvider, googleSignupButton, "Google");
   });
   googleSignInButton?.addEventListener("click", event => {
     event.preventDefault();
@@ -770,13 +789,13 @@ import {
     }
   }
 
-  function openEmailAuthenticationPage() {
+  function openEmailAuthenticationPage(mode = "create") {
     if (authScreen) authScreen.style.display = "none";
     if (appElement) appElement.classList.remove("visible");
     if (emailAuthScreen) emailAuthScreen.hidden = false;
     if (emailAuthStatus) emailAuthStatus.textContent = "";
     if (emailAuthForm) emailAuthForm.reset();
-    emailAuthMode = "create";
+    emailAuthMode = mode === "signin" ? "signin" : "create";
     updateEmailAuthenticationMode();
     window.setTimeout(() => emailAuthEmail?.focus(), 0);
   }
