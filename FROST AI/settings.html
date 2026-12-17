@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#212121">
 <meta name="description" content="Manage your FROSTGPT preferences and account settings."><title>Settings — FROSTGPT™</title>
-<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=20261201-settings-footer-3">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=20261216-interface-refresh-1">
 <style>
 body{min-height:100vh;margin:0;background:var(--background,#212121)}
 #settingsPanel{display:block!important;position:static!important;inset:auto!important;z-index:auto!important;min-height:100vh;padding:clamp(18px,4vw,48px) 16px 56px;overflow:visible!important;background:transparent}
@@ -254,6 +254,15 @@ body{background:var(--background,#212121)!important;color:var(--text,#f4f4f4)}
           <option value="dark">Dark</option>
           <option value="light">Light</option>
           <option value="system">System</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-copy"><strong>Interface style</strong><small>Choose the visual layout for your FROSTGPT workspace.</small></div>
+        <select class="setting-control" id="settingInterfaceStyle">
+          <option value="frostgpt">FROSTGPT</option>
+          <option value="gemini">Gemini-inspired</option>
+          <option value="chatgpt">ChatGPT-inspired</option>
         </select>
       </div>
 
