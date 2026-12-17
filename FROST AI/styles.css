@@ -3109,3 +3109,71 @@ body.ui-style-chatgpt select { border-radius:var(--ui-control-radius); }
   #authScreen .auth-primary-actions { grid-template-columns:1fr;max-width:360px; }
   #authScreen .auth-primary-button,#authScreen .auth-secondary-button { min-height:50px; }
 }
+
+
+
+/* Landing-page authentication actions: compact paired buttons anchored at the bottom. */
+#authScreen .auth-primary-actions {
+  position:fixed;
+  z-index:20;
+  left:50%;
+  bottom:clamp(22px,5vh,48px);
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:auto;
+  margin:0;
+}
+#authScreen .auth-primary-button,
+#authScreen .auth-secondary-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:104px;
+  min-width:104px;
+  min-height:36px;
+  padding:7px 14px;
+  border-radius:6px;
+  font-size:12px;
+  line-height:1;
+  font-weight:700;
+  box-shadow:none;
+  transform:none;
+}
+#authScreen .auth-secondary-button {
+  order:1;
+  border:1.5px solid #123e35;
+  background:rgba(238,255,251,.78);
+  color:#123e35;
+}
+#authScreen .auth-primary-button {
+  order:2;
+  border:1.5px solid #073b30;
+  background:#073b30;
+  color:#fff;
+}
+#authScreen .auth-primary-button:hover,
+#authScreen .auth-secondary-button:hover {
+  transform:translateY(-1px);
+}
+#authScreen .auth-choice-footnote { margin-bottom:22px!important; }
+@media(max-width:560px) {
+  #authScreen .auth-primary-actions {
+    position:fixed;
+    left:50%;
+    bottom:max(20px,env(safe-area-inset-bottom));
+    width:auto;
+    max-width:calc(100vw - 32px);
+    grid-template-columns:none;
+    gap:8px;
+  }
+  #authScreen .auth-primary-button,
+  #authScreen .auth-secondary-button {
+    width:min(104px,calc((100vw - 52px)/2));
+    min-width:0;
+    min-height:38px;
+  }
+}
