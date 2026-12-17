@@ -10,6 +10,10 @@
   const editors = { html: htmlEditor, css: cssEditor, js: jsEditor };
   let activeController = null;
   let previewTimer = null;
+  let automaticRepairCount = 0;
+  let automaticRepairBusy = false;
+  let lastAutomaticError = "";
+  const MAX_AUTOMATIC_REPAIRS = 2;
   const viewport = $("websiteBuilderViewport");
   const consolePanel = $("websiteBuilderConsole");
 
@@ -109,6 +113,37 @@
     html = html.replace(/^\s*<!doctype[^>]*>/i, "").replace(/<\/?(?:html|head|body)\b[^>]*>/gi, "").trim();
     return { html, css, js };
   }
+  function currentCode() {
+    return { html: htmlEditor?.value || "", css: cssEditor?.value || "", js: jsEditor?.value || "" };
+  }
+  function codeLooksComplete(code) {
+    if (!code.html.trim()) return false;
+    const braces = value => {
+      let depth = 0, quote = "", escaped = false;
+      for (const char of value) {
+        if (quote) {
+          if (escaped) escaped = false;
+          else if (char === "\\") escaped = true;
+          else if (char === quote) quote = "";
+          continue;
+        }
+        if (char === "'" || char === '"' || char.charCodeAt(0) === 96) { quote = char; continue; }
+        if (char === "{") depth++;
+        if (char === "}") depth--;
+        if (depth < 0) return false;
+      }
+      return depth === 0;
+    };
+    return braces(code.css) && braces(code.js);
+  }
+  async function requestWebsiteCode(instruction, controller, progressLabel) {
+    const result = await window.FROSTGPTWebsiteBuilderGenerate(instruction, {
+      signal: controller.signal,
+      onProgress: message => setStatus(message || progressLabel, "info")
+    });
+    if (controller.signal.aborted) throw new DOMException("Cancelled", "AbortError");
+    return extractCode(result?.reply || result);
+  }
   async function generateWebsite() {
     const request = promptInput?.value.trim();
     if (!request) { setStatus("Describe the website you want to build first.", "error"); promptInput?.focus(); return; }
@@ -118,41 +153,103 @@
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
+    automaticRepairCount = 0;
+    lastAutomaticError = "";
     generateButton.disabled = true;
-    generateButton.textContent = "Generating…";
-    setStatus("Sending your website brief to the selected FROSTGPT provider…", "info");
-    const instruction = [
+    generateButton.textContent = "Building…";
+    const baseInstruction = [
       "You are FROSTGPT Website Builder, an expert frontend developer.",
-      "Create a complete, polished, responsive website from the user's brief.",
+      "Create a complete, polished, responsive, functional website from the user's brief.",
       "Return ONLY one valid JSON object with exactly three string properties: html, css, js.",
-      "The html property must contain body markup only, without html/head/body tags.",
-      "The css property must contain all page styling. Use responsive layouts and accessible contrast.",
-      "The js property must contain browser-side interaction code. Do not use external libraries or remote scripts.",
-      "Do not include Markdown fences, explanations, or extra JSON properties.",
+      "All three properties are required. html contains body markup only, css contains all styles, and js contains browser-side interactions.",
+      "Do not include html/head/body wrapper tags in html. Do not use external libraries, remote scripts, or external assets unless the user explicitly asks.",
+      "Use semantic HTML, accessible controls, responsive mobile-first CSS, and robust vanilla JavaScript.",
+      "Ensure CSS and JavaScript syntax is complete. Do not leave TODOs, placeholders, or unfinished sections.",
       "Make the result self-contained and suitable for a sandboxed iframe preview.",
-      "Use semantic HTML, keyboard-accessible controls, and mobile-first responsive CSS.",
-      "USER WEBSITE BRIEF: " + request
+      "USER WEBSITE BRIEF:\n" + request
     ].join("\n");
     try {
-      const result = await window.FROSTGPTWebsiteBuilderGenerate(instruction, {
-        signal: controller.signal,
-        onProgress: message => setStatus(message || "FROSTGPT is generating your website…", "info")
-      });
-      if (controller.signal.aborted) return;
-      const code = extractCode(result?.reply || result);
+      let code = null, lastError = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const instruction = attempt === 0 ? baseInstruction : [
+            baseInstruction,
+            "AUTOMATIC QUALITY-REPAIR PASS " + attempt + ": Your previous output was incomplete or invalid.",
+            "Fix the reported problem and return the complete corrected JSON object containing html, css, and js. Do not return a patch.",
+            "Previous issue: " + (lastError?.message || "The code was incomplete.")
+          ].join("\n");
+          setStatus(attempt === 0 ? "FROSTGPT is building your website…" : "Automatically repairing incomplete code…", "info");
+          code = await requestWebsiteCode(instruction, controller, "FROSTGPT is building your website…");
+          if (!codeLooksComplete(code)) throw new Error("The generated website was incomplete or had unbalanced CSS/JavaScript braces.");
+          break;
+        } catch (error) {
+          lastError = error;
+          if (error?.name === "AbortError" || attempt === 2) throw error;
+        }
+      }
+      if (!code) throw lastError || new Error("Website generation could not be completed.");
       htmlEditor.value = code.html;
       cssEditor.value = code.css;
       jsEditor.value = code.js;
       selectTab("html");
       refreshPreview();
-      setStatus("Website generated. Edit the code or refresh the preview whenever you like.", "success");
+      setStatus("Website built. Preview and code are ready; FROSTGPT will automatically attempt to repair preview errors.", "success");
     } catch (error) {
       if (error?.name === "AbortError") setStatus("Generation stopped.", "info");
-      else { console.error("FROSTGPT Website Builder:", error); setStatus(error?.message || "Website generation failed. Please try again.", "error"); }
+      else { console.error("FROSTGPT Website Builder:", error); setStatus(error?.message || "Website generation failed after automatic retries.", "error"); }
     } finally {
       if (activeController === controller) activeController = null;
       generateButton.disabled = false;
       generateButton.textContent = "Generate website";
+    }
+  }
+  async function automaticallyRepairPreview(issue) {
+    if (automaticRepairBusy || automaticRepairCount >= MAX_AUTOMATIC_REPAIRS ||
+        typeof window.FROSTGPTWebsiteBuilderGenerate !== "function") return;
+    const cleanIssue = String(issue || "The preview reported a runtime error.").slice(0, 1200);
+    if (cleanIssue === lastAutomaticError) return;
+    lastAutomaticError = cleanIssue;
+    automaticRepairBusy = true;
+    automaticRepairCount++;
+    const controller = new AbortController();
+    activeController?.abort();
+    activeController = controller;
+    const buttonWasDisabled = !!generateButton?.disabled;
+    if (generateButton) { generateButton.disabled = true; generateButton.textContent = "Auto-fixing…"; }
+    setStatus("FROSTGPT detected a preview problem and is repairing it automatically (" + automaticRepairCount + "/" + MAX_AUTOMATIC_REPAIRS + ")…", "info");
+    const existing = currentCode();
+    const instruction = [
+      "You are FROSTGPT Website Builder's automatic code repair agent.",
+      "Repair the supplied website so the reported browser preview error is fixed.",
+      "Return ONLY one complete valid JSON object with exactly three string properties: html, css, js.",
+      "Preserve the website's design, content, and working features. Make the smallest necessary corrections.",
+      "Do not explain, use Markdown fences, external libraries, or placeholders.",
+      "BROWSER PREVIEW ERROR:\n" + cleanIssue,
+      "CURRENT HTML:\n" + existing.html,
+      "CURRENT CSS:\n" + existing.css,
+      "CURRENT JAVASCRIPT:\n" + existing.js
+    ].join("\n\n");
+    try {
+      const repaired = await requestWebsiteCode(instruction, controller, "FROSTGPT is automatically repairing the preview…");
+      if (!codeLooksComplete(repaired)) throw new Error("The automatic repair response was incomplete.");
+      if (controller.signal.aborted) return;
+      htmlEditor.value = repaired.html;
+      cssEditor.value = repaired.css;
+      jsEditor.value = repaired.js;
+      refreshPreview();
+      setStatus("Automatic repair applied. Checking the updated preview…", "success");
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        console.error("FROSTGPT automatic website repair:", error);
+        setStatus("Automatic repair couldn't finish: " + (error?.message || "unknown error") + ". You can still edit the code manually.", "error");
+      }
+    } finally {
+      if (activeController === controller) activeController = null;
+      automaticRepairBusy = false;
+      if (generateButton) {
+        generateButton.disabled = buttonWasDisabled;
+        generateButton.textContent = "Generate website";
+      }
     }
   }
   function getFullCode() {
@@ -193,7 +290,10 @@
       const previous = consolePanel.textContent === "No preview errors reported." ? "" : consolePanel.textContent + "\\n";
       consolePanel.textContent = (previous + kind + (event.data.line ? " (line " + event.data.line + ")" : "") + ": " + detail).slice(-3000);
     }
-    if (event.data.kind !== "warning") setStatus("Preview reported a JavaScript error. Check the diagnostics panel.", "error");
+    if (event.data.kind !== "warning") {
+      setStatus("Preview error detected. FROSTGPT is attempting an automatic repair…", "info");
+      void automaticallyRepairPreview((event.data.line ? "Line " + event.data.line + ": " : "") + detail);
+    }
   });
   viewport?.addEventListener("change", () => setViewport(viewport.value));
   openButton?.addEventListener("click", openBuilder);
