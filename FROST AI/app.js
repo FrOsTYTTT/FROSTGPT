@@ -1112,7 +1112,7 @@ import {
 
   const DEFAULT_SETTINGS = {
     theme: "dark",
-    interfaceStyle: "frostgpt",
+    interfaceStyle: "chatgpt",
     accent: "blue",
     customColor: "#3694ff",
     fontSize: "medium",
@@ -1209,7 +1209,7 @@ import {
       (settings.theme === "system" && prefersLight);
 
     body.classList.toggle("light-theme", lightTheme);
-    const interfaceStyle = ["frostgpt", "gemini", "chatgpt"].includes(settings.interfaceStyle) ? settings.interfaceStyle : "frostgpt";
+    const interfaceStyle = ["gemini", "chatgpt"].includes(settings.interfaceStyle) ? settings.interfaceStyle : "chatgpt";
     body.classList.remove("ui-style-frostgpt", "ui-style-gemini", "ui-style-chatgpt");
     body.classList.add("ui-style-" + interfaceStyle);
     root.style.setProperty("--background", lightTheme ? "#f4f6f9" : "#212121");
