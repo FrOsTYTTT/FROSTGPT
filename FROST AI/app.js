@@ -1909,7 +1909,7 @@ import {
     } else {
       frostNavAccountPhoto.hidden = true;
     }
-    if (frostNavModelSelect) frostNavModelSelect.value = modeSelect.value;
+    syncFrostModelPicker();
     frostNavMenu.hidden = false;
     frostNavWrap.classList.add("is-open");
     frostNavToggle.setAttribute("aria-expanded", "true");
