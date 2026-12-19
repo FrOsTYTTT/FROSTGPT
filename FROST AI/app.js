@@ -8306,8 +8306,13 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
         }
       });
     }).catch(error => {
-      console.error("FROSTGPT: Session reset could not be initialized.", error);
-      if (authStatus) authStatus.textContent = "Sign-in could not initialize. Please refresh and try again.";
+      // Storage persistence can be unavailable in privacy-restricted browsers.
+      // It must not leave the OAuth buttons permanently disabled.
+      console.error("FROSTGPT: Auth persistence could not be initialized; continuing with browser defaults.", error);
+      setProviderButtonsEnabled(true);
+      if (authStatus) {
+        authStatus.textContent = "Browser session storage is restricted. You can still try signing in; your session may not persist after closing the browser.";
+      }
     });
   }
 
