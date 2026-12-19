@@ -3264,7 +3264,7 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
 .frost-nav-wrap{position:relative;z-index:120;flex:0 0 auto}
 .frost-nav-toggle{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .22s ease,background .22s ease,transform .22s ease}
 .frost-nav-toggle:hover,.frost-nav-wrap.is-open .frost-nav-toggle{border-color:var(--accent);background:var(--surface-hover)}
-.frost-nav-dots{display:flex;align-items:center;justify-content:center;gap:4px;transition:opacity .18s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.frost-nav-dots{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:opacity .18s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
 .frost-nav-dots i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .18s ease}
 .frost-nav-logo{position:absolute;width:25px;height:25px;object-fit:contain;opacity:0;transform:rotate(-45deg) scale(.45);transition:opacity .2s ease,transform .34s cubic-bezier(.2,.8,.2,1)}
 .frost-nav-wrap.is-open .frost-nav-dots{opacity:0;transform:scale(.3) rotate(90deg)}
