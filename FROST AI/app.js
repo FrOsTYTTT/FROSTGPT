@@ -1880,6 +1880,71 @@ import {
 
   $("openSettings")?.addEventListener("click", openSettings);
   $("closeSettings")?.addEventListener("click", closeSettings);
+
+  // FROSTGPT™ animated navigation menu.
+  const frostNavWrap = $("frostNavWrap");
+  const frostNavToggle = $("frostNavToggle");
+  const frostNavMenu = $("frostNavMenu");
+  const frostNavModelSelect = $("frostNavModelSelect");
+  const frostNavAccountName = $("frostNavAccountName");
+  const frostNavAccountPhoto = $("frostNavAccountPhoto");
+
+  function closeFrostNav() {
+    if (!frostNavWrap || !frostNavToggle || !frostNavMenu) return;
+    frostNavWrap.classList.remove("is-open");
+    frostNavToggle.setAttribute("aria-expanded", "false");
+    frostNavToggle.setAttribute("aria-label", "Open FROSTGPT navigation");
+    frostNavMenu.hidden = true;
+  }
+
+  function openFrostNav() {
+    if (!frostNavWrap || !frostNavToggle || !frostNavMenu) return;
+    frostNavAccountName.textContent = currentUser ? getAccountName(currentUser) : "Guest";
+    if (accountPhoto?.src && accountPhoto.style.display !== "none") {
+      frostNavAccountPhoto.src = accountPhoto.src;
+      frostNavAccountPhoto.hidden = false;
+    } else {
+      frostNavAccountPhoto.hidden = true;
+    }
+    if (frostNavModelSelect) frostNavModelSelect.value = modeSelect.value;
+    frostNavMenu.hidden = false;
+    frostNavWrap.classList.add("is-open");
+    frostNavToggle.setAttribute("aria-expanded", "true");
+    frostNavToggle.setAttribute("aria-label", "Close FROSTGPT navigation");
+  }
+
+  frostNavToggle?.addEventListener("click", () => {
+    if (frostNavWrap?.classList.contains("is-open")) closeFrostNav();
+    else openFrostNav();
+  });
+  document.addEventListener("click", event => {
+    if (frostNavWrap && !frostNavWrap.contains(event.target)) closeFrostNav();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeFrostNav();
+  });
+  $("frostNavApiDashboard")?.addEventListener("click", () => {
+    closeFrostNav();
+    openDeveloperDashboard();
+    $("openDeveloperKeys")?.click();
+  });
+  $("frostNavSettings")?.addEventListener("click", () => {
+    closeFrostNav();
+    openSettings();
+  });
+  $("frostNavLocations")?.addEventListener("click", () => {
+    closeFrostNav();
+    // Preserve the existing location/weather entry point if one is registered.
+    const locationAction = document.querySelector("[data-open-locations], #openLocations, #locationsButton");
+    if (locationAction) locationAction.click();
+    else window.dispatchEvent(new CustomEvent("frostgpt:open-locations"));
+  });
+  frostNavModelSelect?.addEventListener("change", event => {
+    if (!modeSelect || modeSelect.disabled) return;
+    modeSelect.value = event.target.value === "server" ? "server" : "flash";
+    modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    closeFrostNav();
+  });
   $("resetSettings")?.addEventListener("click", resetSettings);
 
   $("openPersonality")?.addEventListener("click", openPersonalityEditor);
