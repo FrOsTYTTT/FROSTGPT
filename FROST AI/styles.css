@@ -3308,3 +3308,25 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
   border-color:var(--accent);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);
 }
+
+/* Force the navigation model control itself to use a pill shape. */
+#frostNavMenu #frostNavModelSelect{
+  display:block!important;
+  width:100%!important;
+  min-height:44px!important;
+  padding:10px 42px 10px 16px!important;
+  border:1px solid var(--border)!important;
+  border-radius:999px!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  background-color:var(--surface)!important;
+  color:var(--text)!important;
+  clip-path:inset(0 round 999px);
+  outline:none;
+}
+#frostNavMenu #frostNavModelSelect:focus,
+#frostNavMenu #frostNavModelSelect:focus-visible{
+  border-radius:999px!important;
+  outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  outline-offset:2px;
+}
