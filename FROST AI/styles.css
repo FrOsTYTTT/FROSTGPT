@@ -3291,3 +3291,20 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
 #openSettings{display:none!important}
 @media(max-width:640px){.frost-nav-menu{right:-8px}.header{gap:8px;padding-inline:10px}#statusText{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.frost-nav-toggle,.frost-nav-dots,.frost-nav-dots i,.frost-nav-logo{transition:none}.frost-nav-menu{animation:none}}
+
+/* FROSTGPT navigation model selector: rounded control */
+.frost-nav-model select{
+  -webkit-appearance:none;
+  appearance:none;
+  border-radius:18px!important;
+  overflow:hidden;
+  outline:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.frost-nav-model select:hover{border-radius:18px!important;border-color:var(--accent)}
+.frost-nav-model select:focus-visible{
+  border-radius:18px!important;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);
+}
