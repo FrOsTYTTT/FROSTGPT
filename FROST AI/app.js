@@ -965,6 +965,7 @@ import {
   let appleProvider;
   let githubProvider;
   let firebaseReady = false;
+  let firebaseInitError = null;
   let authInitialization = Promise.resolve();
   let currentUserId = null;
   let currentUser = null;
@@ -2618,11 +2619,13 @@ import {
     console.log("FROSTGPT: Firebase initialized.");
     console.log("FROSTGPT: Firestore initialized.");
   } catch (error) {
+    firebaseInitError = error;
+    firebaseReady = false;
     console.error("FROSTGPT: Firebase initialization failed.", error);
 
     if (authStatus) {
       authStatus.textContent =
-        "Firebase initialization failed: " + error.message;
+        "Firebase initialization failed: " + (error?.message || String(error));
     }
   }
 
@@ -5954,9 +5957,10 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   async function signInWithProvider(provider, button, providerName) {
     if (!firebaseReady) {
       if (authStatus) {
-        authStatus.textContent =
-          "Firebase could not initialize. Check your configuration.";
+        const detail = firebaseInitError?.message || "No initialization error details were captured.";
+        authStatus.textContent = "Firebase initialization failed: " + detail;
       }
+      console.error("FROSTGPT: Sign-in blocked because Firebase is not ready.", firebaseInitError);
       return;
     }
 
