@@ -1972,7 +1972,7 @@ import {
   }
   function syncFrostModelPicker() {
     if (!frostNavModelSelect) return;
-    const value = modeSelect?.value === "server" ? "server" : "flash";
+    const value = $("modeSelect")?.value === "server" ? "server" : "flash";
     frostNavModelSelect.value = value;
     if (frostModelCurrent) frostModelCurrent.textContent = value === "server" ? "FROSTGPT™ Server AI" : "FROSTGPT™ Flash 3.0";
     frostModelOptions?.querySelectorAll("[data-model]").forEach(option => {
@@ -1988,10 +1988,11 @@ import {
   });
   frostModelOptions?.querySelectorAll("[data-model]").forEach(option => {
     option.addEventListener("click", () => {
-      if (!modeSelect || modeSelect.disabled) return;
+      const mainModeSelect = $("modeSelect");
+      if (!mainModeSelect || mainModeSelect.disabled) return;
       const value = option.dataset.model === "server" ? "server" : "flash";
-      modeSelect.value = value;
-      modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      mainModeSelect.value = value;
+      mainModeSelect.dispatchEvent(new Event("change", { bubbles: true }));
       syncFrostModelPicker();
       closeFrostModelOptions();
       closeFrostNav();
