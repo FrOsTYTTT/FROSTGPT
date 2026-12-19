@@ -1886,6 +1886,9 @@ import {
   const frostNavToggle = $("frostNavToggle");
   const frostNavMenu = $("frostNavMenu");
   const frostNavModelSelect = $("frostNavModelSelect");
+  const frostModelTrigger = $("frostModelTrigger");
+  const frostModelOptions = $("frostModelOptions");
+  const frostModelCurrent = $("frostModelCurrent");
   const frostNavAccountName = $("frostNavAccountName");
   const frostNavAccountPhoto = $("frostNavAccountPhoto");
 
@@ -1943,11 +1946,41 @@ import {
       $("enableWeatherLocation")?.focus({ preventScroll: true });
     });
   });
-  frostNavModelSelect?.addEventListener("change", event => {
-    if (!modeSelect || modeSelect.disabled) return;
-    modeSelect.value = event.target.value === "server" ? "server" : "flash";
-    modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    closeFrostNav();
+  function closeFrostModelOptions() {
+    if (frostModelOptions) frostModelOptions.hidden = true;
+    frostModelTrigger?.setAttribute("aria-expanded", "false");
+  }
+  function syncFrostModelPicker() {
+    if (!frostNavModelSelect) return;
+    const value = modeSelect?.value === "server" ? "server" : "flash";
+    frostNavModelSelect.value = value;
+    if (frostModelCurrent) frostModelCurrent.textContent = value === "server" ? "FROSTGPT™ Server AI" : "FROSTGPT™ Flash 3.0";
+    frostModelOptions?.querySelectorAll("[data-model]").forEach(option => {
+      option.setAttribute("aria-selected", String(option.dataset.model === value));
+      option.classList.toggle("is-selected", option.dataset.model === value);
+    });
+  }
+  frostModelTrigger?.addEventListener("click", () => {
+    if (!frostModelOptions) return;
+    const opening = frostModelOptions.hidden;
+    frostModelOptions.hidden = !opening;
+    frostModelTrigger.setAttribute("aria-expanded", String(opening));
+  });
+  frostModelOptions?.querySelectorAll("[data-model]").forEach(option => {
+    option.addEventListener("click", () => {
+      if (!modeSelect || modeSelect.disabled) return;
+      const value = option.dataset.model === "server" ? "server" : "flash";
+      modeSelect.value = value;
+      modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      syncFrostModelPicker();
+      closeFrostModelOptions();
+      closeFrostNav();
+    });
+  });
+  frostNavModelSelect?.addEventListener("change", syncFrostModelPicker);
+  syncFrostModelPicker();
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#frostModelPicker")) closeFrostModelOptions();
   });
   $("resetSettings")?.addEventListener("click", resetSettings);
 
