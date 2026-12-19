@@ -393,10 +393,19 @@
             <button class="frost-nav-item" id="frostNavApiDashboard" type="button"><span aria-hidden="true">⌘</span> API Key Dashboard <span class="frost-nav-arrow">›</span></button>
             <div class="frost-nav-model">
               <label for="frostNavModelSelect">FROSTGPT Models</label>
-              <select id="frostNavModelSelect" aria-label="Choose FROSTGPT model">
-                <option value="flash">FROSTGPT™ Flash 3.0</option>
-                <option value="server">FROSTGPT™ Server AI</option>
-              </select>
+              <div class="frost-model-picker" id="frostModelPicker">
+                <button class="frost-model-trigger" id="frostModelTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="frostModelCurrent">FROSTGPT™ Flash 3.0</span><span class="frost-model-chevron" aria-hidden="true">⌄</span>
+                </button>
+                <div class="frost-model-options" id="frostModelOptions" role="listbox" aria-label="Choose FROSTGPT model" hidden>
+                  <button class="frost-model-option" type="button" role="option" data-model="flash">FROSTGPT™ Flash 3.0</button>
+                  <button class="frost-model-option" type="button" role="option" data-model="server">FROSTGPT™ Server AI</button>
+                </div>
+                <select id="frostNavModelSelect" aria-label="Choose FROSTGPT model" tabindex="-1" aria-hidden="true">
+                  <option value="flash">FROSTGPT™ Flash 3.0</option>
+                  <option value="server">FROSTGPT™ Server AI</option>
+                </select>
+              </div>
             </div>
             <button class="frost-nav-item" id="frostNavLocations" type="button"><span aria-hidden="true">⌖</span> Locations &amp; Weather <span class="frost-nav-arrow">›</span></button>
             <button class="frost-nav-item" id="frostNavSettings" type="button"><span aria-hidden="true">⚙</span> Settings &amp; Preferences <span class="frost-nav-arrow">›</span></button>
