@@ -3330,3 +3330,17 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
   outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);
   outline-offset:2px;
 }
+
+/* Custom pill-shaped model picker; no native select UI is displayed. */
+#frostModelPicker{position:relative;width:100%}
+#frostModelPicker #frostNavModelSelect{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important}
+.frost-model-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.frost-model-trigger:hover,.frost-model-trigger[aria-expanded="true"]{border-color:var(--accent);background:var(--surface-hover)}
+.frost-model-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.frost-model-chevron{font-size:18px;line-height:1;color:var(--muted);transition:transform .18s ease}
+.frost-model-trigger[aria-expanded="true"] .frost-model-chevron{transform:rotate(180deg)}
+.frost-model-options{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:800;display:grid;gap:5px;padding:7px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.24)}
+.frost-model-options[hidden]{display:none!important}
+.frost-model-option{width:100%;padding:11px 13px;border:0;border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.frost-model-option:hover,.frost-model-option.is-selected{background:var(--surface-hover)}
+.frost-model-option.is-selected{color:var(--accent);font-weight:700}
