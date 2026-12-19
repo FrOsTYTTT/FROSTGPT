@@ -1934,10 +1934,14 @@ import {
   });
   $("frostNavLocations")?.addEventListener("click", () => {
     closeFrostNav();
-    // Preserve the existing location/weather entry point if one is registered.
-    const locationAction = document.querySelector("[data-open-locations], #openLocations, #locationsButton");
-    if (locationAction) locationAction.click();
-    else window.dispatchEvent(new CustomEvent("frostgpt:open-locations"));
+    // Reuse the existing weather-location controls; no location is requested
+    // until the user presses the explicit Allow location access button.
+    openSettings();
+    window.requestAnimationFrame(() => {
+      const weatherRow = document.querySelector(".weather-preferences-row");
+      weatherRow?.scrollIntoView({ behavior: "smooth", block: "center" });
+      $("enableWeatherLocation")?.focus({ preventScroll: true });
+    });
   });
   frostNavModelSelect?.addEventListener("change", event => {
     if (!modeSelect || modeSelect.disabled) return;
