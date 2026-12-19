@@ -379,7 +379,31 @@
 
         <span id="statusText">Ready</span>
 
-        <button id="openSettings" type="button">⚙ Settings</button>
+        <div class="frost-nav-wrap" id="frostNavWrap">
+          <button id="frostNavToggle" class="frost-nav-toggle" type="button" aria-label="Open FROSTGPT navigation" aria-expanded="false" aria-controls="frostNavMenu">
+            <span class="frost-nav-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img class="frost-nav-logo" src="/icon.svg" alt="" aria-hidden="true">
+          </button>
+          <nav id="frostNavMenu" class="frost-nav-menu" aria-label="FROSTGPT navigation" hidden>
+            <div class="frost-nav-account">
+              <img id="frostNavAccountPhoto" alt="" aria-hidden="true">
+              <span id="frostNavAccountName">Account</span>
+              <small>Signed in to FROSTGPT™</small>
+            </div>
+            <button class="frost-nav-item" id="frostNavApiDashboard" type="button"><span aria-hidden="true">⌘</span> API Key Dashboard <span class="frost-nav-arrow">›</span></button>
+            <div class="frost-nav-model">
+              <label for="frostNavModelSelect">FROSTGPT Models</label>
+              <select id="frostNavModelSelect" aria-label="Choose FROSTGPT model">
+                <option value="flash">FROSTGPT™ Flash 3.0</option>
+                <option value="server">FROSTGPT™ Server AI</option>
+              </select>
+            </div>
+            <button class="frost-nav-item" id="frostNavLocations" type="button"><span aria-hidden="true">⌖</span> Locations <span class="frost-nav-arrow">›</span></button>
+            <button class="frost-nav-item" id="frostNavSettings" type="button"><span aria-hidden="true">⚙</span> Settings &amp; Preferences <span class="frost-nav-arrow">›</span></button>
+            <div class="frost-nav-divider"></div>
+            <button class="frost-nav-item frost-nav-signout" id="signOutButton" type="button"><span aria-hidden="true">↪</span> Sign out</button>
+          </nav>
+        </div>
         <button class="header-support-link" type="button" data-support-verification="true" aria-label="Open FROSTGPT support">✉ Support</button>
         <button id="installButton" type="button" hidden>↓ Install app</button>
 
@@ -388,8 +412,6 @@
           <span id="accountName"></span>
           <span aria-hidden="true">▾</span>
         </div>
-
-        <button id="signOutButton" type="button">Sign out</button>
       </header>
 
       <div id="installHelp" hidden>
