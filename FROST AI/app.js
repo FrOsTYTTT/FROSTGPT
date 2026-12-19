@@ -36,6 +36,24 @@ import {
 (() => {
   "use strict";
 
+  // Capture runtime failures that happen before the Firebase initialization
+  // block. These can otherwise leave firebaseReady false with no Firebase
+  // initialization exception to display.
+  window.addEventListener("error", event => {
+    if (typeof firebaseReady !== "undefined" && !firebaseReady && !firebaseInitError) {
+      firebaseInitError = event.error || new Error(event.message || "A JavaScript error stopped app initialization.");
+      console.error("FROSTGPT: App startup error before Firebase initialization.", firebaseInitError);
+    }
+  });
+  window.addEventListener("unhandledrejection", event => {
+    if (typeof firebaseReady !== "undefined" && !firebaseReady && !firebaseInitError) {
+      firebaseInitError = event.reason instanceof Error
+        ? event.reason
+        : new Error(String(event.reason || "An unhandled promise rejection stopped app initialization."));
+      console.error("FROSTGPT: Startup promise failed before Firebase initialization.", firebaseInitError);
+    }
+  });
+
   // ==========================================
   // FIREBASE CONFIGURATION
   // ==========================================
@@ -5957,8 +5975,8 @@ deleteButton.setAttribute("aria-label", "Delete conversation");
   async function signInWithProvider(provider, button, providerName) {
     if (!firebaseReady) {
       if (authStatus) {
-        const detail = firebaseInitError?.message || "No initialization error details were captured.";
-        authStatus.textContent = "Firebase initialization failed: " + detail;
+        const detail = firebaseInitError?.stack || firebaseInitError?.message || "The Firebase initialization code did not run. Check the browser console for the first startup error.";
+        authStatus.textContent = "App startup failed before Firebase became ready: " + detail;
       }
       console.error("FROSTGPT: Sign-in blocked because Firebase is not ready.", firebaseInitError);
       return;
