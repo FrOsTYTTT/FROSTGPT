@@ -127,7 +127,8 @@ import {
       if (button) button.disabled = !enabled;
     });
   }
-  setProviderButtonsEnabled(false);
+  // Keep OAuth controls clickable; Firebase can finish restoring persistence
+  // in the background without blocking the user's sign-in click.
 
   async function verifyTurnstileToken(token) {
     if (!token || typeof token !== "string" || token.length > 2048) {
@@ -2609,6 +2610,10 @@ import {
     })();
 
     firebaseReady = true;
+    // OAuth popup sign-in does not need to wait for persistence restoration.
+    // Enabling here prevents a stalled browser persistence promise from
+    // leaving Google/Apple/GitHub buttons disabled forever.
+    setProviderButtonsEnabled(true);
 
     console.log("FROSTGPT: Firebase initialized.");
     console.log("FROSTGPT: Firestore initialized.");
