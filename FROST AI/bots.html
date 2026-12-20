@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17191f"><title>FROSTAI Bots — FROSTGPT™</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/bots.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/"><img src="/icon.svg" alt="">FROSTGPT™</a><div class="top-actions"><span id="accountLabel">Checking account…</span><a class="back-link" href="/">Back to chat</a></div></header>
+<main class="shell">
+<section class="hero"><div><div class="eyebrow">FROSTGPT CREATOR STUDIO</div><h1>FROSTAI <span>Bots</span></h1><p>Create an AI assistant with its own name, personality, and instructions. Keep it private or publish it for the community.</p></div><button id="createBotTop" class="primary">＋ Create a bot</button></section>
+<div class="tabs" role="tablist"><button class="tab active" data-tab="mine">My bots</button><button class="tab" data-tab="explore">Explore bots</button></div>
+<section id="minePanel" class="panel">
+<div class="section-heading"><div><h2>Your creations</h2><p>Only you can edit your private bots.</p></div><button id="createBot" class="primary">＋ New bot</button></div>
+<div id="myBots" class="bot-grid"><div class="empty-state">Loading your bots…</div></div>
+</section>
+<section id="explorePanel" class="panel" hidden><div class="section-heading"><div><h2>Community bots</h2><p>Discover assistants published by FROSTGPT users.</p></div></div><div id="publicBots" class="bot-grid"><div class="empty-state">Loading community bots…</div></div></section>
+</main>
+<div id="editor" class="modal" hidden><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">BOT CONFIGURATION</div><h2 id="editorTitle">Create your bot</h2></div><button class="icon-close" data-close="editor" aria-label="Close">×</button></div>
+<form id="botForm"><input id="botId" type="hidden"><label>Bot name<input id="botName" maxlength="40" required placeholder="e.g. Roblox Studio Helper"></label><label>Description<input id="botDescription" maxlength="120" placeholder="What is this bot useful for?"></label><label>Personality<select id="botTone"><option value="friendly and helpful">Friendly and helpful</option><option value="professional and concise">Professional and concise</option><option value="creative and imaginative">Creative and imaginative</option><option value="funny and playful">Funny and playful</option><option value="patient teacher who explains step by step">Patient teacher</option></select></label><label>Instructions<textarea id="botInstructions" maxlength="3000" rows="6" placeholder="Tell your bot what it should do, how it should respond, and what it should avoid."></textarea><small>Do not include passwords, API keys, or private information.</small></label><label class="publish-toggle"><input id="botPublic" type="checkbox"><span><b>Publish to Explore</b><small>Allow other FROSTGPT users to discover and chat with this bot.</small></span></label><p id="formStatus" class="status" role="status"></p><div class="form-actions"><button type="button" class="secondary" data-close="editor">Cancel</button><button type="submit" class="primary" id="saveBot">Save bot</button></div></form></div></div>
+<div id="chatModal" class="modal" hidden><div class="modal-card chat-card"><div class="modal-head"><div><div class="eyebrow">BOT PLAYGROUND</div><h2 id="chatTitle">Test your bot</h2></div><button class="icon-close" data-close="chatModal" aria-label="Close">×</button></div><div id="chatMessages" class="chat-messages"><div class="bot-bubble">Hello! Send a message to test this bot.</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="2000" placeholder="Message this bot…" autocomplete="off" required><button class="primary" type="submit">Send</button></form><p id="chatStatus" class="status" role="status"></p></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/bots.js"></script>
+</body></html>
