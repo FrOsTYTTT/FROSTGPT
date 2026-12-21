@@ -5344,13 +5344,29 @@ import {
     return { text: translatedText, alreadyInTargetLanguage: false };
   }
 
+  // Presentation-only emotion detection. This intentionally stays in the
+  // browser: it changes message styling without changing prompts or server output.
+  function assistantEmotionStyle(text) {
+    const value = String(text || "");
+    if (!value.trim()) return false;
+    const expressiveEmoji = /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤🤦‍♀️🤦‍♂️❤️💕🥰😍🤩😳😬]/u;
+    const feelingLanguage = /\b(?:i(?:'m| am) (?:happy|glad|excited|sorry|sad|upset|frustrated|annoyed|confused|surprised|proud|worried|nervous|thrilled|disappointed|honestly|not (?:happy|sure|impressed))|i feel|i(?:'m| am) feeling|that makes me|i appreciate|i love that|i hate when|i can't believe|i'm laughing|that is hilarious|that's hilarious|what a relief)\b/i;
+    return expressiveEmoji.test(value) || feelingLanguage.test(value);
+  }
+
   function renderMessage(message, shouldScroll = true) {
     const row = document.createElement("div");
-    row.className = `message-row ${message.role}`;
+    const isExpressiveAssistantMessage = message.role === "assistant" && !message.typing && assistantEmotionStyle(message.text);
+    row.className = `message-row ${message.role}${isExpressiveAssistantMessage ? " emotion-message" : ""}`;
     if (message.id) row.dataset.messageId = message.id;
 
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
+    if (isExpressiveAssistantMessage) {
+      avatar.classList.add("emotion-avatar");
+      avatar.textContent = "😂";
+      avatar.setAttribute("aria-label", "FROSTGPT expression");
+    }
     if (message.role === "user" && currentUser?.photoURL) {
       const profileImage = document.createElement("img");
       profileImage.src = currentUser.photoURL;
