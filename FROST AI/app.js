@@ -5366,8 +5366,7 @@ import {
       avatar.classList.add("emotion-avatar");
       avatar.textContent = "😂";
       avatar.setAttribute("aria-label", "FROSTGPT expression");
-    }
-    if (message.role === "user" && currentUser?.photoURL) {
+    } else if (message.role === "user" && currentUser?.photoURL) {
       const profileImage = document.createElement("img");
       profileImage.src = currentUser.photoURL;
       profileImage.alt = "Your Google profile picture";
