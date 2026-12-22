@@ -1344,6 +1344,12 @@ import {
   let selectedServerModel = "flash4";
   let serverModelSettingsSection = null;
 
+  function syncServerModelSettingsVisibility() {
+    if (serverModelSettingsSection) {
+      serverModelSettingsSection.hidden = settings.flashProvider !== "frostai";
+    }
+  }
+
   function createServerModelSettings() {
     if (serverModelSettingsSection) return;
     const container = $("settingsGeneralPage");
@@ -1385,6 +1391,7 @@ import {
     section.append(heading, description, label, select, status);
     container.appendChild(section);
     serverModelSettingsSection = section;
+    syncServerModelSettingsVisibility();
     if (typeof enhanceSettingsDropdowns === "function") enhanceSettingsDropdowns(section);
     void loadServerModelPreference();
   }
@@ -2068,6 +2075,7 @@ import {
     const useServer = event.target.value === "frostai";
     modeSelect.value = useServer ? "server" : "flash";
     modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    syncServerModelSettingsVisibility();
     if (useServer) {
       void checkServerConnection();
     } else {
