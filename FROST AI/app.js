@@ -5395,8 +5395,17 @@ import {
     if (isExpressiveAssistantMessage) {
       const emotionBadge = document.createElement("span");
       emotionBadge.className = "emotion-message-badge";
-      emotionBadge.textContent = "😂";
-      emotionBadge.setAttribute("aria-label", "Expressive message");
+      const messageText = String(message.text || "");
+      const badgeEmoji = messageText.match(/[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u)?.[0];
+      const emotionFallback = /\b(?:sad|upset|disappointed|heartbroken|crying|lonely)\b/i.test(messageText) ? "😢"
+        : /\b(?:angry|mad|furious|frustrated|annoyed)\b/i.test(messageText) ? "😤"
+        : /\b(?:worried|nervous|scared|afraid|terrified|concerned)\b/i.test(messageText) ? "😟"
+        : /\b(?:surprised|shocked|amazed|unbelievable)\b/i.test(messageText) ? "😮"
+        : /\b(?:love|adore|grateful|thankful|appreciate)\b/i.test(messageText) ? "🥰"
+        : /\b(?:happy|glad|excited|thrilled|proud|delighted)\b/i.test(messageText) ? "😊"
+        : "😂";
+      emotionBadge.textContent = badgeEmoji || emotionFallback;
+      emotionBadge.setAttribute("aria-label", "AI emotion");
       content.appendChild(emotionBadge);
     }
 
