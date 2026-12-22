@@ -5366,8 +5366,9 @@ import {
   function renderMessage(message, shouldScroll = true) {
     const row = document.createElement("div");
     const messageTextValue = String(message.text ?? message.content ?? "");
-    const isExpressiveUserMessage = message.role === "user" && !message.typing &&
-      (assistantEmotionStyle(messageTextValue) || /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u.test(messageTextValue));
+    // Every user message uses the expressive speech-bubble layout.
+    // Assistant messages always keep their regular layout.
+    const isExpressiveUserMessage = message.role === "user" && !message.typing;
     row.className = `message-row ${message.role}${isExpressiveUserMessage ? " emotion-message" : ""}`;
     if (message.id) row.dataset.messageId = message.id;
 
