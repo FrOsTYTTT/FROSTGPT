@@ -14,6 +14,8 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     measurementId: "G-7EGCH66DG6"
   };
   const $ = id => document.getElementById(id);
+  let settingsAuth = null;
+  let settingsAuthReady = false;
   // Return to the existing chat document when Settings was opened from it.
   // Direct visits to /settings.html fall back to the chat route.
   const closeSettingsLink = $("closeSettings");
@@ -81,11 +83,15 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
       const firebaseApp = initializeApp(firebaseConfig);
       const auth = getAuth(firebaseApp);
       await auth.authStateReady();
+      settingsAuth = auth;
+      settingsAuthReady = true;
       userId = auth.currentUser?.uid || "";
     } catch (error) {
       console.error("FROSTGPT: Firebase auth could not be initialized for nickname settings.", error);
       status.textContent = "Could not verify your sign-in. Refresh Settings and try again.";
+      settingsAuthReady = true;
     }
+    void initializeServerModelSettings();
 
     const storageKey = userId ? `frostgpt_nickname_${userId}` : "";
     if (!userId) {
@@ -389,9 +395,121 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
     }
   }
 
-  providerControl?.addEventListener("change", () => { void checkServerStatus(); });
+
+  // A separate per-account model selector appears only for FROSTGPT Server AI.
+  // The server owns the available model list and persists the selection per user.
+  const serverModelRow = $("serverModelRow");
+  const serverModelSelect = $("settingServerModel");
+  const serverModelStatus = $("serverModelSavedStatus");
+  const SERVER_MODEL_API_URL = SERVER_HEALTH_URL.replace(/\/$/, "") + "/api/server-model";
+  const SERVER_MODEL_LABELS = {
+    flash4: "FROSTGPT Flash 4.0",
+    flash5: "FROSTGPT Flash 5.0 (Experimental)"
+  };
+  let serverModelLoaded = false;
+  let serverModelSaving = false;
+
+  function syncServerModelVisibility() {
+    if (!serverModelRow) return;
+    const visible = providerControl?.value === "frostai";
+    serverModelRow.hidden = !visible;
+    serverModelRow.style.display = visible ? "" : "none";
+    if (visible && settingsAuthReady && !serverModelLoaded && !serverModelSaving) {
+      void loadServerModelPreference();
+    }
+  }
+
+  function setServerModelStatus(message) {
+    if (serverModelStatus) serverModelStatus.textContent = message;
+  }
+
+  async function loadServerModelPreference() {
+    if (!serverModelSelect) return;
+    const user = settingsAuth?.currentUser;
+    if (!user || user.isAnonymous) {
+      serverModelSelect.disabled = true;
+      setServerModelStatus("Sign in with an account to choose a FROSTGPT server model.");
+      return;
+    }
+    serverModelSelect.disabled = true;
+    setServerModelStatus("Loading your saved FROSTGPT model…");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(SERVER_MODEL_API_URL, {
+        headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not load your FROSTGPT model.");
+      const models = Array.isArray(result.models) ? result.models : Object.keys(SERVER_MODEL_LABELS);
+      const allowed = [...new Set(models.filter(model => Object.hasOwn(SERVER_MODEL_LABELS, model)))];
+      if (!allowed.length) throw new Error("The server did not return any available FROSTGPT models.");
+      const currentValue = result.model;
+      serverModelSelect.replaceChildren(...allowed.map(model => new Option(SERVER_MODEL_LABELS[model], model)));
+      serverModelSelect.value = allowed.includes(currentValue) ? currentValue : allowed[0];
+      serverModelLoaded = true;
+      serverModelSelect.disabled = false;
+      setServerModelStatus(`Saved · ${SERVER_MODEL_LABELS[serverModelSelect.value]} selected for your account.`);
+    } catch (error) {
+      serverModelSelect.disabled = true;
+      setServerModelStatus(error?.message || "Could not load your FROSTGPT model.");
+      console.error("FROSTGPT: Server model preference could not be loaded.", error);
+    }
+  }
+
+  async function saveServerModelPreference() {
+    if (!serverModelSelect || serverModelSaving) return;
+    const user = settingsAuth?.currentUser;
+    if (!user || user.isAnonymous) {
+      setServerModelStatus("Sign in with an account to save this model.");
+      return;
+    }
+    const model = serverModelSelect.value;
+    if (!Object.hasOwn(SERVER_MODEL_LABELS, model)) return;
+    serverModelSaving = true;
+    serverModelSelect.disabled = true;
+    setServerModelStatus("Saving your FROSTGPT model…");
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(SERVER_MODEL_API_URL, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ model })
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.error || "Could not save your FROSTGPT model.");
+      }
+      serverModelSelect.value = result.model;
+      serverModelLoaded = true;
+      setServerModelStatus(`✓ Saved · ${SERVER_MODEL_LABELS[result.model] || "FROSTGPT model"} will be used for Server AI chats.`);
+    } catch (error) {
+      setServerModelStatus(error?.message || "Could not save your FROSTGPT model.");
+      console.error("FROSTGPT: Server model preference could not be saved.", error);
+      void loadServerModelPreference();
+    } finally {
+      serverModelSaving = false;
+      if (providerControl?.value === "frostai" && serverModelLoaded) serverModelSelect.disabled = false;
+    }
+  }
+
+  function initializeServerModelSettings() {
+    if (!serverModelSelect || !serverModelRow) return;
+    serverModelSelect.addEventListener("change", () => { void saveServerModelPreference(); });
+    syncServerModelVisibility();
+  }
+
+  providerControl?.addEventListener("change", () => {
+    void checkServerStatus();
+    syncServerModelVisibility();
+  });
   if (providerControl?.value === "frostai") void checkServerStatus();
   else setServerStatus("Select FrOsTAI Servers to check its connection.", "idle");
+  syncServerModelVisibility();
 
   // The standalone /settings page does not load app.js, so build its
   // provider/model dropdowns here instead of exposing native browser menus.
