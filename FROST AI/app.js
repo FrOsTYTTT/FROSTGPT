@@ -5362,11 +5362,7 @@ import {
 
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
-    if (isExpressiveAssistantMessage) {
-      avatar.classList.add("emotion-avatar");
-      avatar.textContent = "😂";
-      avatar.setAttribute("aria-label", "FROSTGPT expression");
-    } else if (message.role === "user" && currentUser?.photoURL) {
+    if (message.role === "user" && currentUser?.photoURL) {
       const profileImage = document.createElement("img");
       profileImage.src = currentUser.photoURL;
       profileImage.alt = "Your Google profile picture";
@@ -5386,6 +5382,14 @@ import {
 
     const content = document.createElement("div");
     content.className = "message-content";
+
+    if (isExpressiveAssistantMessage) {
+      const emotionBadge = document.createElement("span");
+      emotionBadge.className = "emotion-message-badge";
+      emotionBadge.textContent = "😂";
+      emotionBadge.setAttribute("aria-label", "Expressive message");
+      content.appendChild(emotionBadge);
+    }
 
     if (message.typing) {
       const thinkingPanel = document.createElement("details");
