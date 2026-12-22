@@ -3349,13 +3349,17 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
 
 
 /* Expressive assistant messages: emotion badge belongs to the bubble, not the AI avatar. */
-.message-row.emotion-message .message-avatar {
-  display: flex;
+.message-row.user.emotion-message .message-avatar {
+  display: none;
 }
- .message-row.emotion-message .message-content {
+.message-row.user.emotion-message {
+  justify-content: flex-end;
+}
+ .message-row.user.emotion-message .message-content {
   position: relative;
   overflow: visible !important;
   margin-left: 18px;
+  margin-right: 0;
   width: fit-content;
   max-width: min(85%, 720px);
   margin-top: 7px;
@@ -3365,9 +3369,9 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
   color: #f7f7f7;
   line-height: 1.4;
 }
-.message-row.emotion-message .message-text { color: inherit; }
-.message-row.emotion-message .message-text a { color: #d8e7ff; }
-.message-row.emotion-message .emotion-message-badge {
+ .message-row.user.emotion-message .message-text { color: inherit; }
+.message-row.user.emotion-message .message-text a { color: #d8e7ff; }
+.message-row.user.emotion-message .emotion-message-badge {
   position: absolute;
   z-index: 2;
   top: -17px;
@@ -3384,15 +3388,15 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
   line-height: 1;
   box-shadow: 0 2px 8px rgba(0,0,0,.22);
 }
-.message-row.emotion-message .message-content .assistant-translate-button { margin-top: 10px; }
+ .message-row.user.emotion-message .message-content .assistant-translate-button { margin-top: 10px; }
 @media (max-width: 600px) {
-  .message-row.emotion-message .message-content {
+  .message-row.user.emotion-message .message-content {
     max-width: calc(100% - 30px);
     margin-left: 14px;
     padding: 14px 16px 13px 22px;
     border-radius: 25px;
   }
-  .message-row.emotion-message .emotion-message-badge {
+  .message-row.user.emotion-message .emotion-message-badge {
     width: 34px;
     height: 34px;
     top: -10px;
