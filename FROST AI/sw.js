@@ -1,10 +1,10 @@
 
-const CACHE_NAME = "frostgpt-v43-website-builder";
+const CACHE_NAME = "frostgpt-v44-server-model-picker";
 
 const APP_FILES = [
   "/",
   "/index.html",
-  "/app.js?v=20261204-developer-dashboard-fix-3",
+  "/app.js?v=20261222-server-model-picker-1",
   "/manifest.json",
   "/styles.css?v=20261202-thinking-menu-1",
   "/icon.svg",
