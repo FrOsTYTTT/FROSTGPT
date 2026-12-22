@@ -3350,10 +3350,11 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
 
 /* Expressive assistant messages: emotion badge belongs to the bubble, not the AI avatar. */
 .message-row.emotion-message .message-avatar {
-  display: none;
+  display: flex;
 }
-.message-row.emotion-message .message-content {
+ .message-row.emotion-message .message-content {
   position: relative;
+  overflow: visible !important;
   margin-left: 18px;
   width: fit-content;
   max-width: min(85%, 720px);
@@ -3369,8 +3370,8 @@ body.ui-style-frostgpt .composer textarea { border-radius:var(--ui-control-radiu
 .message-row.emotion-message .emotion-message-badge {
   position: absolute;
   z-index: 2;
-  top: -12px;
-  left: -15px;
+  top: -17px;
+  left: -17px;
   display: grid;
   place-items: center;
   width: 38px;
