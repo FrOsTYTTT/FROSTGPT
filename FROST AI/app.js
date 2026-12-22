@@ -5365,10 +5365,10 @@ import {
 
   function renderMessage(message, shouldScroll = true) {
     const row = document.createElement("div");
-    const assistantText = String(message.text ?? message.content ?? "");
-    const isExpressiveAssistantMessage = message.role === "assistant" && !message.typing &&
-      (assistantEmotionStyle(assistantText) || /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u.test(assistantText));
-    row.className = `message-row ${message.role}${isExpressiveAssistantMessage ? " emotion-message" : ""}`;
+    const messageTextValue = String(message.text ?? message.content ?? "");
+    const isExpressiveUserMessage = message.role === "user" && !message.typing &&
+      (assistantEmotionStyle(messageTextValue) || /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u.test(messageTextValue));
+    row.className = `message-row ${message.role}${isExpressiveUserMessage ? " emotion-message" : ""}`;
     if (message.id) row.dataset.messageId = message.id;
 
     const avatar = document.createElement("div");
@@ -5394,10 +5394,10 @@ import {
     const content = document.createElement("div");
     content.className = "message-content";
 
-    if (isExpressiveAssistantMessage) {
+    if (isExpressiveUserMessage) {
       const emotionBadge = document.createElement("span");
       emotionBadge.className = "emotion-message-badge";
-      const messageText = assistantText;
+      const messageText = messageTextValue;
       const badgeEmoji = messageText.match(/[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u)?.[0];
       const emotionFallback = /\b(?:sad|upset|disappointed|heartbroken|crying|lonely)\b/i.test(messageText) ? "😢"
         : /\b(?:angry|mad|furious|frustrated|annoyed)\b/i.test(messageText) ? "😤"
