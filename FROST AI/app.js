@@ -5365,7 +5365,9 @@ import {
 
   function renderMessage(message, shouldScroll = true) {
     const row = document.createElement("div");
-    const isExpressiveAssistantMessage = message.role === "assistant" && !message.typing && assistantEmotionStyle(message.text);
+    const assistantText = String(message.text ?? message.content ?? "");
+    const isExpressiveAssistantMessage = message.role === "assistant" && !message.typing &&
+      (assistantEmotionStyle(assistantText) || /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u.test(assistantText));
     row.className = `message-row ${message.role}${isExpressiveAssistantMessage ? " emotion-message" : ""}`;
     if (message.id) row.dataset.messageId = message.id;
 
@@ -5395,7 +5397,7 @@ import {
     if (isExpressiveAssistantMessage) {
       const emotionBadge = document.createElement("span");
       emotionBadge.className = "emotion-message-badge";
-      const messageText = String(message.text || "");
+      const messageText = assistantText;
       const badgeEmoji = messageText.match(/[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u)?.[0];
       const emotionFallback = /\b(?:sad|upset|disappointed|heartbroken|crying|lonely)\b/i.test(messageText) ? "😢"
         : /\b(?:angry|mad|furious|frustrated|annoyed)\b/i.test(messageText) ? "😤"
