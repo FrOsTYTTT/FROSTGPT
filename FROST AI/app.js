@@ -5347,11 +5347,20 @@ import {
   // Presentation-only emotion detection. This intentionally stays in the
   // browser: it changes message styling without changing prompts or server output.
   function assistantEmotionStyle(text) {
-    const value = String(text || "");
-    if (!value.trim()) return false;
-    const expressiveEmoji = /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤🤦‍♀️🤦‍♂️❤️💕🥰😍🤩😳😬]/u;
-    const feelingLanguage = /\b(?:i(?:'m| am) (?:happy|glad|excited|sorry|sad|upset|frustrated|annoyed|confused|surprised|proud|worried|nervous|thrilled|disappointed|honestly|not (?:happy|sure|impressed))|i feel|i(?:'m| am) feeling|that makes me|i appreciate|i love that|i hate when|i can't believe|i'm laughing|that is hilarious|that's hilarious|what a relief)\b/i;
-    return expressiveEmoji.test(value) || feelingLanguage.test(value);
+    const value = String(text || "").trim();
+    if (!value) return false;
+
+    // Detect emotional tone from language as well as emojis. Keep neutral
+    // questions, explanations, and ordinary statements in the standard layout.
+    const expressiveEmoji = /[😂🤣🥲😊😄😁😅😆😭😢😔😞😡😠🙄😤🤦‍♀️🤦‍♂️❤️💕🥰😍🤩😳😬😮‍💨🥹😱😨😰😎🤗]/u;
+    if (expressiveEmoji.test(value)) return true;
+
+    const emotionalPhrases = /\b(?:i(?:'m| am| feel| felt| was| get| got)\s+(?:(?:really|so|very|pretty|a little|kind of|quite)\s+)?(?:happy|glad|excited|sorry|sad|upset|frustrated|annoyed|angry|mad|confused|surprised|proud|worried|nervous|thrilled|disappointed|relieved|embarrassed|scared|afraid|lonely|grateful|thankful|curious|jealous|hopeful|overwhelmed|shocked|amazed|delighted|heartbroken|furious|terrified|awkward)|that(?:'s| is) (?:amazing|awesome|wonderful|fantastic|hilarious|terrible|awful|frustrating|disappointing|incredible|unbelievable)|what a (?:relief|surprise|shame|disaster)|i can't believe|i really appreciate|i'm so glad|i'm genuinely|that makes me|it makes me feel|i love that|i hate when|i'm laughing|this is exciting|this is upsetting|i'm concerned|i'm relieved|i appreciate you|i'm proud of you)\b/i;
+    if (emotionalPhrases.test(value)) return true;
+
+    const emotionalWords = /\b(?:happy|glad|excited|sorry|sad|upset|frustrated|annoyed|angry|mad|confused|surprised|proud|worried|nervous|thrilled|disappointed|relieved|embarrassed|scared|afraid|lonely|grateful|thankful|curious|jealous|hopeful|overwhelmed|shocked|amazed|delighted|heartbroken|furious|terrified|awkward|hilarious|love|loved|hate|hated|adore|miss|appreciate|regret|celebrate|laughing|crying)\b/i;
+    return emotionalWords.test(value) &&
+      /\b(?:i|i'm|i am|me|my|we|that's|that is|this is|what a)\b/i.test(value);
   }
 
   function renderMessage(message, shouldScroll = true) {
